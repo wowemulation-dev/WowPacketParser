@@ -146,5 +146,64 @@ namespace WowPacketParserModule.V1_13_2_31446.Parsers
             if (hasTemplateSet)
                 packet.ReadInt32("TemplateSetID");
         }
+
+        // SMSG_CREATE_CHAR (0x2741) — binary-verified 2026-08-01.
+        // Parser 0x140445ba3 -> FUN_1404adbe0: u8 result, PackedGuid128.
+        // Overrides the base parser (u8 Response only, missing the GUID).
+        [Parser(Opcode.SMSG_CREATE_CHAR)]
+        public static void HandleCreateChar(Packet packet)
+        {
+            packet.ReadByteE<ResponseCode>("Response");
+            packet.ReadPackedGuid128("GUID");
+        }
+
+        // SMSG_CHARACTER_RENAME_RESULT (0x27AB) — binary-verified 2026-08-01.
+        // Parser 0x1404475f9 -> FUN_1404adec0: u8 result, u8 flags (bit7 has
+        // GUID), 6-bit name length + name, conditional PackedGuid128.
+        // Overrides the base parser (GUID + CString).
+        [Parser(Opcode.SMSG_CHARACTER_RENAME_RESULT)]
+        public static void HandleServerCharRename(Packet packet)
+        {
+            packet.ReadByteE<ResponseCode>("Result");
+            packet.ResetBitReader();
+            var hasGuid = packet.ReadBit("HasGUID");
+            var nameLen = packet.ReadBits(6);
+            if (hasGuid)
+                packet.ReadPackedGuid128("GUID");
+            packet.ReadWoWString("New Name", nameLen);
+        }
+
+        // SMSG_REALM_LOOKUP_INFO (0x2812) — binary-verified 2026-08-01.
+        // Parser 0x140448f80 -> FUN_1404bca80: 2x (u32 size + bytes).
+        [Parser(Opcode.SMSG_REALM_LOOKUP_INFO)]
+        public static void HandleRealmLookupInfo(Packet packet)
+        {
+            var len1 = packet.ReadUInt32("Length 1");
+            packet.ReadBytes("Data 1", (int)len1);
+            var len2 = packet.ReadUInt32("Length 2");
+            packet.ReadBytes("Data 2", (int)len2);
+        }
+
+        // SMSG_GET_VAS_TRANSFER_TARGET_REALM_LIST_RESULT (0x2831) —
+        // binary-verified 2026-08-01. Parser 0x140449743 -> FUN_1404b4930:
+        // u32 result, u32, u32 count, u32, then count entries each (u32 +
+        // 5x u32 + 6-bit name). Overrides the V7_0_3 ReadToEnd stub.
+        [Parser(Opcode.SMSG_GET_VAS_TRANSFER_TARGET_REALM_LIST_RESULT)]
+        public static void HandleGetVasTransferTargetRealmListResult(Packet packet)
+        {
+            packet.ReadUInt32("Result");
+            packet.ReadUInt32("Unk1");
+            var count = packet.ReadUInt32("Count");
+            packet.ReadUInt32("Unk2");
+            for (var i = 0; i < count; ++i)
+            {
+                packet.ReadUInt32("RealmAddress", i);
+                for (var j = 0; j < 5; ++j)
+                    packet.ReadUInt32("Unk", i, j);
+                packet.ResetBitReader();
+                var nameLen = packet.ReadBits(6);
+                packet.ReadWoWString("Name", nameLen, i);
+            }
+        }
     }
 }
