@@ -205,5 +205,56 @@ namespace WowPacketParserModule.V1_13_2_31446.Parsers
                 packet.ReadWoWString("Name", nameLen, i);
             }
         }
+
+        // Character Upgrade (boost) SMSGs — binary-verified 2026-08-01.
+        // SMSG_CHARACTER_UPGRADE_STARTED is already correct via the V6_0_2
+        // fallback (PackedGuid128); these 5 are not in the fallback chain.
+
+        // SMSG_CHARACTER_UPGRADE_COMPLETE (0x2804): PackedGuid + u32 count +
+        // count x u32 (granted values). Parser 0x140448bfa -> FUN_1404adfc0.
+        [Parser(Opcode.SMSG_CHARACTER_UPGRADE_COMPLETE)]
+        public static void HandleCharacterUpgradeComplete(Packet packet)
+        {
+            packet.ReadPackedGuid128("CharacterGUID");
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0; i < count; ++i)
+                packet.ReadUInt32("Value", i);
+        }
+
+        // SMSG_CHARACTER_UPGRADE_ABORTED (0x2805): PackedGuid.
+        // Parser 0x140448c43 -> FUN_1404a6df0.
+        [Parser(Opcode.SMSG_CHARACTER_UPGRADE_ABORTED)]
+        public static void HandleCharacterUpgradeAborted(Packet packet)
+        {
+            packet.ReadPackedGuid128("CharacterGUID");
+        }
+
+        // SMSG_CHARACTER_CHECK_UPGRADE_RESULT (0x2806): u32 result (the
+        // handler reads only the first u32 and fires frame-script event
+        // 0x632f89fa2273f87f). Parser 0x140448c80 -> handler 0x1403aa3b0.
+        [Parser(Opcode.SMSG_CHARACTER_CHECK_UPGRADE_RESULT)]
+        public static void HandleCharacterCheckUpgradeResult(Packet packet)
+        {
+            packet.ReadUInt32("Result");
+        }
+
+        // SMSG_SET_CHR_UPGRADE_TIER (0x25F5): u32 tier.
+        // Parser 0x14044087f -> handler FUN_14092fe48.
+        [Parser(Opcode.SMSG_SET_CHR_UPGRADE_TIER)]
+        public static void HandleSetChrUpgradeTier(Packet packet)
+        {
+            packet.ReadUInt32("Tier");
+        }
+
+        // SMSG_CHARACTER_UPGRADE_MANUAL_UNREVOKE_RESULT (0x2807): 4x u32.
+        // Parser 0x140448cbd -> handler FUN_1403aa3f0.
+        [Parser(Opcode.SMSG_CHARACTER_UPGRADE_MANUAL_UNREVOKE_RESULT)]
+        public static void HandleCharacterUpgradeManualUnrevokeResult(Packet packet)
+        {
+            packet.ReadUInt32("Result");
+            packet.ReadUInt32("Unk1");
+            packet.ReadUInt32("Unk2");
+            packet.ReadUInt32("Unk3");
+        }
     }
 }
