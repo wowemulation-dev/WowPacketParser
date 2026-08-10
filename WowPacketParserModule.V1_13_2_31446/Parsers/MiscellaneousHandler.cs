@@ -136,7 +136,7 @@ namespace WowPacketParserModule.V1_13_2_31446.Parsers
                 packet.ReadUInt32("RestrictedAccountMaxLevel");
 
             if (hasRestrictedAccountMaxMoney)
-                packet.ReadUInt64("RestrictedAccountMaxMoney");
+                packet.ReadUInt32("RestrictedAccountMaxMoney"); // binary-verified u32 (2026-08-11); the earlier u64 was a copy error
 
             if (hasInstanceGroupSize)
                 packet.ReadUInt32("InstanceGroupSize");

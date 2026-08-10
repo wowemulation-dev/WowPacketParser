@@ -30,21 +30,13 @@ namespace WowPacketParserModule.V1_13_2_31446.Parsers
             {
                 var destroyedObjCount = packet.ReadInt16("DestroyedObjCount");
                 var removedObjCount = packet.ReadUInt32("RemovedObjCount"); // destroyed + out of range
-                var outOfRangeObjCount = removedObjCount - destroyedObjCount;
 
-                for (var i = 0; i < destroyedObjCount; i++)
-                {
-                    var partWriter = new StringBuilderProtoPart(packet.Writer);
-                    var guid = packet.ReadPackedGuid128("ObjectGUID", "Destroyed", i);
-                    updateObject.Destroyed.Add(new DestroyedObject(){Guid=guid, TextStartOffset = partWriter.StartOffset, TextLength = partWriter.Length, Text = partWriter.Text});
-                }
-
-                for (var i = 0; i < outOfRangeObjCount; i++)
-                {
-                    var partWriter = new StringBuilderProtoPart(packet.Writer);
-                    var guid = packet.ReadPackedGuid128("ObjectGUID", "OutOfRange", i);
-                    updateObject.OutOfRange.Add(new DestroyedObject(){Guid=guid, TextStartOffset = partWriter.StartOffset, TextLength = partWriter.Length, Text = partWriter.Text});
-                }
+                // NOTE (2026-08-11, binary-verified): the 31650 client reads NO PackedGuids
+                // between RemovedObjCount and DataSize. The GUID-fill loop in
+                // wownet__SMSG_UPDATE_OBJECT_ReadHeader (FUN_1404c2860) is dead code — its
+                // bound field at +0x230 is zero-initialized inside the reader itself.
+                // Destroyed / out-of-range object GUIDs are conveyed inside the DataSize
+                // blob (per-object update blocks, incl. UpdateType 3 = DestroyObject).
             }
             packet.ReadUInt32("Data size");
 
