@@ -60,7 +60,7 @@ namespace WowPacketParserModule.V1_14_0_40618.Parsers
                     packet.ReadUInt16("NumPlayersAlliance");
 
                 if (expansionTrialExpiration)
-                    packet.ReadInt32("ExpansionTrialExpiration");
+                    packet.ReadInt64("ExpansionTrialExpiration"); // binary-verified u64 (2026-08-11); TC Classic Write uses u32
 
                 for (var i = 0; i < realms; ++i)
                 {
