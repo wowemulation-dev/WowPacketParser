@@ -2026,7 +2026,10 @@ namespace WowPacketParser.Misc
 
                 ClientVersionBuild tmpFallback = FallbackVersionDefiningBuild(VersionDefiningBuild, VersionDefiningBuild);
 
-                if (HasFallback(version))
+                // Load fallback modules only when Handler.Parse will actually consult
+                // them: the raw build must not be gated (WotLK-China) and the defining
+                // build must not be gated (Cata/MoP). Kept in sync with Handler.Parse.
+                if (HasFallback(version) && HasFallback(VersionDefiningBuild))
                 {
                     Handler.LoadDefaultHandlers();
 

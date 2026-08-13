@@ -104,7 +104,11 @@ namespace WowPacketParser.Parsing
             var hasHandler = VersionHandlers.TryGetValue(key, out handler);
 
             ClientVersionBuild tmpFallback = ClientVersion.VersionDefiningBuild;
-            while (ClientVersion.HasFallback(tmpFallback) && !hasHandler && tmpFallback != ClientVersionBuild.Zero)
+            // Walk the fallback chain only when SetVersion actually loaded those modules:
+            // SetVersion gates loading on HasFallback(Build) (raw build, excludes
+            // WotLK-China) and HasFallback(VersionDefiningBuild) (excludes Cata/MoP).
+            // The same two gates here keep lookup and loading in sync.
+            while (ClientVersion.HasFallback(ClientVersion.Build) && ClientVersion.HasFallback(tmpFallback) && !hasHandler && tmpFallback != ClientVersionBuild.Zero)
             {
                 // If no handler was found, try to find a handler
                 key = new KeyValuePair<ClientVersionBuild, Opcode>(tmpFallback, opcode);
