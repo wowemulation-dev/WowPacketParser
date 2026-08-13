@@ -1514,6 +1514,12 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V1_13_7_39605:
                 case ClientVersionBuild.V1_13_7_39692:
                     return ClientVersionBuild.V1_13_2_31446;
+                // SoM 1.14.x and TBC Classic 2.5.x share this handler module: they were
+                // built from the same codebase generation (build numbers interleave, e.g.
+                // 1.14.0.40618 is one build above 2.5.2.40617, same-day live).
+                // NOTE: V2_5_1_38707 is the handler MODULE build; the opcode VALUE table
+                // for this line lives under V2_5_1_38835 (a later 2.5.1 build) — see
+                // Opcodes.GetOpcodeDefiningBuild. The two are deliberately different.
                 case ClientVersionBuild.V1_14_0_39802:
                 case ClientVersionBuild.V1_14_0_39958:
                 case ClientVersionBuild.V1_14_0_40140:
