@@ -1770,10 +1770,6 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V1_15_7_61186:
                 case ClientVersionBuild.V1_15_7_61257:
                 case ClientVersionBuild.V1_15_7_61582:
-                case ClientVersionBuild.V1_15_7_62797:
-                case ClientVersionBuild.V1_15_7_62915:
-                case ClientVersionBuild.V1_15_7_63306:
-                case ClientVersionBuild.V1_15_7_63696:
                 case ClientVersionBuild.V4_4_2_60192:
                 case ClientVersionBuild.V4_4_2_60895:
                     return ClientVersionBuild.V4_4_0_54481;
@@ -1816,6 +1812,14 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V5_5_3_66839:
                 case ClientVersionBuild.V5_5_3_67158:
                 case ClientVersionBuild.V5_5_3_67509:
+                // Late 1.15.7 builds (Aug-Oct 2025) ride the MoP-era codebase:
+                // build numbers interleave with 5.5.0/5.5.1 (e.g. 1.15.7.63696 is two
+                // builds from 5.5.1.63698, same-day live). Earlier 1.15.7 (60000-61582)
+                // stays on the Cata cohort (interleaves with 4.4.2, Feb-Jun 2025).
+                case ClientVersionBuild.V1_15_7_62797:
+                case ClientVersionBuild.V1_15_7_62915:
+                case ClientVersionBuild.V1_15_7_63306:
+                case ClientVersionBuild.V1_15_7_63696:
                 case ClientVersionBuild.V1_15_8_63829:
                 case ClientVersionBuild.V1_15_8_64057:
                 case ClientVersionBuild.V1_15_8_64130:
