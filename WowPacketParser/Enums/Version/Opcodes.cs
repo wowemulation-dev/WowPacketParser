@@ -1368,6 +1368,7 @@ namespace WowPacketParser.Enums.Version
                 case ClientVersionBuild.V1_60_1_70178:
                 case ClientVersionBuild.V1_60_1_70205:
                 case ClientVersionBuild.V1_60_1_70235:
+                case ClientVersionBuild.V1_60_1_70291:
                     return ClientVersionBuild.V1_60_1_69876;
                 default:
                     return ClientVersionBuild.V3_3_5a_12340;

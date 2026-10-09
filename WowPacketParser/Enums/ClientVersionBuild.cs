@@ -1177,6 +1177,7 @@ namespace WowPacketParser.Enums
         V1_60_1_70178 = 70178, // beta (china only)
         V1_60_1_70205 = 70205, // beta
         V1_60_1_70235 = 70235, // beta (china only)
+        V1_60_1_70291 = 70291, // live (verified by a tiamat sniff, 2026-10-09)
 
         // Battle.net - should probably not mix this but oh well
         BattleNetV37165 = 37165,
