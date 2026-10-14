@@ -5,5 +5,6 @@
     </PropertyGroup>
     <ItemGroup>
         <ProjectReference Include="..\WowPacketParserModule.V1_14_2_42597\WowPacketParserModule.V1_14_2_42597.csproj" />
+        <ProjectReference Include="..\WowPacketParserModule.V4_4_0_54481\WowPacketParserModule.V4_4_0_54481.csproj" />
     </ItemGroup>
 </Project>
