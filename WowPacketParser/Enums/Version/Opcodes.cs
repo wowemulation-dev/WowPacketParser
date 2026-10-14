@@ -3,6 +3,7 @@ using System.Globalization;
 using WowPacketParser.Enums.Version.V1_13_2_31446;
 using WowPacketParser.Enums.Version.V1_14_0_40618;
 using WowPacketParser.Enums.Version.V1_14_1_42032;
+using WowPacketParser.Enums.Version.V1_14_2_42597;
 using WowPacketParser.Enums.Version.V1_13_4_33598;
 using WowPacketParser.Enums.Version.v1_13_5_34713;
 using WowPacketParser.Enums.Version.V1_13_6_36231;
@@ -1042,12 +1043,13 @@ namespace WowPacketParser.Enums.Version
                 case ClientVersionBuild.V2_5_2_41446:
                 case ClientVersionBuild.V2_5_2_41510:
                     return ClientVersionBuild.V2_5_2_39570;
+                case ClientVersionBuild.V1_14_2_42597:
+                    return ClientVersionBuild.V1_14_2_42597;
                 case ClientVersionBuild.V1_14_2_41858:
                 case ClientVersionBuild.V1_14_2_41959:
                 case ClientVersionBuild.V1_14_2_42065:
                 case ClientVersionBuild.V1_14_2_42082:
                 case ClientVersionBuild.V1_14_2_42214:
-                case ClientVersionBuild.V1_14_2_42597:
                 case ClientVersionBuild.V2_5_3_41812:
                 case ClientVersionBuild.V2_5_3_42083:
                 case ClientVersionBuild.V2_5_3_42328:
@@ -1554,6 +1556,8 @@ namespace WowPacketParser.Enums.Version
                     return Opcodes_1_14_1.Opcodes(direction);
                 case ClientVersionBuild.V1_14_1_42032:
                     return Opcodes_1_14_1_42032.Opcodes(direction);
+                case ClientVersionBuild.V1_14_2_42597:
+                    return Opcodes_1_14_2_42597.Opcodes(direction);
                 case ClientVersionBuild.V1_14_4_51146:
                     return Opcodes_1_14_4.Opcodes(direction);
                 case ClientVersionBuild.V1_15_0_52146:

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="../default.props" />
+    <PropertyGroup>
+        <OutputPath>../WowPacketParser/bin/$(Configuration)/Parsers/</OutputPath>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\WowPacketParserModule.V1_14_1_42032\WowPacketParserModule.V1_14_1_42032.csproj" />
+    </ItemGroup>
+</Project>

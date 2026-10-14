@@ -1549,9 +1549,10 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V1_14_2_41858:
                 case ClientVersionBuild.V1_14_2_41959:
                 case ClientVersionBuild.V1_14_2_42065:
+                case ClientVersionBuild.V1_14_2_42597:
+                    return ClientVersionBuild.V1_14_2_42597;
                 case ClientVersionBuild.V1_14_2_42082:
                 case ClientVersionBuild.V1_14_2_42214:
-                case ClientVersionBuild.V1_14_2_42597:
                 case ClientVersionBuild.V1_14_3_42770:
                 case ClientVersionBuild.V1_14_3_42926:
                 case ClientVersionBuild.V1_14_3_43037:
@@ -1898,6 +1899,8 @@ namespace WowPacketParser.Misc
                     return ClientVersionBuild.V2_5_1_38707;
                 case ClientVersionBuild.V1_14_1_42032:
                     return ClientVersionBuild.V1_14_0_40618;
+                case ClientVersionBuild.V1_14_2_42597:
+                    return ClientVersionBuild.V1_14_1_42032;
                 case ClientVersionBuild.V2_5_1_38707:
                     return ClientVersionBuild.V9_0_1_36216;
                 case ClientVersionBuild.V3_4_0_45166:
