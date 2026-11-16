@@ -1658,6 +1658,7 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V3_4_2_50664:
                 case ClientVersionBuild.V1_14_4_51146:
                 case ClientVersionBuild.V1_14_4_51535:
+                case ClientVersionBuild.V1_14_4_51829:
                 case ClientVersionBuild.V3_4_3_51505:
                 case ClientVersionBuild.V3_4_3_51572:
                 case ClientVersionBuild.V3_4_3_51666:
@@ -1699,6 +1700,7 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V1_15_0_52302:
                 case ClientVersionBuild.V1_15_0_52409:
                 case ClientVersionBuild.V1_15_0_52610:
+                case ClientVersionBuild.V1_15_1_53181:
                 case ClientVersionBuild.V1_15_1_53247:
                 case ClientVersionBuild.V1_15_1_53495:
                 case ClientVersionBuild.V1_15_1_53623:
@@ -1838,6 +1840,8 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V1_15_8_64907:
                 case ClientVersionBuild.V1_15_8_66129:
                 case ClientVersionBuild.V1_15_8_66564:
+                case ClientVersionBuild.V1_15_9_69722:
+                case ClientVersionBuild.V5_5_4_70032:
                 case ClientVersionBuild.V2_5_5_64796:
                 case ClientVersionBuild.V2_5_5_64912:
                 case ClientVersionBuild.V2_5_5_65000:
@@ -1880,6 +1884,7 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V1_60_1_70235:
                 case ClientVersionBuild.V1_60_1_70291:
                 case ClientVersionBuild.V1_60_1_70790:
+                case ClientVersionBuild.V1_60_1_70245:
                     return ClientVersionBuild.V1_60_1_69876;
                 case ClientVersionBuild.BattleNetV37165:
                     return ClientVersionBuild.BattleNetV37165;
@@ -2267,6 +2272,7 @@ namespace WowPacketParser.Misc
             {
                 case ClientVersionBuild.V1_14_4_51146:
                 case ClientVersionBuild.V1_14_4_51535:
+                case ClientVersionBuild.V1_14_4_51829:
                     return true;
                 default:
                     return false;
@@ -2283,6 +2289,7 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V1_15_0_52302:
                 case ClientVersionBuild.V1_15_0_52409:
                 case ClientVersionBuild.V1_15_0_52610:
+                case ClientVersionBuild.V1_15_1_53181:
                 case ClientVersionBuild.V1_15_1_53247:
                 case ClientVersionBuild.V1_15_1_53495:
                 case ClientVersionBuild.V1_15_1_53623:
@@ -2662,6 +2669,7 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V1_60_1_70235:
                 case ClientVersionBuild.V1_60_1_70291:
                 case ClientVersionBuild.V1_60_1_70790:
+                case ClientVersionBuild.V1_60_1_70245:
                     return true;
                 default:
                     return false;

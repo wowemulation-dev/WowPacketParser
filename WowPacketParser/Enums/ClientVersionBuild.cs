@@ -848,6 +848,7 @@ namespace WowPacketParser.Enums
 
         V1_14_4_51146 = 51146, // ptr
         V1_14_4_51535 = 51535, // live
+        V1_14_4_51829 = 51829,
 
         V1_15_0_52146 = 52146, // live
         V1_15_0_52186 = 52186, // live
@@ -856,6 +857,7 @@ namespace WowPacketParser.Enums
         V1_15_0_52409 = 52409, // live
         V1_15_0_52610 = 52610, // live
 
+        V1_15_1_53181 = 53181,
         V1_15_1_53247 = 53247, // live
         V1_15_1_53495 = 53495, // live
         V1_15_1_53623 = 53623, // live
@@ -913,6 +915,7 @@ namespace WowPacketParser.Enums
         V1_15_7_63696 = 63696, // live
 
         V1_15_8_63829 = 63829, // ptr and live
+        V1_15_9_69722 = 69722,
         V1_15_8_64057 = 64057, // ptr and live
         V1_15_8_64130 = 64130, // live
         V1_15_8_64272 = 64272, // live
@@ -1164,6 +1167,7 @@ namespace WowPacketParser.Enums
         V5_5_3_66839 = 66839, // live
         V5_5_3_67158 = 67158, // live
         V5_5_3_67509 = 67509, // live
+        V5_5_4_70032 = 70032,
 
         V1_60_1_69876 = 69876, // beta
         V1_60_1_69893 = 69893, // beta
@@ -1177,6 +1181,7 @@ namespace WowPacketParser.Enums
         V1_60_1_70178 = 70178, // beta (china only)
         V1_60_1_70205 = 70205, // beta
         V1_60_1_70235 = 70235, // beta (china only)
+        V1_60_1_70245 = 70245, // beta
         V1_60_1_70291 = 70291, // live (verified by a tiamat sniff, 2026-10-09)
         V1_60_1_70790 = 70790, // live (wowf)
 

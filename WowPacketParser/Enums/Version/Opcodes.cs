@@ -17,7 +17,9 @@ using WowPacketParser.Enums.Version.V1_15_5_57638;
 using WowPacketParser.Enums.Version.V1_15_6_58797;
 using WowPacketParser.Enums.Version.V1_15_7_60000;
 using WowPacketParser.Enums.Version.V1_15_8_63829;
+using WowPacketParser.Enums.Version.V1_15_9_69722;
 using WowPacketParser.Enums.Version.V1_60_1_69876;
+using WowPacketParser.Enums.Version.V1_60_1_70245;
 using WowPacketParser.Enums.Version.V2_4_3_8606;
 using WowPacketParser.Enums.Version.V2_5_1_38835;
 using WowPacketParser.Enums.Version.V2_5_2_39570;
@@ -58,6 +60,7 @@ using WowPacketParser.Enums.Version.V5_5_0_61735;
 using WowPacketParser.Enums.Version.V5_5_1_63311;
 using WowPacketParser.Enums.Version.V5_5_2_64068;
 using WowPacketParser.Enums.Version.V5_5_3_64802;
+using WowPacketParser.Enums.Version.V5_5_4_70032;
 using WowPacketParser.Enums.Version.V6_0_2_19033;
 using WowPacketParser.Enums.Version.V6_0_3_19103;
 using WowPacketParser.Enums.Version.V6_1_0_19678;
@@ -1134,6 +1137,7 @@ namespace WowPacketParser.Enums.Version
                     return ClientVersionBuild.V3_4_2_50129;
                 case ClientVersionBuild.V1_14_4_51146: // inherits from above
                 case ClientVersionBuild.V1_14_4_51535:
+                case ClientVersionBuild.V1_14_4_51829:
                     return ClientVersionBuild.V1_14_4_51146;
                 case ClientVersionBuild.V3_4_3_51505:
                 case ClientVersionBuild.V3_4_3_51572:
@@ -1152,6 +1156,7 @@ namespace WowPacketParser.Enums.Version
                 case ClientVersionBuild.V1_15_0_52302:
                 case ClientVersionBuild.V1_15_0_52409:
                 case ClientVersionBuild.V1_15_0_52610:
+                case ClientVersionBuild.V1_15_1_53181:
                 case ClientVersionBuild.V1_15_1_53247:
                 case ClientVersionBuild.V1_15_1_53495:
                 case ClientVersionBuild.V1_15_1_53623:
@@ -1220,7 +1225,7 @@ namespace WowPacketParser.Enums.Version
                 case ClientVersionBuild.V1_15_6_58866:
                 case ClientVersionBuild.V1_15_6_58912:
                 case ClientVersionBuild.V1_15_6_59415:
-                    return ClientVersionBuild.V1_15_6_58797;
+                    return ClientVersionBuild.V4_4_2_59185;
                 case ClientVersionBuild.V1_15_7_60000:
                 case ClientVersionBuild.V1_15_7_60013:
                 case ClientVersionBuild.V1_15_7_60141:
@@ -1246,6 +1251,8 @@ namespace WowPacketParser.Enums.Version
                 case ClientVersionBuild.V1_15_8_66129:
                 case ClientVersionBuild.V1_15_8_66564:
                     return ClientVersionBuild.V1_15_8_63829;
+                case ClientVersionBuild.V1_15_9_69722:
+                    return ClientVersionBuild.V1_15_9_69722;
                 case ClientVersionBuild.V3_4_4_59817:
                 case ClientVersionBuild.V3_4_4_59853:
                 case ClientVersionBuild.V3_4_4_59887:
@@ -1327,6 +1334,8 @@ namespace WowPacketParser.Enums.Version
                 case ClientVersionBuild.V5_5_3_67158:
                 case ClientVersionBuild.V5_5_3_67509:
                     return ClientVersionBuild.V5_5_3_64802;
+                case ClientVersionBuild.V5_5_4_70032:
+                    return ClientVersionBuild.V5_5_4_70032;
                 case ClientVersionBuild.V2_5_5_64796:
                 case ClientVersionBuild.V2_5_5_64912:
                 case ClientVersionBuild.V2_5_5_65000:
@@ -1371,6 +1380,8 @@ namespace WowPacketParser.Enums.Version
                 case ClientVersionBuild.V1_60_1_70291:
                 case ClientVersionBuild.V1_60_1_70790:
                     return ClientVersionBuild.V1_60_1_69876;
+                case ClientVersionBuild.V1_60_1_70245:
+                    return ClientVersionBuild.V1_60_1_70245;
                 default:
                     return ClientVersionBuild.V3_3_5a_12340;
             }
@@ -1580,6 +1591,8 @@ namespace WowPacketParser.Enums.Version
                     return Opcodes_1_15_7.Opcodes(direction);
                 case ClientVersionBuild.V1_15_8_63829:
                     return Opcodes_1_15_8.Opcodes(direction);
+                case ClientVersionBuild.V1_15_9_69722:
+                    return Opcodes_1_15_9.Opcodes(direction);
                 case ClientVersionBuild.V2_5_1_38835:
                     return Opcodes_2_5_1.Opcodes(direction);
                 case ClientVersionBuild.V2_5_2_39570:
@@ -1618,8 +1631,12 @@ namespace WowPacketParser.Enums.Version
                     return Opcodes_5_5_2.Opcodes(direction);
                 case ClientVersionBuild.V5_5_3_64802:
                     return Opcodes_5_5_3.Opcodes(direction);
+                case ClientVersionBuild.V5_5_4_70032:
+                    return Opcodes_5_5_4.Opcodes(direction);
                 case ClientVersionBuild.V1_60_1_69876:
                     return Opcodes_1_60_1.Opcodes(direction);
+                case ClientVersionBuild.V1_60_1_70245:
+                    return Opcodes_1_60_1_70245.Opcodes(direction);
                 default:
                     return Opcodes_3_3_5.Opcodes(direction);
             }
