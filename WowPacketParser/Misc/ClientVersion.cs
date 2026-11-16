@@ -1879,6 +1879,7 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V1_60_1_70205:
                 case ClientVersionBuild.V1_60_1_70235:
                 case ClientVersionBuild.V1_60_1_70291:
+                case ClientVersionBuild.V1_60_1_70790:
                     return ClientVersionBuild.V1_60_1_69876;
                 case ClientVersionBuild.BattleNetV37165:
                     return ClientVersionBuild.BattleNetV37165;
@@ -2660,6 +2661,7 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V1_60_1_70205:
                 case ClientVersionBuild.V1_60_1_70235:
                 case ClientVersionBuild.V1_60_1_70291:
+                case ClientVersionBuild.V1_60_1_70790:
                     return true;
                 default:
                     return false;
