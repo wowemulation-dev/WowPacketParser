@@ -1518,6 +1518,12 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V1_13_7_39605:
                 case ClientVersionBuild.V1_13_7_39692:
                     return ClientVersionBuild.V1_13_2_31446;
+                // SoM 1.14.x and TBC Classic 2.5.x share this handler module: they were
+                // built from the same codebase generation (build numbers interleave, e.g.
+                // 1.14.0.40618 is one build above 2.5.2.40617, same-day live).
+                // NOTE: V2_5_1_38707 is the handler MODULE build; the opcode VALUE table
+                // for this line lives under V2_5_1_38835 (a later 2.5.1 build) — see
+                // Opcodes.GetOpcodeDefiningBuild. The two are deliberately different.
                 case ClientVersionBuild.V1_14_0_39802:
                 case ClientVersionBuild.V1_14_0_39958:
                 case ClientVersionBuild.V1_14_0_40140:
@@ -1526,6 +1532,9 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V1_14_0_40347:
                 case ClientVersionBuild.V1_14_0_40441:
                 case ClientVersionBuild.V1_14_0_40618:
+                    return ClientVersionBuild.V1_14_0_40618;
+                case ClientVersionBuild.V1_14_1_42032:
+                    return ClientVersionBuild.V1_14_1_42032;
                 case ClientVersionBuild.V1_14_1_40487:
                 case ClientVersionBuild.V1_14_1_40594:
                 case ClientVersionBuild.V1_14_1_40666:
@@ -1541,17 +1550,14 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V1_14_1_41243:
                 case ClientVersionBuild.V1_14_1_41511:
                 case ClientVersionBuild.V1_14_1_41794:
-                case ClientVersionBuild.V1_14_1_42032:
                 case ClientVersionBuild.V1_14_2_41858:
                 case ClientVersionBuild.V1_14_2_41959:
                 case ClientVersionBuild.V1_14_2_42065:
                 case ClientVersionBuild.V1_14_2_42082:
                 case ClientVersionBuild.V1_14_2_42214:
                 case ClientVersionBuild.V1_14_2_42597:
-                case ClientVersionBuild.V1_14_3_42770:
-                case ClientVersionBuild.V1_14_3_42926:
-                case ClientVersionBuild.V1_14_3_43037:
-                case ClientVersionBuild.V1_14_3_43086:
+                    return ClientVersionBuild.V1_14_2_42597;
+                case ClientVersionBuild.V1_14_3_49821:
                 case ClientVersionBuild.V1_14_3_43154:
                 case ClientVersionBuild.V1_14_3_43401:
                 case ClientVersionBuild.V1_14_3_43639:
@@ -1563,7 +1569,11 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V1_14_3_46575:
                 case ClientVersionBuild.V1_14_3_48611:
                 case ClientVersionBuild.V1_14_3_49229:
-                case ClientVersionBuild.V1_14_3_49821:
+                    return ClientVersionBuild.V1_14_3_49821;
+                case ClientVersionBuild.V1_14_3_42770:
+                case ClientVersionBuild.V1_14_3_42926:
+                case ClientVersionBuild.V1_14_3_43037:
+                case ClientVersionBuild.V1_14_3_43086:
                 case ClientVersionBuild.V2_5_1_38598:
                 case ClientVersionBuild.V2_5_1_38644:
                 case ClientVersionBuild.V2_5_1_38707:
@@ -1650,8 +1660,10 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V3_4_2_50250:
                 case ClientVersionBuild.V3_4_2_50375:
                 case ClientVersionBuild.V3_4_2_50664:
+                case ClientVersionBuild.V1_14_4_51001:
                 case ClientVersionBuild.V1_14_4_51146:
                 case ClientVersionBuild.V1_14_4_51535:
+                case ClientVersionBuild.V1_14_4_51829:
                 case ClientVersionBuild.V3_4_3_51505:
                 case ClientVersionBuild.V3_4_3_51572:
                 case ClientVersionBuild.V3_4_3_51666:
@@ -1662,6 +1674,38 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V3_4_3_53622:
                 case ClientVersionBuild.V3_4_3_53788:
                 case ClientVersionBuild.V3_4_3_54261:
+                case ClientVersionBuild.V3_4_3_54948:
+                case ClientVersionBuild.V3_4_3_54987:
+                case ClientVersionBuild.V3_4_3_55085:
+                case ClientVersionBuild.V3_4_3_55095:
+                case ClientVersionBuild.V3_4_3_55115:
+                case ClientVersionBuild.V3_4_3_55136:
+                case ClientVersionBuild.V3_4_3_55161:
+                case ClientVersionBuild.V3_4_3_55221:
+                case ClientVersionBuild.V3_4_3_55286:
+                case ClientVersionBuild.V3_4_3_55325:
+                case ClientVersionBuild.V3_4_3_55326:
+                case ClientVersionBuild.V3_4_3_55392:
+                case ClientVersionBuild.V3_4_3_55417:
+                case ClientVersionBuild.V3_4_3_55541:
+                case ClientVersionBuild.V3_4_3_55586:
+                case ClientVersionBuild.V3_4_3_55758:
+                case ClientVersionBuild.V3_4_3_56011:
+                case ClientVersionBuild.V3_4_3_56030:
+                case ClientVersionBuild.V3_4_3_56262:
+                case ClientVersionBuild.V3_4_3_56514:
+                case ClientVersionBuild.V3_4_3_57027:
+                case ClientVersionBuild.V3_4_3_57082:
+                case ClientVersionBuild.V3_4_3_57135:
+                case ClientVersionBuild.V3_4_3_57242:
+                case ClientVersionBuild.V3_4_3_57269:
+                case ClientVersionBuild.V3_4_3_57316:
+                case ClientVersionBuild.V3_4_3_57364:
+                case ClientVersionBuild.V3_4_3_57635:
+                case ClientVersionBuild.V3_4_3_57978:
+                case ClientVersionBuild.V3_4_3_58528:
+                case ClientVersionBuild.V3_4_3_58629:
+                case ClientVersionBuild.V3_4_3_58936:
                 case ClientVersionBuild.V3_4_4_59817:
                 case ClientVersionBuild.V3_4_4_59853:
                 case ClientVersionBuild.V3_4_4_59887:
@@ -1687,15 +1731,24 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V3_4_5_62423:
                 case ClientVersionBuild.V3_4_5_62544:
                 case ClientVersionBuild.V3_4_5_62824:
+                case ClientVersionBuild.V3_4_5_62916:
+                case ClientVersionBuild.V3_4_5_63009:
+                case ClientVersionBuild.V3_4_5_63309:
+                case ClientVersionBuild.V3_4_5_63623:
+                case ClientVersionBuild.V3_4_5_63697:
                 case ClientVersionBuild.V1_15_0_52146:
                 case ClientVersionBuild.V1_15_0_52186:
                 case ClientVersionBuild.V1_15_0_52212:
                 case ClientVersionBuild.V1_15_0_52302:
                 case ClientVersionBuild.V1_15_0_52409:
                 case ClientVersionBuild.V1_15_0_52610:
+                case ClientVersionBuild.V1_15_1_53181:
                 case ClientVersionBuild.V1_15_1_53247:
                 case ClientVersionBuild.V1_15_1_53495:
                 case ClientVersionBuild.V1_15_1_53623:
+                case ClientVersionBuild.V1_15_2_54029:
+                case ClientVersionBuild.V1_15_2_54067:
+                case ClientVersionBuild.V1_15_2_54092:
                 case ClientVersionBuild.V1_15_2_54262:
                 case ClientVersionBuild.V1_15_2_54332:
                 case ClientVersionBuild.V1_15_2_54649:
@@ -1774,10 +1827,6 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V1_15_7_61186:
                 case ClientVersionBuild.V1_15_7_61257:
                 case ClientVersionBuild.V1_15_7_61582:
-                case ClientVersionBuild.V1_15_7_62797:
-                case ClientVersionBuild.V1_15_7_62915:
-                case ClientVersionBuild.V1_15_7_63306:
-                case ClientVersionBuild.V1_15_7_63696:
                 case ClientVersionBuild.V4_4_2_60192:
                 case ClientVersionBuild.V4_4_2_60895:
                     return ClientVersionBuild.V4_4_0_54481;
@@ -1820,14 +1869,28 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V5_5_3_66839:
                 case ClientVersionBuild.V5_5_3_67158:
                 case ClientVersionBuild.V5_5_3_67509:
+                // Late 1.15.7 builds (Aug-Oct 2025) ride the MoP-era codebase:
+                // build numbers interleave with 5.5.0/5.5.1 (e.g. 1.15.7.63696 is two
+                // builds from 5.5.1.63698, same-day live). Earlier 1.15.7 (60000-61582)
+                // stays on the Cata cohort (interleaves with 4.4.2, Feb-Jun 2025).
+                case ClientVersionBuild.V1_15_7_62797:
+                case ClientVersionBuild.V1_15_7_62915:
+                case ClientVersionBuild.V1_15_7_63306:
+                case ClientVersionBuild.V1_15_7_63696:
                 case ClientVersionBuild.V1_15_8_63829:
                 case ClientVersionBuild.V1_15_8_64057:
                 case ClientVersionBuild.V1_15_8_64130:
                 case ClientVersionBuild.V1_15_8_64272:
+                case ClientVersionBuild.V1_15_8_64344:
                 case ClientVersionBuild.V1_15_8_64858:
                 case ClientVersionBuild.V1_15_8_64907:
+                case ClientVersionBuild.V1_15_8_65300:
+                case ClientVersionBuild.V1_15_8_65888:
+                case ClientVersionBuild.V1_15_8_65989:
                 case ClientVersionBuild.V1_15_8_66129:
                 case ClientVersionBuild.V1_15_8_66564:
+                case ClientVersionBuild.V1_15_9_69722:
+                case ClientVersionBuild.V5_5_4_70032:
                 case ClientVersionBuild.V2_5_5_64796:
                 case ClientVersionBuild.V2_5_5_64912:
                 case ClientVersionBuild.V2_5_5_65000:
@@ -1869,6 +1932,10 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V1_60_1_70178:
                 case ClientVersionBuild.V1_60_1_70205:
                 case ClientVersionBuild.V1_60_1_70235:
+                case ClientVersionBuild.V1_60_1_70291:
+                case ClientVersionBuild.V1_60_1_70790:
+                case ClientVersionBuild.V1_60_1_70245:
+                case ClientVersionBuild.V1_60_1_71619:
                     return ClientVersionBuild.V1_60_1_69876;
                 case ClientVersionBuild.BattleNetV37165:
                     return ClientVersionBuild.BattleNetV37165;
@@ -1887,6 +1954,14 @@ namespace WowPacketParser.Misc
             {
                 case ClientVersionBuild.V1_13_2_31446:
                     return ClientVersionBuild.V8_0_1_27101;
+                case ClientVersionBuild.V1_14_0_40618:
+                    return ClientVersionBuild.V2_5_1_38707;
+                case ClientVersionBuild.V1_14_1_42032:
+                    return ClientVersionBuild.V1_14_0_40618;
+                case ClientVersionBuild.V1_14_2_42597:
+                    return ClientVersionBuild.V1_14_1_42032;
+                case ClientVersionBuild.V1_14_3_49821:
+                    return ClientVersionBuild.V1_14_2_42597;
                 case ClientVersionBuild.V2_5_1_38707:
                     return ClientVersionBuild.V9_0_1_36216;
                 case ClientVersionBuild.V3_4_0_45166:
@@ -2021,7 +2096,10 @@ namespace WowPacketParser.Misc
 
                 ClientVersionBuild tmpFallback = FallbackVersionDefiningBuild(VersionDefiningBuild, VersionDefiningBuild);
 
-                if (HasFallback(version))
+                // Load fallback modules only when Handler.Parse will actually consult
+                // them: the raw build must not be gated (WotLK-China) and the defining
+                // build must not be gated (Cata/MoP). Kept in sync with Handler.Parse.
+                if (HasFallback(version) && HasFallback(VersionDefiningBuild))
                 {
                     Handler.LoadDefaultHandlers();
 
@@ -2033,6 +2111,7 @@ namespace WowPacketParser.Misc
                             Trace.WriteLine($"Loading module WowPacketParserModule.{tmpFallback}.dll (fallback)");
 
                             Handler.LoadHandlers(asm, tmpFallback);
+                            UpdateFields.LoadUFHandlers(asm, tmpFallback);
                         }
                         catch (FileNotFoundException)
                         {
@@ -2243,8 +2322,10 @@ namespace WowPacketParser.Misc
         {
             switch (build)
             {
+                case ClientVersionBuild.V1_14_4_51001:
                 case ClientVersionBuild.V1_14_4_51146:
                 case ClientVersionBuild.V1_14_4_51535:
+                case ClientVersionBuild.V1_14_4_51829:
                     return true;
                 default:
                     return false;
@@ -2261,9 +2342,13 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V1_15_0_52302:
                 case ClientVersionBuild.V1_15_0_52409:
                 case ClientVersionBuild.V1_15_0_52610:
+                case ClientVersionBuild.V1_15_1_53181:
                 case ClientVersionBuild.V1_15_1_53247:
                 case ClientVersionBuild.V1_15_1_53495:
                 case ClientVersionBuild.V1_15_1_53623:
+                case ClientVersionBuild.V1_15_2_54029:
+                case ClientVersionBuild.V1_15_2_54067:
+                case ClientVersionBuild.V1_15_2_54092:
                 case ClientVersionBuild.V1_15_2_54262:
                 case ClientVersionBuild.V1_15_2_54332:
                 case ClientVersionBuild.V1_15_2_54649:
@@ -2314,10 +2399,15 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V1_15_8_64057:
                 case ClientVersionBuild.V1_15_8_64130:
                 case ClientVersionBuild.V1_15_8_64272:
+                case ClientVersionBuild.V1_15_8_64344:
                 case ClientVersionBuild.V1_15_8_64858:
                 case ClientVersionBuild.V1_15_8_64907:
+                case ClientVersionBuild.V1_15_8_65300:
+                case ClientVersionBuild.V1_15_8_65888:
+                case ClientVersionBuild.V1_15_8_65989:
                 case ClientVersionBuild.V1_15_8_66129:
                 case ClientVersionBuild.V1_15_8_66564:
+                case ClientVersionBuild.V1_15_9_69722:
                     return true;
                 default:
                     return false;
@@ -2461,6 +2551,38 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V3_4_3_53622:
                 case ClientVersionBuild.V3_4_3_53788:
                 case ClientVersionBuild.V3_4_3_54261:
+                case ClientVersionBuild.V3_4_3_54948:
+                case ClientVersionBuild.V3_4_3_54987:
+                case ClientVersionBuild.V3_4_3_55085:
+                case ClientVersionBuild.V3_4_3_55095:
+                case ClientVersionBuild.V3_4_3_55115:
+                case ClientVersionBuild.V3_4_3_55136:
+                case ClientVersionBuild.V3_4_3_55161:
+                case ClientVersionBuild.V3_4_3_55221:
+                case ClientVersionBuild.V3_4_3_55286:
+                case ClientVersionBuild.V3_4_3_55325:
+                case ClientVersionBuild.V3_4_3_55326:
+                case ClientVersionBuild.V3_4_3_55392:
+                case ClientVersionBuild.V3_4_3_55417:
+                case ClientVersionBuild.V3_4_3_55541:
+                case ClientVersionBuild.V3_4_3_55586:
+                case ClientVersionBuild.V3_4_3_55758:
+                case ClientVersionBuild.V3_4_3_56011:
+                case ClientVersionBuild.V3_4_3_56030:
+                case ClientVersionBuild.V3_4_3_56262:
+                case ClientVersionBuild.V3_4_3_56514:
+                case ClientVersionBuild.V3_4_3_57027:
+                case ClientVersionBuild.V3_4_3_57082:
+                case ClientVersionBuild.V3_4_3_57135:
+                case ClientVersionBuild.V3_4_3_57242:
+                case ClientVersionBuild.V3_4_3_57269:
+                case ClientVersionBuild.V3_4_3_57316:
+                case ClientVersionBuild.V3_4_3_57364:
+                case ClientVersionBuild.V3_4_3_57635:
+                case ClientVersionBuild.V3_4_3_57978:
+                case ClientVersionBuild.V3_4_3_58528:
+                case ClientVersionBuild.V3_4_3_58629:
+                case ClientVersionBuild.V3_4_3_58936:
                 case ClientVersionBuild.V3_4_4_59817:
                 case ClientVersionBuild.V3_4_4_59853:
                 case ClientVersionBuild.V3_4_4_59887:
@@ -2486,6 +2608,11 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V3_4_5_62423:
                 case ClientVersionBuild.V3_4_5_62544:
                 case ClientVersionBuild.V3_4_5_62824:
+                case ClientVersionBuild.V3_4_5_62916:
+                case ClientVersionBuild.V3_4_5_63009:
+                case ClientVersionBuild.V3_4_5_63309:
+                case ClientVersionBuild.V3_4_5_63623:
+                case ClientVersionBuild.V3_4_5_63697:
                     return true;
                 default:
                     return false;
@@ -2568,6 +2695,11 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V3_4_5_62423:
                 case ClientVersionBuild.V3_4_5_62544:
                 case ClientVersionBuild.V3_4_5_62824:
+                case ClientVersionBuild.V3_4_5_62916:
+                case ClientVersionBuild.V3_4_5_63009:
+                case ClientVersionBuild.V3_4_5_63309:
+                case ClientVersionBuild.V3_4_5_63623:
+                case ClientVersionBuild.V3_4_5_63697:
                     return true;
                 default:
                     return false;
@@ -2617,6 +2749,7 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V5_5_3_66839:
                 case ClientVersionBuild.V5_5_3_67158:
                 case ClientVersionBuild.V5_5_3_67509:
+                case ClientVersionBuild.V5_5_4_70032:
                     return true;
                 default:
                     return false;
@@ -2639,6 +2772,10 @@ namespace WowPacketParser.Misc
                 case ClientVersionBuild.V1_60_1_70178:
                 case ClientVersionBuild.V1_60_1_70205:
                 case ClientVersionBuild.V1_60_1_70235:
+                case ClientVersionBuild.V1_60_1_70291:
+                case ClientVersionBuild.V1_60_1_70790:
+                case ClientVersionBuild.V1_60_1_70245:
+                case ClientVersionBuild.V1_60_1_71619:
                     return true;
                 default:
                     return false;
