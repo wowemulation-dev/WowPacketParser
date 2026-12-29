@@ -1,0 +1,62 @@
+using NUnit.Framework;
+using System;
+using System.Collections.Generic;
+using System.Text;
+using WowPacketParser.Enums;
+using WowPacketParser.Misc;
+using V440SpellHandler = WowPacketParserModule.V4_4_0_54481.Parsers.SpellHandler;
+
+namespace WowPacketParser.Tests
+{
+    [TestFixture]
+    public class V440AuraValidationTest
+    {
+        [TearDown]
+        public void TearDown()
+        {
+            ClientVersion.SetVersion(ClientVersionBuild.V3_3_3_11685);
+        }
+
+        private static Packet NewPacket(byte[] bytes, int opcode)
+        {
+            return new Packet(bytes, opcode, DateTime.UtcNow, Direction.ServerToClient, 0, new StringBuilder(), "test");
+        }
+
+        private static void AssertParsed(ClientVersionBuild build, byte[] bytes, int opcode)
+        {
+            ClientVersion.SetVersion(build);
+            ClientLocale.SetLocale("enUS");
+            var packet = NewPacket(bytes, opcode);
+            V440SpellHandler.HandleAuraUpdate(packet);
+            Assert.That(packet.Position, Is.EqualTo(bytes.Length));
+        }
+
+        private static IEnumerable<TestCaseData> Builds()
+        {
+            yield return new TestCaseData(ClientVersionBuild.V4_4_0_54481);
+            yield return new TestCaseData(ClientVersionBuild.V4_4_0_57244);
+            yield return new TestCaseData(ClientVersionBuild.V4_4_1_57294);
+            yield return new TestCaseData(ClientVersionBuild.V4_4_1_59069);
+            yield return new TestCaseData(ClientVersionBuild.V4_4_2_59185);
+            yield return new TestCaseData(ClientVersionBuild.V4_4_2_60895);
+        }
+
+        [TestCaseSource(nameof(Builds))]
+        public void TestAuraUpdateEmpty(ClientVersionBuild build)
+        {
+            AssertParsed(build, new byte[4], 0x510011);
+        }
+
+        [TestCaseSource(nameof(Builds))]
+        public void TestAuraUpdateOneNoAura(ClientVersionBuild build)
+        {
+            var bytes = new List<byte>();
+            bytes.Add(0x00); // UpdateAll = false and first seven bits of count
+            bytes.Add(0x40); // Last two bits of 9-bit count = 1
+            bytes.Add(0x00); // Slot (byte in Cata)
+            bytes.Add(0x00); // HasAura = false
+            bytes.AddRange(new byte[2]); // UnitGUID
+            AssertParsed(build, bytes.ToArray(), 0x510011);
+        }
+    }
+}
