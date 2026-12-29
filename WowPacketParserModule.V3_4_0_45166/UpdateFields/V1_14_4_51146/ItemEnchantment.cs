@@ -10,8 +10,8 @@ namespace WowPacketParserModule.V3_4_0_45166.UpdateFields.V1_14_4_51146
         public System.Nullable<int> ID { get; set; }
         public System.Nullable<uint> Duration { get; set; }
         public System.Nullable<short> Charges { get; set; }
-        public System.Nullable<byte> Unk254 { get; set; }
-        public System.Nullable<byte> Unk254_2 { get; set; }
+        public System.Nullable<byte> Field_A { get; set; }
+        public System.Nullable<byte> Field_B { get; set; }
     }
 }
 

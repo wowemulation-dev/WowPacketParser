@@ -8,8 +8,8 @@ namespace WowPacketParserModule.V3_4_0_45166.UpdateFields.V1_14_4_51146
     public class ArenaCooldown : IArenaCooldown
     {
         public System.Nullable<int> SpellID { get; set; }
+        public System.Nullable<int> ItemID { get; set; }
         public System.Nullable<int> Charges { get; set; }
-        public System.Nullable<int> Unk254 { get; set; }
         public System.Nullable<uint> Flags { get; set; }
         public System.Nullable<uint> StartTime { get; set; }
         public System.Nullable<uint> EndTime { get; set; }

@@ -39,6 +39,22 @@ namespace WowPacketParserModule.V3_4_0_45166.UpdateFields.V1_15_0_52146
         public System.Nullable<int> CurrentBattlePetSpeciesID { get; set; }
         public WowGuid BnetAccount { get; set; }
         public System.Nullable<uint>[] Field_3120 { get; } = new System.Nullable<uint>[19];
+        // 1.15.0 binary layout fix (2026-12-20, user-approved opaque naming):
+        // the shipped Player update mask has four sections at bits 33..36 that
+        // WPP did not model, shifting the five array sections +5. Proven at
+        // 52146 root [addr] / 52610 root [addr]; names follow the
+        // module Field_<hex-offset> convention. See
+        // 1.15.0-updatefields-validation.json player_section_map_2026_12_19
+        // and 1.15.0-52186-auth-response-wait-queue-transcription.json.
+        public System.Nullable<uint> Field_13C { get; set; } // bit 33: ReadUInt32 -> [obj+0x13c]
+        public Field140Data Field_140 { get; set; } // bit 34: variable reader [addr] -> [obj+0x140]
+        // Bit 35 (nested 1-word-mask object over a 5120-byte region,
+        // [obj+0x198], reader [addr]) has a runtime-dependent wire path
+        // (plain ReadByte vs stateful 2-bit packed accumulator gated on the
+        // wrapper byte at +0x9); it is not statically modelable - the handler
+        // throws NotSupportedException when the bit is set.
+        public System.Nullable<uint>[] Field_1A0Entries { get; } = new System.Nullable<uint>[5]; // bit 36: mask-driven U32 object
+        public System.Nullable<uint> Field_1A0Mask { get; set; } // bit 36: 5-bit mask (binary or-accumulates at [obj+0x1b4])
         public DynamicUpdateField<IChrCustomizationChoice> Customizations { get; } = new DynamicUpdateField<IChrCustomizationChoice>();
         public DynamicUpdateField<IArenaCooldown> ArenaCooldowns { get; } = new DynamicUpdateField<IArenaCooldown>();
         public DynamicUpdateField<System.Nullable<int>> VisualItemReplacements { get; } = new DynamicUpdateField<System.Nullable<int>>();

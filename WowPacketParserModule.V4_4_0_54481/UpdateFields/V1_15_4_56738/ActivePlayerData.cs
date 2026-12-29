@@ -108,11 +108,12 @@ namespace WowPacketParserModule.V4_4_0_54481.UpdateFields.V1_15_4_56738
         public System.Nullable<ushort> LootSpecID { get; set; }
         public System.Nullable<uint> OverrideZonePVPType { get; set; }
         public System.Nullable<uint>[] BagSlotFlags { get; } = new System.Nullable<uint>[4];
-        public System.Nullable<uint>[] BankBagSlotFlags { get; } = new System.Nullable<uint>[7];
-        public System.Nullable<ulong>[] QuestCompleted { get; } = new System.Nullable<ulong>[875];
+        public System.Nullable<uint>[] BankBagSlotFlags { get; } = new System.Nullable<uint>[6];
+        public System.Nullable<ulong>[] QuestCompleted { get; } = new System.Nullable<ulong>[960];
         public System.Nullable<int> Honor { get; set; }
         public System.Nullable<int> HonorNextLevel { get; set; }
         public System.Nullable<int> Field_F74 { get; set; }
+        public System.Nullable<byte> Field_1261 { get; set; }
         public System.Nullable<int> PvpTierMaxFromWins { get; set; }
         public System.Nullable<int> PvpLastWeeksTierMaxFromWins { get; set; }
         public System.Nullable<byte> PvpRankProgress { get; set; }
@@ -121,8 +122,8 @@ namespace WowPacketParserModule.V4_4_0_54481.UpdateFields.V1_15_4_56738
         public System.Nullable<int> TransportServerTime { get; set; }
         public System.Nullable<int> Field_15BC { get; set; }
         public System.Nullable<uint> ActiveCombatTraitConfigID { get; set; }
-        public System.Nullable<uint>[] GlyphSlots { get; } = new System.Nullable<uint>[9];
-        public System.Nullable<uint>[] Glyphs { get; } = new System.Nullable<uint>[9];
+        public System.Nullable<uint>[] GlyphSlots { get; } = new System.Nullable<uint>[6];
+        public System.Nullable<uint>[] Glyphs { get; } = new System.Nullable<uint>[6];
         public System.Nullable<ushort> GlyphsEnabled { get; set; }
         public System.Nullable<byte> LfgRoles { get; set; }
         public IStableInfo PetStable { get; set; }

@@ -83,8 +83,8 @@ namespace WowPacketParserModule.V3_4_0_45166.UpdateFields.V1_14_4_51146
         public System.Nullable<float> ModTimeRate { get; set; }
         public System.Nullable<int> CreatedBySpell { get; set; }
         public System.Nullable<int> EmoteState { get; set; }
-        public System.Nullable<ushort> TrainingPointsUsed { get; set; }
-        public System.Nullable<ushort> TrainingPointsTotal { get; set; }
+        public System.Nullable<short> TrainingPointsUsed { get; set; }
+        public System.Nullable<short> TrainingPointsTotal { get; set; }
         public System.Nullable<int>[] Stats { get; } = new System.Nullable<int>[5];
         public System.Nullable<int>[] StatPosBuff { get; } = new System.Nullable<int>[5];
         public System.Nullable<int>[] StatNegBuff { get; } = new System.Nullable<int>[5];
@@ -118,25 +118,25 @@ namespace WowPacketParserModule.V3_4_0_45166.UpdateFields.V1_14_4_51146
         public System.Nullable<int> MaxItemLevel { get; set; }
         public System.Nullable<int> WildBattlePetLevel { get; set; }
         public System.Nullable<uint> BattlePetCompanionNameTimestamp { get; set; }
-        // kind reminder this is manual herpity guessworkity
         public System.Nullable<int> InteractSpellID { get; set; }
         public System.Nullable<int> ScaleDuration { get; set; }
         public System.Nullable<int> LooksLikeMountID { get; set; }
         public System.Nullable<int> LooksLikeCreatureID { get; set; }
         public System.Nullable<int> LookAtControllerID { get; set; }
         public System.Nullable<int> PerksVendorItemID { get; set; }
-        public System.Nullable<int> TaxiNodesID { get; set; }
         public WowGuid GuildGUID { get; set; }
         public WowGuid SkinningOwnerGUID { get; set; }
         public System.Nullable<int> FlightCapabilityID { get; set; }
         public System.Nullable<float> GlideEventSpeedDivisor { get; set; }
         public System.Nullable<uint> CurrentAreaID { get; set; }
-        public WowGuid Unk340_3 { get; set; }
+        public WowGuid ComboTarget { get; set; }
         public DynamicUpdateField<IPassiveSpellHistory> PassiveSpells { get; } = new DynamicUpdateField<IPassiveSpellHistory>();
         public DynamicUpdateField<System.Nullable<int>> WorldEffects { get; } = new DynamicUpdateField<System.Nullable<int>>();
         public DynamicUpdateField<WowGuid> ChannelObjects { get; } = new DynamicUpdateField<WowGuid>();
-        public System.Nullable<int> CreatureFamily { get; set; }
-        public System.Nullable<int> CreatureType { get; set; }
+
+        // dummies required by interface
+        public int? CreatureFamily { get; set; }
+        public int? CreatureType { get; set; }
     }
 }
 

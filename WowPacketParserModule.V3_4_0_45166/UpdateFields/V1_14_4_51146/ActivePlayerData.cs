@@ -9,7 +9,7 @@ namespace WowPacketParserModule.V3_4_0_45166.UpdateFields.V1_14_4_51146
     {
         public WowGuid[] InvSlots { get; } = new WowGuid[141];
         public WowGuid FarsightObject { get; set; }
-        public WowGuid ComboTarget { get; set; }
+        public WowGuid SummonedBattlePetGUID { get; set; }
         public System.Nullable<ulong> Coinage { get; set; }
         public System.Nullable<int> XP { get; set; }
         public System.Nullable<int> NextLevelXP { get; set; }
@@ -36,11 +36,11 @@ namespace WowPacketParserModule.V3_4_0_45166.UpdateFields.V1_14_4_51146
         public System.Nullable<int>[] ModDamageDoneNeg { get; } = new System.Nullable<int>[7];
         public System.Nullable<float>[] ModDamageDonePercent { get; } = new System.Nullable<float>[7];
         public System.Nullable<int> ShieldBlock { get; set; }
+        public System.Nullable<float> ShieldBlockCritPercentage { get; set; }
         public System.Nullable<float> Mastery { get; set; }
         public System.Nullable<float> Speed { get; set; }
         public System.Nullable<float> Avoidance { get; set; }
         public System.Nullable<float> Sturdiness { get; set; }
-        public System.Nullable<float> Unk340_3 { get; set; }
         public System.Nullable<int> Versatility { get; set; }
         public System.Nullable<float> VersatilityBonus { get; set; }
         public System.Nullable<float> PvpPowerDamage { get; set; }
@@ -79,6 +79,7 @@ namespace WowPacketParserModule.V3_4_0_45166.UpdateFields.V1_14_4_51146
         public System.Nullable<uint> ThisWeekContribution { get; set; }
         public System.Nullable<uint> LifetimeHonorableKills { get; set; }
         public System.Nullable<uint> LifetimeDishonorableKills { get; set; }
+        public System.Nullable<uint> Field_F24 { get; set; }
         public System.Nullable<uint> YesterdayContribution { get; set; }
         public System.Nullable<uint> LastWeekContribution { get; set; }
         public System.Nullable<uint> LastWeekRank { get; set; }
@@ -102,7 +103,7 @@ namespace WowPacketParserModule.V3_4_0_45166.UpdateFields.V1_14_4_51146
         public System.Nullable<ushort> LootSpecID { get; set; }
         public System.Nullable<uint> OverrideZonePVPType { get; set; }
         public System.Nullable<uint>[] BagSlotFlags { get; } = new System.Nullable<uint>[4];
-        public System.Nullable<uint>[] BankBagSlotFlags { get; } = new System.Nullable<uint>[7];
+        public System.Nullable<uint>[] BankBagSlotFlags { get; } = new System.Nullable<uint>[6];
         public System.Nullable<ulong>[] QuestCompleted { get; } = new System.Nullable<ulong>[875];
         public System.Nullable<int> Honor { get; set; }
         public System.Nullable<int> HonorNextLevel { get; set; }

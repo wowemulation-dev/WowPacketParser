@@ -7,7 +7,6 @@ namespace WowPacketParserModule.V3_4_0_45166.UpdateFields.V1_14_4_51146
 {
     public class ItemData : IItemData
     {
-        public System.Nullable<int>[] BonusListIDs { get; set; }
         public WowGuid Owner { get; set; }
         public WowGuid ContainedIn { get; set; }
         public WowGuid Creator { get; set; }

@@ -139,7 +139,7 @@ namespace WowPacketParserModule.V3_4_0_45166.UpdateFields.V1_15_0_52146
         public DynamicUpdateField<IQuestLog> TaskQuests { get; } = new DynamicUpdateField<IQuestLog>();
         public DynamicUpdateField<ICategoryCooldownMod> CategoryCooldownMods { get; } = new DynamicUpdateField<ICategoryCooldownMod>();
         public DynamicUpdateField<IWeeklySpellUse> WeeklySpellUses { get; } = new DynamicUpdateField<IWeeklySpellUse>();
-        public IPVPInfo[] PvpInfo { get; } = new IPVPInfo[7];
+        public IPVPInfo[] PvpInfo { get; } = new IPVPInfo[9];
         public System.Nullable<bool> SortBagsRightToLeft { get; set; }
         public System.Nullable<bool> InsertItemsLeftToRight { get; set; }
         public DynamicUpdateField<ICharacterRestriction> CharacterRestrictions { get; } = new DynamicUpdateField<ICharacterRestriction>();

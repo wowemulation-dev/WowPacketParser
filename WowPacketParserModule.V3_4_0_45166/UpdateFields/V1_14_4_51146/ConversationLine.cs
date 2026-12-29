@@ -13,7 +13,8 @@ namespace WowPacketParserModule.V3_4_0_45166.UpdateFields.V1_14_4_51146
         public byte ActorIndex { get; set; }
         public byte Flags { get; set; }
 
-        public byte ChatType { get; set; }
+        // dummy required by implementation
+        public byte ChatType { get; }
     }
 }
 

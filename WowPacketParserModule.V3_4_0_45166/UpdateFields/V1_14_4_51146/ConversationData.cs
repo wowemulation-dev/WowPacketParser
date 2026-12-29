@@ -9,7 +9,6 @@ namespace WowPacketParserModule.V3_4_0_45166.UpdateFields.V1_14_4_51146
     {
         public System.Nullable<int> LastLineEndTime { get; set; }
         public IConversationLine[] Lines { get; set; }
-        public System.Nullable<uint> Progress { get; set; }
         public DynamicUpdateField<IConversationActor> Actors { get; } = new DynamicUpdateField<IConversationActor>();
     }
 }
