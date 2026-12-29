@@ -554,6 +554,24 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             packet.ReadSByte("FrontPet");
         }
 
+        [Parser(Opcode.SMSG_PET_BATTLE_DEBUG_QUEUE_DUMP_RESPONSE, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_PET_BATTLE_DEBUG_QUEUE_DUMP_RESPONSE, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_PET_BATTLE_DEBUG_QUEUE_DUMP_RESPONSE, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandlePetBattleDebugQueueDumpResponse(Packet packet)
+        {
+            var count = packet.ReadUInt32("Count");
+            packet.ReadUInt64("UnkUInt64_1");
+            for (var i = 0u; i < count; ++i)
+            {
+                packet.ReadPackedGuid128("Guid", i);
+                packet.ReadUInt32("UnkUInt32_1", i);
+                packet.ReadUInt32("UnkUInt32_2", i);
+                packet.ReadUInt64("UnkUInt64_2", i);
+                packet.ResetBitReader();
+                packet.ReadBit("UnkBool", i);
+            }
+        }
+
         [Parser(Opcode.SMSG_BATTLE_PET_JOURNAL_LOCK_ACQUIRED)]
         [Parser(Opcode.SMSG_BATTLE_PET_JOURNAL_LOCK_DENIED)]
         [Parser(Opcode.SMSG_BATTLE_PETS_HEALED)]

@@ -449,7 +449,13 @@ namespace WowPacketParser.Parsing.Parsers
         public static void HandlePlayerLogoutResponse(Packet packet)
         {
             packet.ReadInt32("Reason");
-            packet.ReadBool("Instant");
+
+            if (ClientVersion.Build >= ClientVersionBuild.V1_14_0_39802 &&
+                ClientVersion.Build < ClientVersionBuild.V1_14_1_40487)
+                packet.ReadBit("Instant");
+            else
+                packet.ReadBool("Instant");
+
             // From TC:
             // Reason 1: IsInCombat
             // Reason 2: InDuel or frozen by GM

@@ -1,6 +1,7 @@
 ﻿using WowPacketParser.Enums;
 using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
+using WowPacketParser.Proto;
 using WowPacketParser.Store;
 using WowPacketParser.Store.Objects;
 
@@ -38,7 +39,9 @@ namespace WowPacketParserModule.V2_5_1_38835.Parsers
                 packet.ReadByteE<Gender>("Gender");
                 packet.ReadByteE<Class>("Class");
                 packet.ReadByte("Level");
-                packet.ReadByte("UnkBCC");
+
+                if (ClientVersion.AddedInVersion(ClientVersionBuild.V2_5_2_39926))
+                    packet.ReadByte("UnkBCC");
 
                 packet.ReadWoWString("Name", nameLen);
             }
@@ -514,6 +517,196 @@ namespace WowPacketParserModule.V2_5_1_38835.Parsers
             }
 
             Storage.QuestTemplates.Add(quest, packet.TimeSpan);
+        }
+
+        [HasSniffData]
+        [Parser(Opcode.SMSG_QUERY_PAGE_TEXT_RESPONSE)]
+        public static void HandlePageTextResponse(Packet packet)
+        {
+            packet.ReadUInt32("PageTextID");
+            packet.ResetBitReader();
+
+            Bit hasData = packet.ReadBit("Allow");
+            if (!hasData)
+                return; // nothing to do
+
+            var pagesCount = packet.ReadInt32("PagesCount");
+
+            for (int i = 0; i < pagesCount; i++)
+            {
+                PageText pageText = new PageText();
+
+                uint entry = packet.ReadUInt32("ID", i);
+                pageText.ID = entry;
+                pageText.NextPageID = packet.ReadUInt32("NextPageID", i);
+
+                pageText.PlayerConditionID = packet.ReadInt32("PlayerConditionID", i);
+                pageText.Flags = packet.ReadByte("Flags", i);
+
+                packet.ResetBitReader();
+                uint textLen = packet.ReadBits(12);
+                pageText.Text = packet.ReadWoWString("Text", textLen, i);
+
+                packet.AddSniffData(StoreNameType.PageText, (int)entry, "QUERY_RESPONSE");
+                Storage.PageTexts.Add(pageText, packet.TimeSpan);
+
+                if (ClientLocale.PacketLocale != LocaleConstant.enUS && pageText.Text != string.Empty)
+                {
+                    PageTextLocale localesPageText = new PageTextLocale
+                    {
+                        ID = pageText.ID,
+                        Text = pageText.Text
+                    };
+                    Storage.LocalesPageText.Add(localesPageText, packet.TimeSpan);
+                }
+            }
+        }
+
+        [HasSniffData]
+        [Parser(Opcode.SMSG_QUERY_NPC_TEXT_RESPONSE)]
+        public static void HandleNpcTextUpdate(Packet packet)
+        {
+            var entry = packet.ReadEntry("Entry");
+            if (entry.Value) // Can be masked
+                return;
+
+            Bit hasData = packet.ReadBit("Has Data");
+            int size = packet.ReadInt32("Size");
+
+            if (!hasData || size == 0)
+                return; // nothing to do
+
+            NpcTextMop npcText = new NpcTextMop
+            {
+                ID = (uint)entry.Key
+            };
+
+            var data = packet.ReadBytes(size);
+
+            Packet pkt = new Packet(data, packet.Opcode, packet.Time, packet.Direction, packet.Number, packet.Writer, packet.FileName);
+            npcText.Probabilities = new float[8];
+            npcText.BroadcastTextId = new uint[8];
+            for (int i = 0; i < 8; ++i)
+                npcText.Probabilities[i] = pkt.ReadSingle("Probability", i);
+            for (int i = 0; i < 8; ++i)
+                npcText.BroadcastTextId[i] = pkt.ReadUInt32("Broadcast Text Id", i);
+
+            pkt.ClosePacket(false);
+
+            packet.AddSniffData(StoreNameType.NpcText, entry.Key, "QUERY_RESPONSE");
+
+            Storage.NpcTextsMop.Add(npcText, packet.TimeSpan);
+            var proto = packet.Holder.NpcText = new() { Entry = npcText.ID.Value };
+            for (int i = 0; i < 8; ++i)
+                proto.Texts.Add(new PacketNpcTextEntry() { Probability = npcText.Probabilities[i], BroadcastTextId = npcText.BroadcastTextId[i] });
+        }
+
+        [Parser(Opcode.SMSG_QUERY_ITEM_TEXT_RESPONSE)]
+        public static void HandleQueryItemTextResponse(Packet packet)
+        {
+            packet.ReadBit("Valid");
+            packet.ResetBitReader();
+
+            var length = packet.ReadBits("TextLength", 13);
+            packet.ReadWoWString("Text", length);
+            packet.ReadPackedGuid128("Id");
+        }
+
+        [Parser(Opcode.SMSG_QUERY_BATTLE_PET_NAME_RESPONSE)]
+        public static void HandleBattlePetQueryResponse(Packet packet)
+        {
+            packet.ReadPackedGuid128("BattlePetID");
+
+            packet.ReadInt32("CreatureID");
+            packet.ReadTime64("Timestamp");
+
+            packet.ResetBitReader();
+            var nonEmpty = packet.ReadBit("Allow");
+            if (!nonEmpty)
+                return;
+
+            var nameLength = packet.ReadBits(8);
+
+            packet.ReadBit("HasDeclined");
+            var declinedNameLengths = new uint[5];
+            for (int i = 0; i < 5; i++)
+                declinedNameLengths[i] = packet.ReadBits(7);
+
+            for (int i = 0; i < 5; i++)
+                packet.ReadWoWString("DeclinedNames", declinedNameLengths[i]);
+
+            packet.ReadWoWString("Name", nameLength);
+        }
+
+        public static void ReadPetitionInfo(Packet packet, params object[] indexes)
+        {
+            packet.ReadInt32("PetitionID", indexes);
+            packet.ReadPackedGuid128("Petitioner", indexes);
+
+            packet.ReadInt32("MinSignatures", indexes);
+            packet.ReadInt32("MaxSignatures", indexes);
+            packet.ReadInt32("DeadLine", indexes);
+            packet.ReadInt32("IssueDate", indexes);
+
+            packet.ReadInt32("AllowedGuildID", indexes);
+            packet.ReadInt32("AllowedClasses", indexes);
+            packet.ReadInt32("AllowedRaces", indexes);
+            packet.ReadInt16("AllowedGender", indexes);
+            packet.ReadInt32("AllowedMinLevel", indexes);
+            packet.ReadInt32("AllowedMaxLevel", indexes);
+
+            packet.ReadInt32("NumChoices", indexes);
+            packet.ReadInt32("StaticType", indexes);
+            packet.ReadUInt32("Muid", indexes);
+
+            packet.ResetBitReader();
+
+            var lenTitle = packet.ReadBits(7);
+            var lenBodyText = packet.ReadBits(12);
+
+            var lenChoiceText = new uint[10];
+            for (int i = 0; i < 10; i++)
+                lenChoiceText[i] = packet.ReadBits(6);
+            for (int i = 0; i < 10; i++)
+                packet.ReadWoWString("Choicetext", lenChoiceText[i]);
+
+            packet.ReadWoWString("Title", lenTitle);
+            packet.ReadWoWString("BodyText", lenBodyText);
+        }
+
+        [Parser(Opcode.SMSG_QUERY_PETITION_RESPONSE)]
+        public static void HandleQueryPetitionResponse(Packet packet)
+        {
+            packet.ReadInt32("PetitionID");
+
+            packet.ResetBitReader();
+            var hasAllow = packet.ReadBit("Allow");
+            if (hasAllow)
+                ReadPetitionInfo(packet, "PetitionInfo");
+        }
+
+        [Parser(Opcode.SMSG_QUERY_ARENA_TEAM_RESPONSE)]
+        public static void HandleQueryArenaTeamResponse(Packet packet)
+        {
+            packet.ReadUInt32("TeamID");
+
+            packet.ResetBitReader();
+            bool allow = packet.ReadBit();
+
+            if (allow)
+            {
+                packet.ReadUInt32("TeamID");
+                packet.ReadUInt32("TeamSize");
+                packet.ReadUInt32("EmblemBackground");
+                packet.ReadUInt32("EmblemIconStyle");
+                packet.ReadUInt32("EmblemIconColor");
+                packet.ReadUInt32("EmblemBorderStyle");
+                packet.ReadUInt32("EmblemBorderColor");
+
+                packet.ResetBitReader();
+                uint nameLength = packet.ReadBits(7);
+                packet.ReadWoWString("Name", nameLength);
+            }
         }
     }
 }

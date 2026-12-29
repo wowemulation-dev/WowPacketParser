@@ -41,5 +41,11 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             ReadWorldStateBlock(packet);
             packet.ReadBit("Hidden");
         }
+
+        [Parser(Opcode.SMSG_SERVER_TIME, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleServerTime(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
     }
 }

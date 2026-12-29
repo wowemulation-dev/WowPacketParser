@@ -43,11 +43,20 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
             packet.ReadPackedGuid128("UnitGUID");
         }
 
+        [Parser(Opcode.SMSG_COMBAT_EVENT_FAILED)]
+        public static void HandleAttackEventFailed(Packet packet)
+        {
+            packet.ReadPackedGuid128("Attacker");
+            packet.ReadPackedGuid128("Victim");
+        }
+
         [Parser(Opcode.SMSG_CAN_DUEL_RESULT)]
         public static void HandleCanDuelResult(Packet packet)
         {
             packet.ReadPackedGuid128("TargetGUID");
             packet.ReadBit("Result");
+            if (ClientVersion.Branch == ClientBranch.Cata)
+                packet.ReadBit("UnkBit");
         }
 
         [Parser(Opcode.SMSG_CANCEL_AUTO_REPEAT)]
@@ -88,7 +97,10 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
         [Parser(Opcode.SMSG_DUEL_COMPLETE)]
         public static void HandleDuelComplete(Packet packet)
         {
-            packet.ReadBool("Started");
+            if (ClientVersion.Branch == ClientBranch.Cata)
+                packet.ReadBit("Started");
+            else
+                packet.ReadBool("Started");
         }
 
         [Parser(Opcode.SMSG_DUEL_COUNTDOWN)]
@@ -129,7 +141,10 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
             packet.ReadInt32("OriginalHonor");
             packet.ReadInt32("Honor");
             packet.ReadPackedGuid128("Target");
-            packet.ReadInt32("Rank");
+            if (ClientVersion.Branch == ClientBranch.Classic && ClientVersion.AddedInVersion(ClientVersionBuild.V1_15_7_60000))
+                packet.ReadByte("Rank");
+            else
+                packet.ReadInt32("Rank");
 
             packet.ResetBitReader();
             packet.ReadBit("ForceHonorable");

@@ -451,6 +451,18 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             quest.QuestRewardID = packet.ReadInt32("TreasurePickerID");
             quest.Expansion = packet.ReadInt32("Expansion");
 
+            var hasConditionalQuestText =
+                ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_1_47612) &&
+                (int)ClientVersion.Build != 47659; // 3.4.0.47659 keeps the older 2-field tail
+            var conditionalQuestDescriptionCount = 0u;
+            var conditionalQuestCompletionLogCount = 0u;
+            if (hasConditionalQuestText)
+            {
+                packet.ReadInt32("QuestGiverCreatureID");
+                conditionalQuestDescriptionCount = packet.ReadUInt32();
+                conditionalQuestCompletionLogCount = packet.ReadUInt32();
+            }
+
             packet.ResetBitReader();
 
             uint logTitleLen = packet.ReadBits(9);
@@ -524,6 +536,15 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             quest.QuestTurnTextWindow = packet.ReadWoWString("PortraitTurnInText", questTurnTextWindowLen);
             quest.QuestTurnTargetName = packet.ReadWoWString("PortraitTurnInName", questTurnTargetNameLen);
             quest.QuestCompletionLog = packet.ReadWoWString("QuestCompletionLog", questCompletionLogLen);
+
+            if (hasConditionalQuestText)
+            {
+                for (int i = 0; i < conditionalQuestDescriptionCount; i++)
+                    ReadConditionalQuestText(packet, id.Key, i, ConditionalTextType.Description, i, "ConditionalDescriptionText");
+
+                for (int i = 0; i < conditionalQuestCompletionLogCount; i++)
+                    ReadConditionalQuestText(packet, id.Key, i, ConditionalTextType.CompletionLog, i, "ConditionalCompletionLogText");
+            }
 
             ObjectName objectName = new ObjectName
             {
@@ -688,9 +709,9 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             quest.AllowableRacesWod = packet.ReadUInt64("AllowableRaces");
             quest.QuestRewardID = packet.ReadInt32("TreasurePickerID");
             quest.Expansion = packet.ReadInt32("Expansion");
-            quest.ManagedWorldStateID = packet.ReadInt32("ManagedWorldStateID");
-            quest.QuestSessionBonus = packet.ReadInt32("QuestSessionBonus");
             packet.ReadInt32("QuestGiverCreatureID");
+            var conditionalQuestDescriptionCount = packet.ReadUInt32();
+            var conditionalQuestCompletionLogCount = packet.ReadUInt32();
 
             packet.ResetBitReader();
 
@@ -765,6 +786,12 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             quest.QuestTurnTextWindow = packet.ReadWoWString("PortraitTurnInText", questTurnTextWindowLen);
             quest.QuestTurnTargetName = packet.ReadWoWString("PortraitTurnInName", questTurnTargetNameLen);
             quest.QuestCompletionLog = packet.ReadWoWString("QuestCompletionLog", questCompletionLogLen);
+
+            for (int i = 0; i < conditionalQuestDescriptionCount; i++)
+                ReadConditionalQuestText(packet, id.Key, i, ConditionalTextType.Description, i, "ConditionalDescriptionText");
+
+            for (int i = 0; i < conditionalQuestCompletionLogCount; i++)
+                ReadConditionalQuestText(packet, id.Key, i, ConditionalTextType.CompletionLog, i, "ConditionalCompletionLogText");
 
             ObjectName objectName = new ObjectName
             {
@@ -882,6 +909,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_QUEST_GIVER_STATUS, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_QUEST_GIVER_STATUS, ClientBranch.Classic, ClientVersionBuild.V1_15_0_52146, ClientVersionBuild.V1_15_3_55515)]
         public static void HandleQuestgiverStatus(Packet packet)
         {
             packet.ReadPackedGuid128("QuestGiverGUID");
@@ -1168,6 +1196,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_QUEST_GIVER_STATUS_MULTIPLE, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_QUEST_GIVER_STATUS_MULTIPLE, ClientBranch.Classic, ClientVersionBuild.V1_15_0_52146, ClientVersionBuild.V1_15_3_55515)]
         public static void HandleQuestgiverStatusMultiple(Packet packet)
         {
             var int16 = packet.ReadInt32("QuestGiverStatusCount");
@@ -1501,6 +1530,8 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_QUEST_GIVER_QUEST_LIST_MESSAGE, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_QUEST_GIVER_QUEST_LIST_MESSAGE, ClientBranch.WotLK, ClientVersionBuild.V3_4_3_51505, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_QUEST_GIVER_QUEST_LIST_MESSAGE, ClientBranch.Classic, ClientVersionBuild.V1_15_0_52146, ClientVersionBuild.V1_15_3_55515)]
         public static void HandleQuestgiverQuestList(Packet packet)
         {
             WowGuid guid = packet.ReadPackedGuid128("QuestGiverGUID");
@@ -1517,7 +1548,12 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             uint greetingLen = packet.ReadBits(11);
 
             for (int i = 0; i < questsCount; i++)
-                NpcHandler.ReadGossipQuestTextData344(packet, i, "GossipQuests");
+            {
+                if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_4_59817))
+                    NpcHandler.ReadGossipQuestTextData344(packet, i, "GossipQuests");
+                else
+                    NpcHandler.ReadGossipQuestTextData(packet, i, "GossipQuests");
+            }
 
             questGreeting.Greeting = packet.ReadWoWString("Greeting", greetingLen);
 
@@ -1839,6 +1875,192 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         [Parser(Opcode.CMSG_REQUEST_WORLD_QUEST_UPDATE, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleQuestZeroLengthPackets(Packet packet)
         {
+        }
+
+        [Parser(Opcode.SMSG_QUEST_SESSION_RESULT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleQuestSessionResult(Packet packet)
+        {
+            packet.ReadByte("UnkByte");
+            packet.ReadPackedGuid128("Guid");
+        }
+
+        [Parser(Opcode.SMSG_QUEST_SESSION_READY_CHECK, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleQuestSessionReadyCheck(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+        }
+
+        [Parser(Opcode.SMSG_QUEST_SESSION_READY_CHECK_RESPONSE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleQuestSessionReadyCheckResponse(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+            packet.ReadBit("Accepted");
+        }
+
+        [Parser(Opcode.SMSG_QUEST_SESSION_INFO_RESPONSE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleQuestSessionInfoResponse(Packet packet)
+        {
+            var stringLength = packet.ReadBits("StringLength", 9);
+            packet.ReadUInt32("UnkUInt32");
+            packet.ReadByte("UnkByte");
+            packet.ReadWoWString("String", stringLength);
+        }
+
+        [Parser(Opcode.SMSG_QUEST_ITEM_USABILITY_RESPONSE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleQuestItemUsabilityResponse(Packet packet)
+        {
+            packet.ReadPackedGuid128("TargetGUID");
+            var itemGuidCount = packet.ReadUInt32("ItemGUIDCount");
+            var usabilityCount = packet.ReadUInt32("UsabilityCount");
+
+            for (var i = 0u; i < itemGuidCount; ++i)
+                packet.ReadPackedGuid128("ItemGUID", i);
+
+            packet.ResetBitReader();
+            for (var i = 0u; i < usabilityCount; ++i)
+                packet.ReadBit("Usable", i);
+        }
+
+        [Parser(Opcode.SMSG_FAILED_QUEST_TURN_IN, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleFailedQuestTurnIn(Packet packet)
+        {
+            var stringLength = packet.ReadBits("StringLength", 9);
+            packet.ReadWoWString("String", stringLength);
+        }
+
+        [Parser(Opcode.SMSG_IS_QUEST_COMPLETE_RESPONSE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleIsQuestCompleteResponse(Packet packet)
+        {
+            packet.ReadInt32<QuestId>("QuestID");
+            packet.ReadBit("IsComplete");
+        }
+
+        [Parser(Opcode.SMSG_COVENANT_CALLINGS_AVAILABILITY_RESPONSE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleCovenantCallingsAvailability(Packet packet)
+        {
+            packet.ResetBitReader();
+            packet.ReadBit("AreCallingsUnlocked");
+            var bountyCount = packet.ReadUInt32("BountyCount");
+            for (var i = 0u; i < bountyCount; ++i)
+                packet.ReadUInt32("BountyID", i);
+        }
+
+        private static bool IsBefore341ForQuestCompletion()
+        {
+            // 3.4.0.47168 and 3.4.0.47659 shipped after 3.4.1.47014 numerically
+            // while keeping the older 3.4.0 layout.
+            return ClientVersion.Build == ClientVersionBuild.V3_4_0_47168 ||
+                   (int)ClientVersion.Build == 47659 ||
+                   ClientVersion.RemovedInVersion(ClientVersionBuild.V3_4_1_47014);
+        }
+
+        private static uint[] ReadShowQuestCompletionLengths(Packet packet)
+        {
+            packet.ResetBitReader();
+            var lengths = new[]
+            {
+                packet.ReadBits("Length1", 9),
+                packet.ReadBits("Length2", 12),
+                packet.ReadBits("Length3", 10),
+                packet.ReadBits("Length4", 8),
+                packet.ReadBits("Length5", 10),
+                packet.ReadBits("Length6", 8)
+            };
+            packet.ResetBitReader();
+            return lengths;
+        }
+
+        private static void ReadShowQuestCompletionStrings(Packet packet, uint[] lengths)
+        {
+            for (var i = 0; i < lengths.Length; ++i)
+                packet.ReadWoWString("String", (int)lengths[i], i + 1);
+        }
+
+        [Parser(Opcode.SMSG_SHOW_QUEST_COMPLETION_TEXT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleShowQuestCompletionText(Packet packet)
+        {
+            packet.ReadInt32<QuestId>("QuestID");
+            if (IsBefore341ForQuestCompletion())
+            {
+                for (var i = 0; i < 4; ++i)
+                    packet.ReadUInt32("Field", i);
+                var legacyLengths = ReadShowQuestCompletionLengths(packet);
+                ReadShowQuestCompletionStrings(packet, legacyLengths);
+                return;
+            }
+
+            for (var i = 0; i < 5; ++i)
+                packet.ReadUInt32("Field", i);
+
+            var entryCount = packet.ReadUInt32("EntryCount");
+            var lengths = ReadShowQuestCompletionLengths(packet);
+
+            for (var i = 0u; i < entryCount; ++i)
+            {
+                packet.ReadUInt32("EntryField1", i);
+                packet.ReadUInt32("EntryField2", i);
+                packet.ResetBitReader();
+                var textLength = packet.ReadBits("TextLength", 12, i);
+                packet.ResetBitReader();
+                packet.ReadWoWString("Text", (int)textLength, i);
+            }
+
+            ReadShowQuestCompletionStrings(packet, lengths);
+        }
+
+        private static void ReadTreasurePickItem(Packet packet, params object[] indexes)
+        {
+            Substructures.ItemHandler.ReadItemInstance(packet, indexes);
+            packet.ReadUInt32("Quantity", indexes);
+        }
+
+        [Parser(Opcode.SMSG_TREASURE_PICKER_RESPONSE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleTreasurePickerResponse(Packet packet)
+        {
+            packet.ReadUInt32("QuestId");
+            packet.ReadUInt32("TreasurePickerID");
+
+            var itemCount = packet.ReadUInt32("ItemCount");
+            var currencyCount = packet.ReadUInt32("CurrencyCount");
+            packet.ReadUInt64("MoneyReward");
+            var bonusCount = packet.ReadUInt32("BonusCount");
+            packet.ReadUInt32("Flags");
+
+            for (var i = 0u; i < currencyCount; ++i)
+            {
+                packet.ReadUInt32("CurrencyID", i);
+                packet.ReadUInt32("Amount", i);
+            }
+
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_4_59817))
+            {
+                packet.ResetBitReader();
+                packet.ReadBit("UnkBit");
+                packet.ResetBitReader();
+            }
+
+            for (var i = 0u; i < itemCount; ++i)
+                ReadTreasurePickItem(packet, i);
+
+            for (var i = 0u; i < bonusCount; ++i)
+            {
+                var bonusItemCount = packet.ReadUInt32("BonusItemCount", i);
+                var bonusCurrencyCount = packet.ReadUInt32("BonusCurrencyCount", i);
+                packet.ReadUInt64("BonusMoney", i);
+
+                for (var j = 0u; j < bonusCurrencyCount; ++j)
+                {
+                    packet.ReadUInt32("CurrencyID", i, j);
+                    packet.ReadUInt32("Amount", i, j);
+                }
+
+                packet.ResetBitReader();
+                packet.ReadBit("UnkBonusBit", i);
+                packet.ResetBitReader();
+
+                for (var j = 0u; j < bonusItemCount; ++j)
+                    ReadTreasurePickItem(packet, i, j);
+            }
         }
     }
 }

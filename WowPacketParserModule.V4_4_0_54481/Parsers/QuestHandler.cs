@@ -464,7 +464,10 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
 
             var treasurePickerCount = 0u;
             var treasurePickerCount2 = 0u;
-            if (ClientVersion.RemovedInVersion(ClientVersionBuild.V4_4_1_57294))
+            var useNewQuestQuerySchema =
+                ClientVersion.AddedInVersion(ClientBranch.Cata, ClientVersionBuild.V4_4_1_57294) ||
+                ClientVersion.AddedInVersion(ClientBranch.Classic, ClientVersionBuild.V1_15_4_56738);
+            if (!useNewQuestQuerySchema)
                 quest.QuestRewardID = packet.ReadInt32("TreasurePickerID");
             else
             {
@@ -478,7 +481,7 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
             var conditionalQuestDescriptionCount = packet.ReadUInt32();
             var conditionalQuestCompletionLogCount = packet.ReadUInt32();
 
-            if (ClientVersion.AddedInVersion(ClientVersionBuild.V4_4_1_57294))
+            if (useNewQuestQuerySchema)
             {
                 for (uint i = 0; i < treasurePickerCount; ++i)
                 {
@@ -517,7 +520,7 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
             uint questTurnTargetNameLen = packet.ReadBits(8);
             uint questCompletionLogLen = packet.ReadBits(11);
 
-            if (ClientVersion.AddedInVersion(ClientVersionBuild.V4_4_1_57294))
+            if (useNewQuestQuerySchema)
                 packet.ReadBit("ResetByScheduler");
 
             for (uint i = 0; i < objectiveCount; ++i)
@@ -530,7 +533,7 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
                     QuestID = (uint)id.Key
                 };
 
-                if (ClientVersion.RemovedInVersion(ClientVersionBuild.V4_4_1_57294))
+                if (!useNewQuestQuerySchema)
                     questInfoObjective.Type = packet.ReadByteE<QuestRequirementType>("Quest Requirement Type", i);
                 else
                     questInfoObjective.Type = packet.ReadInt32E<QuestRequirementType>("Quest Requirement Type", i);
@@ -643,6 +646,58 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
                 packet.ReadInt32<QuestId>("MissingQuestPOIs", i);
         }
 
+        [Parser(Opcode.SMSG_UI_MAP_QUEST_LINES_RESPONSE, ClientBranch.Classic, ClientVersionBuild.V1_15_7_60000)]
+        public static void HandleUiMapQuestLinesResponse(Packet packet)
+        {
+            var uiMap = packet.ReadInt32("UiMapID");
+            var questLineXQuestCount = packet.ReadUInt32();
+            var questCount = packet.ReadUInt32();
+            var questLineCount = packet.ReadUInt32();
+
+            for (int i = 0; i < questLineXQuestCount; i++)
+            {
+                var questLineXQuestId = packet.ReadUInt32<QuestXQuestLineId>("QuestLineXQuestID", i);
+                Storage.UIMapQuestLines.Add(new() { UIMapId = (uint)uiMap, QuestXQuestLineID = questLineXQuestId }, packet.TimeSpan);
+            }
+
+            for (int i = 0; i < questCount; i++)
+            {
+                var questId = packet.ReadUInt32<QuestId>("QuestID", i);
+                Storage.UIMapQuests.Add(new() { UIMapId = (uint)uiMap, QuestId = questId }, packet.TimeSpan);
+            }
+
+            for (int i = 0; i < questLineCount; i++)
+            {
+                var questLineId = packet.ReadUInt32("QuestLineID", i);
+                Storage.UIMapQuestLines.Add(new() { UIMapId = (uint)uiMap, QuestLineId = questLineId }, packet.TimeSpan);
+            }
+        }
+
+        [Parser(Opcode.SMSG_COVENANT_CALLINGS_AVAILABILITY_RESPONSE, ClientBranch.Classic, ClientVersionBuild.V1_15_7_60000)]
+        public static void HandleCovenantCallingsAvailability(Packet packet)
+        {
+            packet.ResetBitReader();
+            packet.ReadBit("AreCallingsUnlocked");
+            var bountyCount = packet.ReadInt32();
+            for (var i = 0; i < bountyCount; i++)
+                packet.ReadInt32("BountyID", i);
+        }
+
+        [Parser(Opcode.SMSG_QUEST_ITEM_USABILITY_RESPONSE, ClientBranch.Classic, ClientVersionBuild.V1_15_7_60000)]
+        public static void HandleQuestItemUsabilityResponse(Packet packet)
+        {
+            packet.ReadPackedGuid128("TargetGUID");
+            var itemGuidCount = packet.ReadUInt32("ItemGUIDCount");
+            var usabilityCount = packet.ReadUInt32("UsabilityCount");
+
+            for (var i = 0u; i < itemGuidCount; ++i)
+                packet.ReadPackedGuid128("ItemGUID", i);
+
+            packet.ResetBitReader();
+            for (var i = 0u; i < usabilityCount; ++i)
+                packet.ReadBit("Usable", i);
+        }
+
         [Parser(Opcode.SMSG_QUEST_POI_QUERY_RESPONSE)]
         public static void HandleQuestPoiQueryResponse(Packet packet)
         {
@@ -695,6 +750,36 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
 
                     Storage.QuestPOIs.Add(questPoi, packet.TimeSpan);
                 }
+            }
+        }
+
+        [Parser(Opcode.SMSG_QUEST_POI_UPDATE_RESPONSE, ClientBranch.Classic, ClientVersionBuild.V1_15_7_60000)]
+        public static void HandleQuestPOIUpdateResponse(Packet packet)
+        {
+            var count = packet.ReadUInt32("SpawnTrackingCount");
+
+            for (var i = 0; i < count; i++)
+            {
+                var spawnTrackingId = packet.ReadUInt32("SpawnTrackingID", i);
+                packet.ReadInt32("ObjectID", i);
+                var phaseId = packet.ReadInt32("PhaseID", i);
+                var phaseGroup = packet.ReadInt32("PhaseGroupID", i);
+                var phaseUseFlags = packet.ReadInt32("PhaseUseFlags", i);
+
+                packet.ResetBitReader();
+
+                packet.ReadBit("Visible", i);
+
+                SpawnTrackingTemplate spawnTrackingTemplate = new SpawnTrackingTemplate
+                {
+                    SpawnTrackingId = spawnTrackingId,
+                    MapId = CoreParsers.MovementHandler.CurrentMapId,
+                    PhaseId = phaseId,
+                    PhaseGroup = phaseGroup,
+                    PhaseUseFlags = (byte)phaseUseFlags
+                };
+
+                Storage.SpawnTrackingTemplates.Add(spawnTrackingTemplate, packet.TimeSpan);
             }
         }
 
@@ -760,6 +845,13 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
                 for (var j = 0; j < int4; ++j)
                     packet.ReadInt32("Npc", i, j);
             }
+        }
+
+        [Parser(Opcode.SMSG_IS_QUEST_COMPLETE_RESPONSE)]
+        public static void HandleIsQuestCompleteResponse(Packet packet)
+        {
+            packet.ReadInt32<QuestId>("QuestID");
+            packet.ReadBit("IsComplete");
         }
 
         [Parser(Opcode.SMSG_QUEST_CONFIRM_ACCEPT)]

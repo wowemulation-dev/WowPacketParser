@@ -12,7 +12,7 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             packet.ReadInt32("TraitNodeEntryID", indexes);
             packet.ReadInt32("Rank", indexes);
             packet.ReadInt32("GrantedRanks", indexes);
-            if (ClientVersion.AddedInVersion(ClientVersionBuild.V5_5_1_63311))
+            if (!ProtocolStateChecks.UsesPre1158ClassicSchemas() && ClientVersion.AddedInVersion(ClientVersionBuild.V5_5_1_63311))
                 packet.ReadInt32("BonusRanks", indexes);
         }
 
@@ -31,10 +31,11 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
 
         public static void ReadTraitConfig(Packet packet, params object[] indexes)
         {
+            var classic1157 = ProtocolStateChecks.UsesPre1158ClassicSchemas();
             packet.ReadInt32("ID", indexes);
             var type = packet.ReadInt32("Type", indexes);
             var entries = packet.ReadUInt32();
-            var subtrees = packet.ReadUInt32();
+            var subtrees = classic1157 ? 0u : packet.ReadUInt32();
 
             switch (type)
             {
@@ -53,6 +54,14 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
 
             for (var i = 0u; i < entries; ++i)
                 ReadTraitEntry(packet, indexes, "TraitEntry", i);
+
+            if (classic1157)
+            {
+                var nameLength1157 = packet.ReadBits(9);
+                packet.ResetBitReader();
+                packet.ReadWoWString("Name", nameLength1157, indexes);
+                return;
+            }
 
             packet.ResetBitReader();
             var nameLength = packet.ReadBits(9);

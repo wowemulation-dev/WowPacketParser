@@ -126,6 +126,36 @@ namespace WowPacketParser.Parsing.Parsers
             packet.ReadBit("Unk Bit");
             var status = packet.ReadBitsE<TradeStatus434>("Status", 5);
 
+            if (ClientVersion.Build >= ClientVersionBuild.V1_14_0_39802 &&
+                ClientVersion.Build < ClientVersionBuild.V1_14_1_40487)
+            {
+                switch ((int)status)
+                {
+                    case 1:
+                        packet.ReadPackedGuid128("Guid 1");
+                        packet.ReadPackedGuid128("Guid 2");
+                        break;
+                    case 2:
+                        packet.ReadUInt32("Unk UInt32");
+                        break;
+                    case 12:
+                        packet.ReadBit("Unk Bit 2");
+                        packet.ReadUInt32("Unk UInt32 1");
+                        packet.ReadUInt32("Unk UInt32 2");
+                        break;
+                    case 22:
+                    case 23:
+                        packet.ReadByte("Unk Byte");
+                        break;
+                    case 24:
+                    case 25:
+                        packet.ReadUInt32("Unk UInt32 1");
+                        packet.ReadUInt32("Unk UInt32 2");
+                        break;
+                }
+                return;
+            }
+
             switch (status)
             {
                 case TradeStatus434.BeginTrade:

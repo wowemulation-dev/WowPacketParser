@@ -376,12 +376,56 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
         }
 
         [Parser(Opcode.CMSG_ENTER_ENCRYPTED_MODE_ACK)]
-        [Parser(Opcode.SMSG_LOGOUT_COMPLETE)]
         [Parser(Opcode.SMSG_WAIT_QUEUE_FINISH)]
         [Parser(Opcode.CMSG_KEEP_ALIVE)]
         [Parser(Opcode.CMSG_LOGOUT_CANCEL)]
         public static void HandleSessionZero(Packet packet)
         {
+        }
+
+        [Parser(Opcode.SMSG_LOGOUT_COMPLETE)]
+        public static void HandleLogoutComplete(Packet packet)
+        {
+            var classic1157 = ClientVersion.Branch == ClientBranch.Classic &&
+                ClientVersion.AddedInVersion(ClientVersionBuild.V1_15_7_60000);
+            var cata442 = ClientVersion.Branch == ClientBranch.Cata &&
+                ClientVersion.AddedInVersion(ClientVersionBuild.V4_4_2_59185);
+            if (!classic1157 && !cata442)
+                return;
+
+            var switchGameMode = packet.ReadBit("SwitchGameMode");
+            if (switchGameMode)
+            {
+                packet.ResetBitReader();
+                packet.ReadBit("IsFastLogin");
+                ReadGameModeData(packet, "CurrentGameMode");
+                ReadGameModeData(packet, "NewGameMode");
+            }
+        }
+
+        private static void ReadGameModeData(Packet packet, params object[] indexes)
+        {
+            packet.ReadUInt32("Unknown_1107_0", indexes);
+            packet.ReadPackedGuid128("Guid", indexes);
+            packet.ReadByte("GameMode", indexes);
+            packet.ReadInt32("MapID", indexes);
+            packet.ReadByte("Unknown_1107_1", indexes);
+            packet.ReadByte("Unknown_1107_2", indexes);
+            packet.ReadByte("Unknown_1107_3", indexes);
+            var customizationsCount = packet.ReadUInt32("CustomizationsCount", indexes);
+            var unkCount = packet.ReadUInt32("Unknown_1107_4_Count", indexes);
+
+            for (var i = 0; i < customizationsCount; i++)
+            {
+                packet.ReadUInt32("ChrCustomizationOptionID", indexes, "Customizations", i);
+                packet.ReadUInt32("ChrCustomizationChoiceID", indexes, "Customizations", i);
+            }
+
+            for (var i = 0; i < unkCount; i++)
+            {
+                packet.ReadUInt32("ChrCustomizationOptionID", indexes, "Unknown_1107_4", i);
+                packet.ReadUInt32("ChrCustomizationChoiceID", indexes, "Unknown_1107_4", i);
+            }
         }
     }
 }

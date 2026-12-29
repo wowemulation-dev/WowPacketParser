@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using WowPacketParser.Enums;
 using WowPacketParser.Misc;
+using WowPacketParser.Parsing.Parsers;
 
 namespace WowPacketParser.Parsing
 {
@@ -33,6 +34,21 @@ namespace WowPacketParser.Parsing
 
         public static void ParseBattlenet(Packet packet)
         {
+            // WoW Classic-era BN traffic is BGS RPC frames (the v1/v2
+            // dialects tavern serves), not the legacy bit-packed BNB
+            // protocol BattlenetPacket decodes. Route the Classic build
+            // families to the protobuf frame decoder; everything else keeps
+            // the legacy path (WotLK-era BNB, retail in-game BNET rides
+            // CMSG/SMSG opcodes and never lands here).
+            var build = ClientVersion.Build;
+            if (ClientVersion.IsClassicClientVersionBuild(build) ||
+                ClientVersion.IsMoPClassicClientVersionBuild(build) ||
+                ClientVersion.IsForeverClientVersionBuild(build))
+            {
+                BgsFrameHandler.ParseBgsFrame(packet);
+                return;
+            }
+
             try
             {
                 var bnetPacket = new BattlenetPacket(packet);

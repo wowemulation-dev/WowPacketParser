@@ -108,6 +108,22 @@ namespace WowPacketParserModule.V2_5_1_38707.Parsers
             }
         }
 
+        public static void ReadContentTuningParams1144(Packet packet, params object[] idx)
+        {
+            packet.ResetBitReader();
+
+            packet.ReadUInt16("PlayerItemLevel", idx);
+            packet.ReadInt16("PlayerLevelDelta", idx);
+            packet.ReadUInt32("ItemLevelScalingCurveID", idx);
+            packet.ReadByte("TargetLevel", idx);
+            packet.ReadByte("Expansion", idx);
+            packet.ReadByte("TargetMinScalingLevel", idx);
+            packet.ReadByte("TargetMaxScalingLevel", idx);
+            packet.ReadSByte("TargetScalingLevelDelta", idx);
+            packet.ReadBits("Type", 4, idx);
+            packet.ReadBit("ScalesWithItemLevel", idx);
+        }
+
         [HasSniffData]
         [Parser(Opcode.SMSG_AURA_UPDATE)]
         public static void HandleAuraUpdate(Packet packet)
@@ -149,7 +165,12 @@ namespace WowPacketParserModule.V2_5_1_38707.Parsers
                     var hasContentTuning = packet.ReadBit("HasContentTuning", i);
 
                     if (hasContentTuning)
-                        WowPacketParserModule.V9_0_1_36216.Parsers.CombatLogHandler.ReadContentTuningParams(packet, i, "ContentTuning");
+                    {
+                        if (ClientVersion.InVersion(ClientBranch.Classic, ClientVersionBuild.V1_14_4_51001, ClientVersionBuild.V1_15_0_52146))
+                            ReadContentTuningParams1144(packet, i, "ContentTuning");
+                        else
+                            WowPacketParserModule.V9_0_1_36216.Parsers.CombatLogHandler.ReadContentTuningParams(packet, i, "ContentTuning");
+                    }
 
                     if (hasCastUnit)
                         aura.CasterGuid = packet.ReadPackedGuid128("CastUnit", i);
@@ -224,6 +245,222 @@ namespace WowPacketParserModule.V2_5_1_38707.Parsers
         {
             packet.ReadInt32("TalentID");
             packet.ReadUInt16("Rank?");
+        }
+        public static void ReadRuneData(Packet packet, params object[] indexes)
+        {
+            packet.ReadByte("Start", indexes);
+            packet.ReadByte("Count", indexes);
+
+            var cooldownCount = packet.ReadUInt32("CooldownCount", indexes);
+            for (var i = 0; i < cooldownCount; ++i)
+                packet.ReadByte("Cooldown", indexes);
+        }
+
+        public static void ReadSpellHealPrediction(Packet packet, params object[] idx)
+        {
+            packet.ReadInt32("Points", idx);
+            packet.ReadByte("Type", idx);
+            packet.ReadPackedGuid128("BeaconGUID", idx);
+        }
+
+        public static void ReadSpellChannelStartInterruptImmunities(Packet packet, params object[] idx)
+        {
+            packet.ReadInt32("SchoolImmunities", idx);
+            packet.ReadInt32("Immunities", idx);
+        }
+
+        public static void ReadSpellTargetedHealPrediction(Packet packet, params object[] idx)
+        {
+            packet.ReadPackedGuid128("TargetGUID", idx);
+            ReadSpellHealPrediction(packet, idx, "Predict");
+        }
+
+        [Parser(Opcode.SMSG_CATEGORY_COOLDOWN)]
+        public static void HandleCategoryCooldown(Packet packet)
+        {
+            var count = packet.ReadInt32("CategoryCooldownCount");
+            for (var i = 0; i < count; ++i)
+            {
+                packet.ReadInt32("CategoryCooldown", i);
+                packet.ReadInt32("Cooldown", i);
+            }
+        }
+
+        [Parser(Opcode.SMSG_SPELL_CATEGORY_COOLDOWN)]
+        public static void HandleSpellCategoryCooldown(Packet packet)
+        {
+            packet.ReadInt32("Category");
+            packet.ReadInt32("Unk1");
+            packet.ReadSingle("Unk2");
+
+            packet.ResetBitReader();
+            packet.ReadBit("Unk3");
+        }
+
+        [Parser(Opcode.SMSG_SPELL_COOLDOWN)]
+        public static void HandleSpellCooldown(Packet packet)
+        {
+            var guid = packet.ReadPackedGuid128("Caster");
+            packet.ReadByte("Flags");
+
+            var count = packet.ReadInt32("SpellCooldownsCount");
+            for (int i = 0; i < count; i++)
+            {
+                var spellId = packet.ReadInt32("SrecID", i);
+                var time = packet.ReadInt32("ForcedCooldown", i);
+                packet.ReadSingle("ModRate", i);
+                WowPacketParser.Parsing.Parsers.SpellHandler.FillSpellListCooldown((uint)spellId, time, guid.GetEntry());
+            }
+        }
+
+        [Parser(Opcode.SMSG_SPELL_DISPELL_LOG)]
+        public static void HandleSpellDispelLog(Packet packet)
+        {
+            packet.ReadBit("IsSteal");
+            packet.ReadBit("IsBreak");
+            packet.ReadPackedGuid128("TargetGUID");
+            packet.ReadPackedGuid128("CasterGUID");
+            packet.ReadUInt32<SpellId>("DispelledBySpellID");
+            var dataSize = packet.ReadUInt32("DispelCount");
+            for (var i = 0; i < dataSize; ++i)
+            {
+                packet.ResetBitReader();
+                packet.ReadUInt32<SpellId>("SpellID", i);
+                packet.ReadBit("Harmful", i);
+                var hasRolled = packet.ReadBit("HasRolled", i);
+                var hasNeeded = packet.ReadBit("HasNeeded", i);
+                if (hasRolled)
+                    packet.ReadUInt32("Rolled", i);
+                if (hasNeeded)
+                    packet.ReadUInt32("Needed", i);
+            }
+        }
+
+        [Parser(Opcode.SMSG_SPELL_INTERRUPT_LOG)]
+        public static void HandleSpellInterruptLog(Packet packet)
+        {
+            packet.ReadPackedGuid128("Caster");
+            packet.ReadPackedGuid128("Victim");
+            packet.ReadInt32<SpellId>("InterruptedSpellID");
+            packet.ReadInt32<SpellId>("SpellID");
+        }
+
+        [Parser(Opcode.SMSG_AURA_POINTS_DEPLETED)]
+        public static void HandleAuraPointsDepleted(Packet packet)
+        {
+            packet.ReadPackedGuid128("Unit");
+            packet.ReadByte("Slot");
+            packet.ReadByte("EffectIndex");
+        }
+
+        [Parser(Opcode.SMSG_DISPEL_FAILED)]
+        public static void HandleDispelFailed(Packet packet)
+        {
+            packet.ReadPackedGuid128("CasterGUID");
+            packet.ReadPackedGuid128("VictimGUID");
+            packet.ReadUInt32("SpellID");
+
+            var failedSpellsCount = packet.ReadUInt32();
+            for (int i = 0; i < failedSpellsCount; i++)
+                packet.ReadUInt32<SpellId>("FailedSpellID", i);
+        }
+
+        [Parser(Opcode.SMSG_SPELL_INSTAKILL_LOG)]
+        public static void HandleSpellInstakillLog(Packet packet)
+        {
+            packet.ReadPackedGuid128("Target");
+            packet.ReadPackedGuid128("Caster");
+            packet.ReadUInt32<SpellId>("SpellID");
+        }
+
+        [Parser(Opcode.SMSG_SPELL_CHANNEL_START)]
+        public static void HandleSpellChannelStart(Packet packet)
+        {
+            packet.ReadPackedGuid128("CasterGUID");
+            packet.ReadInt32<SpellId>("SpellID");
+            packet.ReadInt32("SpellXSpellVisual");
+            packet.ReadInt32("ChannelDuration");
+
+            var hasInterruptImmunities = packet.ReadBit("HasInterruptImmunities");
+            var hasHealPrediction = packet.ReadBit("HasHealPrediction");
+
+            if (hasInterruptImmunities)
+                ReadSpellChannelStartInterruptImmunities(packet, "InterruptImmunities");
+
+            if (hasHealPrediction)
+                ReadSpellTargetedHealPrediction(packet, "HealPrediction");
+        }
+
+        [Parser(Opcode.SMSG_SPELL_CHANNEL_UPDATE)]
+        public static void HandleSpellChannelUpdate(Packet packet)
+        {
+            packet.ReadPackedGuid128("CasterGUID");
+            packet.ReadInt32("TimeRemaining");
+        }
+
+        [Parser(Opcode.SMSG_SPELL_PREPARE)]
+        public static void SpellPrepare(Packet packet)
+        {
+            packet.ReadPackedGuid128("ClientCastID");
+            packet.ReadPackedGuid128("ServerCastID");
+        }
+
+        [Parser(Opcode.SMSG_SPELL_DELAYED)]
+        public static void HandleSpellDelayed(Packet packet)
+        {
+            packet.ReadPackedGuid128("Caster");
+            packet.ReadInt32("ActualDelay");
+        }
+
+        [Parser(Opcode.SMSG_SPELL_FAILURE)]
+        public static void HandleSpellFailure(Packet packet)
+        {
+            var spellFail = packet.Holder.SpellFailure = new();
+            spellFail.Caster = packet.ReadPackedGuid128("CasterUnit");
+            spellFail.CastGuid = packet.ReadPackedGuid128("CastID");
+            spellFail.Spell = (uint)packet.ReadInt32<SpellId>("SpellID");
+            packet.ReadInt32("SpellXSpellVisual");
+            spellFail.Success = packet.ReadInt16("Reason") == 0;
+        }
+
+        [Parser(Opcode.SMSG_SPELL_FAILED_OTHER)]
+        public static void HandleSpellFailedOther(Packet packet)
+        {
+            var spellFail = packet.Holder.SpellFailure = new();
+            spellFail.Caster = packet.ReadPackedGuid128("CasterUnit");
+            spellFail.CastGuid = packet.ReadPackedGuid128("CastID");
+            spellFail.Spell = packet.ReadUInt32<SpellId>("SpellID");
+            packet.ReadInt32("SpellXSpellVisual");
+            spellFail.Success = packet.ReadByte("Reason") == 0;
+        }
+
+        [Parser(Opcode.SMSG_CAST_FAILED)]
+        public static void HandleCastFailed(Packet packet)
+        {
+            var spellFail = packet.Holder.SpellCastFailed = new();
+            spellFail.CastGuid = packet.ReadPackedGuid128("CastID");
+            spellFail.Spell = (uint)packet.ReadInt32<SpellId>("SpellID");
+            packet.ReadInt32("SpellXSpellVisual");
+            spellFail.Success = packet.ReadInt32("Reason") == 0;
+            packet.ReadInt32("FailedArg1");
+            packet.ReadInt32("FailedArg2");
+        }
+
+        [Parser(Opcode.SMSG_PET_CAST_FAILED)]
+        public static void HandlePetCastFailed(Packet packet)
+        {
+            var spellFail = packet.Holder.SpellCastFailed = new();
+            spellFail.CastGuid = packet.ReadPackedGuid128("CastID");
+            spellFail.Spell = (uint)packet.ReadInt32<SpellId>("SpellID");
+            spellFail.Success = packet.ReadInt32("Reason") == 0;
+            packet.ReadInt32("FailedArg1");
+            packet.ReadInt32("FailedArg2");
+        }
+
+        [Parser(Opcode.SMSG_RESYNC_RUNES)]
+        public static void HandleResyncRunes(Packet packet)
+        {
+            ReadRuneData(packet, "RuneData");
         }
     }
 }

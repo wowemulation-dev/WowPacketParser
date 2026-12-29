@@ -6,6 +6,32 @@ namespace WowPacketParserModule.V2_5_1_38835.Parsers
 {
     public static class CharacterHandler
     {
+        [Parser(Opcode.SMSG_INSPECT_HONOR_STATS)]
+        public static void HandleInspectHonorStats(Packet packet)
+        {
+            packet.ReadPackedGuid128("PlayerGUID");
+            packet.ReadByte("LifetimeMaxRank");
+            packet.ReadInt16("SessionHK");
+            packet.ReadInt16("SessionDK");
+            packet.ReadInt16("YesterdayHK");
+            packet.ReadInt16("YesterdayDK");
+            if (ClientVersion.AddedInVersion(ClientBranch.TBC, ClientVersionBuild.V2_5_3_41812))
+            {
+                packet.ReadInt16("LastWeekHK");
+                packet.ReadInt16("LastWeekDK");
+                packet.ReadInt16("ThisWeekHK");
+                packet.ReadInt16("ThisWeekDK");
+            }
+            packet.ReadInt32("LifetimeHK");
+            packet.ReadInt32("LifetimeDK");
+            packet.ReadInt32("YesterdayHonor");
+            packet.ReadInt32("LastWeekHonor");
+            packet.ReadInt32("ThisWeekHonor");
+            if (ClientVersion.AddedInVersion(ClientBranch.TBC, ClientVersionBuild.V2_5_3_41812))
+                packet.ReadInt32("LastweekStanding");
+            packet.ReadByte("RankProgress");
+        }
+
         [Parser(Opcode.CMSG_PLAYER_LOGIN)]
         public static void HandlePlayerLogin(Packet packet)
         {

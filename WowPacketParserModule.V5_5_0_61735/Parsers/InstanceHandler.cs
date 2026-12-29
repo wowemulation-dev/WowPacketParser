@@ -11,7 +11,10 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         {
             packet.ReadInt32("Type");
             packet.ReadUInt32<MapId>("MapID");
-            packet.ReadUInt32("DifficultyID");
+            if (ProtocolStateChecks.IsTargetStateBuild())
+                packet.ReadInt16<DifficultyId>("DifficultyID");
+            else
+                packet.ReadUInt32("DifficultyID");
             packet.ReadInt32("TimeLeft");
             var messageLen = packet.ReadBits(8);
             packet.ReadBit("Locked");
@@ -84,13 +87,34 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         public static void HandleInstanceInfo(Packet packet)
         {
             var count = packet.ReadInt32("LocksCount");
+            var targetSchema = ProtocolStateChecks.IsTargetStateBuild();
+            var pre1158Classic = ProtocolStateChecks.UsesPre1158ClassicSchemas();
             for (var i = 0; i < count; i++)
             {
-                packet.ReadInt64("InstanceID", i);
-                packet.ReadInt32<MapId>("MapID", i);
-                packet.ReadInt32<DifficultyId>("DifficultyID", i);
-                packet.ReadInt32("TimeRemaining", i);
-                packet.ReadInt32("Completed_mask", i);
+                if (targetSchema)
+                {
+                    packet.ReadInt32<MapId>("MapID", i);
+                    packet.ReadInt16<DifficultyId>("DifficultyID", i);
+                    packet.ReadInt64("InstanceID", i);
+                    packet.ReadInt32("TimeRemaining", i);
+                    packet.ReadInt32("Completed_mask", i);
+                }
+                else if (pre1158Classic)
+                {
+                    packet.ReadInt32<MapId>("MapID", i);
+                    packet.ReadInt32<DifficultyId>("DifficultyID", i);
+                    packet.ReadInt64("InstanceID", i);
+                    packet.ReadInt32("TimeRemaining", i);
+                    packet.ReadInt32("Completed_mask", i);
+                }
+                else
+                {
+                    packet.ReadInt64("InstanceID", i);
+                    packet.ReadInt32<MapId>("MapID", i);
+                    packet.ReadInt32<DifficultyId>("DifficultyID", i);
+                    packet.ReadInt32("TimeRemaining", i);
+                    packet.ReadInt32("Completed_mask", i);
+                }
 
                 packet.ResetBitReader();
                 packet.ReadBit("Locked", i);
@@ -121,7 +145,12 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         [Parser(Opcode.CMSG_SET_DUNGEON_DIFFICULTY)]
         public static void HandleSetDungeonDifficulty(Packet packet)
         {
-            packet.ReadInt32<DifficultyId>("DifficultyID");
+            if (ClientVersion.AddedInVersion(ClientBranch.Classic, ClientVersionBuild.V1_15_9_69722) ||
+                ClientVersion.AddedInVersion(ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502) ||
+                ClientVersion.AddedInVersion(ClientBranch.MoP, ClientVersionBuild.V5_5_4_70032))
+                packet.ReadUInt16<DifficultyId>("DifficultyID");
+            else
+                packet.ReadInt32<DifficultyId>("DifficultyID");
         }
 
         [Parser(Opcode.SMSG_UPDATE_INSTANCE_OWNERSHIP)]
@@ -156,7 +185,10 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         public static void HandleSetRaidDifficulty(Packet packet)
         {
             packet.ReadInt32("Legacy");
-            packet.ReadInt32<DifficultyId>("DifficultyID");
+            if (ProtocolStateChecks.IsTargetStateBuild())
+                packet.ReadUInt16<DifficultyId>("DifficultyID");
+            else
+                packet.ReadInt32<DifficultyId>("DifficultyID");
         }
 
         [Parser(Opcode.SMSG_INSTANCE_ENCOUNTER_ENGAGE_UNIT)]

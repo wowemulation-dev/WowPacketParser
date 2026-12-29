@@ -309,6 +309,11 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
 
             if (hasNames)
             {
+                if ((ClientVersion.BuildInt >= (int)ClientVersionBuild.V5_5_3_64802 &&
+                     ClientVersion.BuildInt <= (int)ClientVersionBuild.V5_5_3_67509) ||
+                    (ClientVersion.BuildInt >= 67849 && ClientVersion.BuildInt <= 70531))
+                    packet.ResetBitReader();
+
                 uint[] stringLength = new uint[2];
                 for (int i = 0; i < 2; i++)
                     stringLength[i] = packet.ReadBits("StringLength", 7, i);
@@ -577,6 +582,130 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         public static void HandleArenaTeamQuery(Packet packet)
         {
             packet.ReadUInt32("TeamID");
+        }
+
+        [Parser(Opcode.SMSG_QUERY_ARENA_TEAM_RESPONSE)]
+        public static void HandleQueryArenaTeamResponse(Packet packet)
+        {
+            packet.ReadUInt32("TeamID");
+
+            packet.ResetBitReader();
+            bool allow = packet.ReadBit();
+            if (allow)
+            {
+                packet.ReadUInt32("TeamID");
+                packet.ReadUInt32("TeamSize");
+                packet.ReadUInt32("EmblemBackground");
+                packet.ReadUInt32("EmblemIconStyle");
+                packet.ReadUInt32("EmblemIconColor");
+                packet.ReadUInt32("EmblemBorderStyle");
+                packet.ReadUInt32("EmblemBorderColor");
+
+                packet.ResetBitReader();
+                uint nameLength = packet.ReadBits(7);
+                packet.ReadWoWString("Name", nameLength);
+            }
+        }
+
+        [Parser(Opcode.SMSG_COMMENTATOR_STATE_CHANGED, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_COMMENTATOR_STATE_CHANGED, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_COMMENTATOR_STATE_CHANGED, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleCommentatorStateChanged(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+            packet.ReadBit("UnkBool");
+        }
+
+        [Parser(Opcode.SMSG_CHECK_WARGAME_ENTRY, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_CHECK_WARGAME_ENTRY, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_CHECK_WARGAME_ENTRY, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleCheckWargameEntry(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+            packet.ReadUInt64("UnkUInt64_1");
+            packet.ReadUInt64("UnkUInt64_2");
+            packet.ReadBit("UnkBool");
+        }
+
+        [Parser(Opcode.SMSG_REQUEST_PVP_BRAWL_INFO_RESPONSE, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_REQUEST_PVP_BRAWL_INFO_RESPONSE, ClientBranch.Classic, ClientVersionBuild.V1_15_7_60000)]
+        [Parser(Opcode.SMSG_REQUEST_PVP_BRAWL_INFO_RESPONSE, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleRequestPvpBrawlInfoResponse(Packet packet)
+        {
+            packet.ReadUInt32("UnkUInt32_1");
+            packet.ReadUInt32("UnkUInt32_2");
+            packet.ReadUInt32("UnkUInt32_3");
+            packet.ReadBit("UnkBool");
+            var stringLength1 = packet.ReadBits("StringLength_1", 9);
+            var stringLength2 = packet.ReadBits("StringLength_2", 10);
+            var stringLength3 = packet.ReadBits("StringLength_3", 14);
+            packet.ReadWoWString("String_1", stringLength1);
+            packet.ReadWoWString("String_2", stringLength2);
+            packet.ReadWoWString("String_3", stringLength3);
+        }
+
+        [Parser(Opcode.SMSG_WARGAME_REQUEST_OPPONENT_RESPONSE, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_WARGAME_REQUEST_OPPONENT_RESPONSE, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_WARGAME_REQUEST_OPPONENT_RESPONSE, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleWargameRequestOpponentResponse(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+            packet.ReadBit("UnkBool");
+        }
+
+        [Parser(Opcode.SMSG_WARGAME_REQUEST_SUCCESSFULLY_SENT_TO_OPPONENT, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_WARGAME_REQUEST_SUCCESSFULLY_SENT_TO_OPPONENT, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_WARGAME_REQUEST_SUCCESSFULLY_SENT_TO_OPPONENT, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleWargameRequestSuccessfullySentToOpponent(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+        }
+
+        private static void ReadCommentatorMapInfoNested(Packet packet, params object[] index)
+        {
+            packet.ReadUInt32("UnkUInt32_1", index);
+            if (ProtocolStateChecks.IsTargetStateBuild())
+                packet.ReadUInt32("UnkUInt32_2", index);
+            else
+                packet.ReadUInt16("UnkUInt16", index);
+            packet.ReadByte("UnkByte", index);
+        }
+
+        [Parser(Opcode.SMSG_COMMENTATOR_MAP_INFO, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_COMMENTATOR_MAP_INFO, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_COMMENTATOR_MAP_INFO, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleCommentatorMapInfo(Packet packet)
+        {
+            packet.ReadUInt64("UnkUInt64");
+            var mapCount = packet.ReadUInt32("MapCount");
+            for (var m = 0u; m < mapCount; ++m)
+            {
+                packet.ReadUInt32("UnkUInt32_1", m);
+                packet.ReadUInt32("UnkUInt32_2", m);
+                packet.ReadUInt32("UnkUInt32_3", m);
+                if (ProtocolStateChecks.IsTargetStateBuild())
+                    packet.ReadUInt16("UnkUInt16", m);
+                else
+                    packet.ReadUInt32("UnkUInt32_4", m);
+                var entryCount = packet.ReadUInt32("EntryCount", m);
+                for (var i = 0u; i < entryCount; ++i)
+                {
+                    packet.ReadUInt32("EntryUnkUInt32_1", m, i);
+                    ReadCommentatorMapInfoNested(packet, m, i);
+                    packet.ReadUInt64("EntryUnkUInt64", m, i);
+                    packet.ReadUInt32("EntryUnkUInt32_2", m, i);
+                    for (var g = 0; g < 2; ++g)
+                    {
+                        packet.ReadPackedGuid128("Guid", m, i, g);
+                        var itemCount = packet.ReadUInt32("ItemCount", m, i, g);
+                        for (var j = 0u; j < itemCount; ++j)
+                        {
+                            packet.ReadPackedGuid128("ItemGuid", m, i, g, j);
+                            ReadCommentatorMapInfoNested(packet, m, i, g, j);
+                        }
+                    }
+                }
+            }
         }
 
         [Parser(Opcode.SMSG_BATTLEFIELD_PORT_DENIED)]

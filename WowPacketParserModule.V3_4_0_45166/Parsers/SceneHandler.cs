@@ -52,5 +52,42 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadUInt32("SceneInstanceID");
             packet.ReadWoWString("Event", len);
         }
+
+        [Parser(Opcode.SMSG_SCENE_OBJECT_EVENT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleSceneObjectEvent(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+            var stringLength = packet.ReadBits("StringLength", 8);
+            packet.ReadWoWString("String", stringLength);
+        }
+
+        [Parser(Opcode.SMSG_SCENE_OBJECT_PET_BATTLE_FINAL_ROUND, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleSceneObjectPetBattleFinalRound(Packet packet)
+        {
+            packet.ReadPackedGuid128("SceneObjectGUID");
+            BattlePetHandler.ReadPetBattleFinalRound(packet, "MsgData");
+        }
+
+        [Parser(Opcode.SMSG_SCENE_OBJECT_PET_BATTLE_FINISHED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleSceneObjectPetBattleFinished(Packet packet)
+        {
+            packet.ReadPackedGuid128("SceneObjectGUID");
+        }
+
+        [Parser(Opcode.SMSG_SCENE_OBJECT_PET_BATTLE_INITIAL_UPDATE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleSceneObjectPetBattleInitialUpdate(Packet packet)
+        {
+            packet.ReadPackedGuid128("SceneObjectGUID");
+            BattlePetHandler.ReadPetBattleFullUpdate(packet, "MsgData");
+        }
+
+        [Parser(Opcode.SMSG_SCENE_OBJECT_PET_BATTLE_FIRST_ROUND, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        [Parser(Opcode.SMSG_SCENE_OBJECT_PET_BATTLE_ROUND_RESULT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        [Parser(Opcode.SMSG_SCENE_OBJECT_PET_BATTLE_REPLACEMENTS_MADE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleSceneObjectPetBattleRound(Packet packet)
+        {
+            packet.ReadPackedGuid128("SceneObjectGUID");
+            BattlePetHandler.ReadPetBattleRoundResult(packet, "MsgData");
+        }
     }
 }

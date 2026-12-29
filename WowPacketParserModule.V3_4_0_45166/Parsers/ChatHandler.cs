@@ -172,7 +172,8 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadWoWString("NotifyText", notifyTextLen);
         }
 
-        [Parser(Opcode.SMSG_TEXT_EMOTE, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_TEXT_EMOTE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        [Parser(Opcode.SMSG_TEXT_EMOTE, ClientBranch.Classic, ClientVersionBuild.V1_14_4_51001)]
         public static void HandleTextEmoteServer(Packet packet)
         {
             packet.ReadPackedGuid128("SourceGUID");
@@ -284,6 +285,30 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         [Parser(Opcode.CMSG_EMOTE, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleChatNull(Packet packet)
         {
+        }
+
+        [Parser(Opcode.SMSG_CHAT_AUTO_RESPONDED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleChatAutoResponded(Packet packet)
+        {
+            var isBefore341 = ClientVersion.Build == ClientVersionBuild.V3_4_0_47168 ||
+                              (int)ClientVersion.Build == 47659 ||
+                              ClientVersion.RemovedInVersion(ClientVersionBuild.V3_4_1_47014);
+            packet.ReadBit("UnkBool");
+            var stringLength = packet.ReadBits("StringLength", isBefore341 ? 9 : 11);
+            packet.ReadUInt32("UnkUInt32");
+            packet.ReadWoWString("String", stringLength);
+        }
+
+        [Parser(Opcode.SMSG_EXPECTED_SPAM_RECORDS, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleExpectedSpamRecords(Packet packet)
+        {
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0u; i < count; ++i)
+            {
+                packet.ResetBitReader();
+                var stringLength = packet.ReadBits("StringLength", 9);
+                packet.ReadWoWString("String", stringLength, i);
+            }
         }
     }
 }

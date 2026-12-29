@@ -219,5 +219,142 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         public static void HandleInstanceZero(Packet packet)
         {
         }
+
+        [Parser(Opcode.SMSG_INSTANCE_GROUP_SIZE_CHANGED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleInstanceGroupSizeChanged(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_INSTANCE_ENCOUNTER_UPDATE_ALLOW_RELEASE_IN_PROGRESS, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleInstanceEncounterUpdateAllowReleaseInProgress(Packet packet)
+        {
+            packet.ReadBit("ReleaseAllowed");
+        }
+
+        [Parser(Opcode.SMSG_INSTANCE_ENCOUNTER_UPDATE_SUPPRESS_RELEASE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleInstanceEncounterUpdateSuppressRelease(Packet packet)
+        {
+            packet.ReadBit("ReleaseSuppressed");
+        }
+
+        [Parser(Opcode.SMSG_ENCOUNTER_END, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleEncounterEnd(Packet packet)
+        {
+            packet.ReadInt32("EncounterID");
+            packet.ReadInt32<DifficultyId>("DifficultyID");
+            packet.ReadInt32("GroupSize");
+            packet.ReadUInt32("Time");
+            packet.ReadBit("Success");
+        }
+
+        private static void ReadEncounterStartNested50(Packet packet, params object[] idx)
+        {
+            packet.ReadUInt32("UnkUInt32_1", idx);
+            packet.ReadUInt32("UnkUInt32_2", idx);
+            var count1 = packet.ReadUInt32("Count1", idx);
+            var count2 = packet.ReadUInt32("Count2", idx);
+            var count3 = packet.ReadUInt32("Count3", idx);
+            for (var i = 0u; i < count1; ++i)
+                packet.ReadUInt32("Value1", idx, i);
+            for (var i = 0u; i < count2; ++i)
+                packet.ReadUInt32("Value2", idx, i);
+            for (var i = 0u; i < count3; ++i)
+                ReadEncounterStartNested50(packet, idx, "Nested", i);
+        }
+
+        private static void ReadEncounterStartElement(Packet packet, bool early, bool modern, params object[] idx)
+        {
+            packet.ReadPackedGuid128("Guid", idx);
+            packet.ReadByte("UnkByte", idx);
+            var count1 = packet.ReadUInt32("Count1", idx);
+            var count2 = packet.ReadUInt32("Count2", idx);
+            var count3 = packet.ReadUInt32("Count3", idx);
+            for (var i = 0; i < 5; ++i)
+                packet.ReadUInt32("UnkUInt32", idx, i);
+            var count4 = packet.ReadUInt32("Count4", idx);
+            var count5 = packet.ReadUInt32("Count5", idx);
+            for (var i = 0u; i < count4; ++i)
+                packet.ReadUInt32("Value4", idx, i);
+            for (var i = 0u; i < count5; ++i)
+                packet.ReadUInt32("Value5", idx, i);
+            var count6 = packet.ReadUInt32("Count6", idx);
+            var count7 = 0u;
+            if (!early)
+                count7 = packet.ReadUInt32("Count7", idx);
+            for (var i = 0u; i < count1; ++i)
+                packet.ReadUInt32("Value1", idx, i);
+            for (var i = 0u; i < count2; ++i)
+                packet.ReadUInt32("Value2", idx, i);
+            for (var i = 0u; i < count3; ++i)
+            {
+                packet.ReadPackedGuid128("Guid", idx, i);
+                packet.ReadUInt32("UnkUInt32", idx, i);
+                if (modern)
+                    packet.ReadUInt32("UnkUInt32_2", idx, i);
+            }
+            if (!early)
+            {
+                for (var i = 0u; i < count7; ++i)
+                    packet.ReadUInt32("Value7", idx, i);
+            }
+            for (var i = 0u; i < count6; ++i)
+                ReadEncounterStartNested50(packet, idx, "Nested", i);
+
+            var flags = packet.ReadByte("Flags", idx);
+            var hasBranchA = (flags & 0x80) != 0;
+            var hasBranchB = (flags & 0x40) != 0;
+            if (hasBranchA)
+            {
+                var branchACount1 = packet.ReadUInt32("BranchACount1", idx);
+                var branchACount2 = packet.ReadUInt32("BranchACount2", idx);
+                for (var i = 0u; i < branchACount1; ++i)
+                {
+                    packet.ReadUInt32("BranchAValue1", idx, i);
+                    packet.ReadUInt16("BranchAValue2", idx, i);
+                    packet.ReadByte("BranchAValue3", idx, i);
+                }
+                for (var i = 0u; i < branchACount2; ++i)
+                {
+                    packet.ReadUInt32("BranchAValue4", idx, i);
+                    packet.ReadByte("BranchAValue5", idx, i);
+                    packet.ReadByte("BranchAValue6", idx, i);
+                }
+            }
+            if (hasBranchB)
+            {
+                packet.ReadUInt32("BranchBField1", idx);
+                packet.ReadUInt32("BranchBField2", idx);
+                var branchBCount1 = packet.ReadUInt32("BranchBCount1", idx);
+                var branchBCount2 = packet.ReadUInt32("BranchBCount2", idx);
+                var branchBCount3 = packet.ReadUInt32("BranchBCount3", idx);
+                for (var i = 0u; i < branchBCount1; ++i)
+                    packet.ReadUInt32("BranchBValue1", idx, i);
+                for (var i = 0u; i < branchBCount2; ++i)
+                {
+                    packet.ReadUInt32("BranchBValue2_1", idx, i);
+                    packet.ReadUInt32("BranchBValue2_2", idx, i);
+                }
+                for (var i = 0u; i < branchBCount3; ++i)
+                {
+                    packet.ReadUInt32("BranchBValue3_1", idx, i);
+                    packet.ReadUInt32("BranchBValue3_2", idx, i);
+                    packet.ReadUInt32("BranchBValue3_3", idx, i);
+                }
+            }
+        }
+
+        [Parser(Opcode.SMSG_ENCOUNTER_START, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleEncounterStart(Packet packet)
+        {
+            packet.ReadUInt32("UnkUInt32_1");
+            packet.ReadUInt32("UnkUInt32_2");
+            packet.ReadUInt32("UnkUInt32_3");
+            var count = packet.ReadUInt32("EntryCount");
+            var early = !ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_0_45854);
+            var modern = ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_4_59817);
+            for (var i = 0u; i < count; ++i)
+                ReadEncounterStartElement(packet, early, modern, i);
+        }
     }
 }

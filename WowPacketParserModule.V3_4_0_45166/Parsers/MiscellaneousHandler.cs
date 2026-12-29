@@ -779,7 +779,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadUInt32("PromotionID");
         }
 
-        [Parser(Opcode.SMSG_SOCIAL_CONTRACT_REQUEST_RESPONSE, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_SOCIAL_CONTRACT_REQUEST_RESPONSE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
         public static void HandleSocialContractRequestResponse(Packet packet)
         {
             packet.ReadBit("ShowSocialContract");
@@ -973,10 +973,10 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadInt32("Percent");
         }
 
-        [Parser(Opcode.SMSG_ENABLE_BARBER_SHOP, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_ENABLE_BARBER_SHOP, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
         public static void HandleEnableBarberShop(Packet packet)
         {
-            packet.ReadByte("CustomizationScope");
+            packet.ReadToEnd();
         }
 
         [Parser(Opcode.SMSG_OVERRIDE_LIGHT, ClientVersionBuild.V3_4_4_59817)]
@@ -1054,7 +1054,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadWoWString("Str", len);
         }
 
-        [Parser(Opcode.SMSG_REFER_A_FRIEND_EXPIRED, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_REFER_A_FRIEND_EXPIRED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
         public static void HandleReferAFriendExpired(Packet packet)
         {
             packet.ReadPackedGuid128("Guid");
@@ -1472,6 +1472,859 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         [Parser(Opcode.CMSG_ACCEPT_SOCIAL_CONTRACT, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleZeroLengthPackets(Packet packet)
         {
+        }
+
+        [Parser(Opcode.SMSG_LOBBY_MATCHMAKER_LOBBY_ACQUIRED_SERVER, ClientBranch.WotLK, ClientVersionBuild.V3_4_1_47612)]
+        public static void HandleLobbyMatchmakerLobbyAcquiredServer(Packet packet)
+        {
+            packet.ReadUInt32("UnkUInt32_1");
+            packet.ReadUInt16("UnkUInt16_2");
+            packet.ReadByte("UnkByte");
+            packet.ReadUInt32("UnkUInt32_3");
+        }
+
+        private static void ReadLobbyMatchmakerPartyInfoEntryLegacy(Packet packet, int index)
+        {
+            packet.ResetBitReader();
+            var stringLength = packet.ReadBits("StringLength", 6, index);
+            packet.ReadBit("UnkBool", index);
+            packet.ReadPackedGuid128("Guid_1", index);
+            packet.ReadPackedGuid128("Guid_2", index);
+            packet.ReadByte("UnkByte_1", index);
+            packet.ReadByte("UnkByte_2", index);
+            var pairCount = packet.ReadUInt32("PairCount", index);
+            for (var i = 0u; i < 19; ++i)
+                packet.ReadUInt32("UnkUInt32_Array", index, i);
+            packet.ReadWoWString("String", stringLength, index);
+            for (var i = 0u; i < pairCount; ++i)
+            {
+                packet.ReadUInt32("UnkUInt32_1", index, i);
+                packet.ReadUInt32("UnkUInt32_2", index, i);
+            }
+        }
+
+        [Parser(Opcode.SMSG_LOBBY_MATCHMAKER_PARTY_INFO, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleLobbyMatchmakerPartyInfoLegacy(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid_1");
+            packet.ReadUInt32("UnkUInt32_1");
+            var count1 = packet.ReadUInt32("Count1");
+            var count2 = packet.ReadUInt32("Count2");
+            packet.ReadPackedGuid128("Guid_2");
+            packet.ReadPackedGuid128("Guid_3");
+            packet.ReadBits("UnkBits", 2);
+            packet.ReadBit("UnkBool_1");
+            packet.ReadBit("UnkBool_2");
+            for (var i = 0u; i < count1; ++i)
+                ReadLobbyMatchmakerPartyInfoEntryLegacy(packet, (int)i);
+            for (var i = 0u; i < count2; ++i)
+                ReadLobbyMatchmakerPartyInfoEntryLegacy(packet, (int)count1 + (int)i);
+        }
+
+        private static void ReadLobbyMatchmakerPartyInfoEntry(Packet packet, int index)
+        {
+            packet.ResetBitReader();
+            var stringLength = packet.ReadBits("StringLength", 6, index);
+            packet.ReadBit("UnkBool", index);
+            packet.ReadPackedGuid128("Guid_1", index);
+            packet.ReadPackedGuid128("Guid_2", index);
+            packet.ReadUInt64("UnkUInt64", index);
+            packet.ReadByte("UnkByte_1", index);
+            packet.ReadByte("UnkByte_2", index);
+            var pairCount1 = packet.ReadUInt32("PairCount1", index);
+            for (var i = 0u; i < 19; ++i)
+                packet.ReadUInt32("UnkUInt32_Array", index, i);
+            var pairCount2 = packet.ReadUInt32("PairCount2", index);
+            packet.ReadWoWString("String", stringLength, index);
+            for (var i = 0u; i < pairCount1; ++i)
+            {
+                packet.ReadUInt32("UnkUInt32_1", index, i);
+                packet.ReadUInt32("UnkUInt32_2", index, i);
+            }
+            for (var i = 0u; i < pairCount2; ++i)
+            {
+                packet.ReadUInt32("UnkUInt32_3", index, i);
+                packet.ReadUInt32("UnkUInt32_4", index, i);
+            }
+        }
+
+        [Parser(Opcode.SMSG_LOBBY_MATCHMAKER_PARTY_INFO, ClientBranch.WotLK, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleLobbyMatchmakerPartyInfo(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid_1");
+            packet.ReadUInt32("UnkUInt32_1");
+            var count1 = packet.ReadUInt32("Count1");
+            var count2 = packet.ReadUInt32("Count2");
+            packet.ReadPackedGuid128("Guid_2");
+            packet.ReadPackedGuid128("Guid_3");
+            packet.ReadBits("UnkBits", 2);
+            packet.ReadBit("UnkBool_1");
+            packet.ReadBit("UnkBool_2");
+            packet.ReadBit("UnkBool_3");
+            for (var i = 0u; i < count1; ++i)
+                ReadLobbyMatchmakerPartyInfoEntry(packet, (int)i);
+            for (var i = 0u; i < count2; ++i)
+                ReadLobbyMatchmakerPartyInfoEntry(packet, (int)count1 + (int)i);
+        }
+
+        [Parser(Opcode.SMSG_LOBBY_MATCHMAKER_PARTY_INVITE_REJECTED, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063)]
+        public static void HandleLobbyMatchmakerPartyInviteRejected(Packet packet)
+        {
+            var stringLength = packet.ReadBits("StringLength", 6);
+            packet.ReadWoWString("UnkString", stringLength);
+        }
+
+        [Parser(Opcode.SMSG_LOBBY_MATCHMAKER_QUEUE_RESULT, ClientBranch.WotLK, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleLobbyMatchmakerQueueResult(Packet packet)
+        {
+            packet.ReadBits("UnkBits", 3);
+        }
+
+        [Parser(Opcode.SMSG_LOBBY_MATCHMAKER_RECEIVE_INVITE, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063)]
+        public static void HandleLobbyMatchmakerReceiveInvite(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+            var stringLength = packet.ReadBits("StringLength", 6);
+            packet.ReadWoWString("String", stringLength);
+        }
+
+        [Parser(Opcode.SMSG_SPECTATE_PLAYER, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063)]
+        public static void HandleSpectatePlayer(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+        }
+
+        [Parser(Opcode.SMSG_SPECTATE_END, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063)]
+        public static void HandleSpectateEnd(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_CAMERA_EFFECT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleCameraEffect(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+            packet.ReadUInt32("UnkUInt32_1");
+            packet.ReadUInt32("UnkUInt32_2");
+        }
+
+        [Parser(Opcode.SMSG_CLEAR_RESURRECT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleClearResurrect(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_ARTIFACT_XP_GAIN, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleArtifactXPGain(Packet packet)
+        {
+            packet.ReadPackedGuid128("ArtifactGUID");
+            packet.ReadUInt64("Amount");
+        }
+
+        [Parser(Opcode.SMSG_DISPLAY_WORLD_TEXT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleDisplayWorldText(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+            packet.ReadInt32("Arg1");
+            packet.ReadInt32("Arg2");
+            var textLength = packet.ReadBits("TextLength", 12);
+            packet.ReadWoWString("Text", textLength);
+        }
+
+        [Parser(Opcode.SMSG_PAST_TIME_EVENTS, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_2_50063)]
+        public static void HandlePastTimeEventsLegacy(Packet packet)
+        {
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0u; i < count; ++i)
+                packet.ReadUInt32("UnkUInt32", i);
+        }
+
+        [Parser(Opcode.SMSG_PAST_TIME_EVENTS, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandlePastTimeEvents(Packet packet)
+        {
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0u; i < count; ++i)
+                packet.ReadUInt32("UnkUInt32", i);
+            packet.ReadUInt32("UnkUInt32_2");
+        }
+
+        [Parser(Opcode.SMSG_CHAIN_MISSILE_BOUNCE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleChainMissileBounce(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid_1");
+            packet.ReadPackedGuid128("Guid_2");
+            packet.ReadByte("UnkByte_1");
+            packet.ReadByte("UnkByte_2");
+            packet.ReadByte("UnkByte_3");
+            packet.ReadBit("UnkBool");
+        }
+
+        [Parser(Opcode.SMSG_XP_GAIN_ENABLED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleXpGainEnabled(Packet packet)
+        {
+            packet.ReadBit("Enabled");
+        }
+
+        [Parser(Opcode.SMSG_START_ELAPSED_TIMER, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleStartElapsedTimer(Packet packet)
+        {
+            packet.ReadUInt64("CurrentDuration");
+            packet.ReadInt32("TimerID");
+        }
+
+        [Parser(Opcode.SMSG_STOP_ELAPSED_TIMER, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleStopElapsedTimer(Packet packet)
+        {
+            packet.ReadInt32("TimerID");
+            packet.ReadBit("KeepTimer");
+        }
+
+        [Parser(Opcode.SMSG_STREAMING_MOVIES, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleStreamingMovies(Packet packet)
+        {
+            var count = packet.ReadUInt32("MovieCount");
+            for (var i = 0u; i < count; ++i)
+                packet.ReadUInt16("MovieID", i);
+        }
+
+        [Parser(Opcode.SMSG_GOD_MODE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleGodMode(Packet packet)
+        {
+            packet.ReadBit("Enabled");
+        }
+
+        [Parser(Opcode.SMSG_PET_GOD_MODE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandlePetGodMode(Packet packet)
+        {
+            packet.ReadBit("Enabled");
+        }
+
+        [Parser(Opcode.SMSG_SPLASH_SCREEN_SHOW_LATEST, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleSplashScreenShowLatest(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_INVALID_PROMOTION_CODE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleInvalidPromotionCode(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_SUMMON_CANCEL, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleSummonCancel(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_START_ELAPSED_TIMERS, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleStartElapsedTimers(Packet packet)
+        {
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0u; i < count; ++i)
+            {
+                packet.ReadUInt64("CurrentDuration", i);
+                packet.ReadInt32("TimerID", i);
+            }
+        }
+
+        [Parser(Opcode.SMSG_REATTACH_RESURRECT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleReattachResurrect(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+        }
+
+        [Parser(Opcode.SMSG_SET_FORGE_MASTER, ClientBranch.WotLK, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleSetForgeMaster(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+        }
+
+        [Parser(Opcode.SMSG_UI_ACTION, ClientBranch.WotLK, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleUiAction(Packet packet)
+        {
+            packet.ReadUInt32("UnkUInt32");
+        }
+
+        [Parser(Opcode.SMSG_SHOW_NEUTRAL_PLAYER_FACTION_SELECT_UI, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleShowNeutralPlayerFactionSelectUI(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_CONFIRM_BARBERS_CHOICE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleConfirmBarbersChoice(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_KICK_REASON, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleKickReason(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_TIME_ADJUSTMENT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleTimeAdjustment(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_UNLOAD_CHILD_MAP, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleUnloadChildMap(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_UPDATE_PRIMARY_SPEC, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleUpdatePrimarySpec(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_WARDEN3_DISABLED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleWarden3Disabled(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_WILL_BE_KICKED_FOR_ADDED_SUBSCRIPTION_TIME, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleWillBeKickedForAddedSubscriptionTime(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_SET_LOOT_METHOD_FAILED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleSetLootMethodFailed(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_FAILED_PLAYER_CONDITION, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleFailedPlayerCondition(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_RESET_COMPRESSION_CONTEXT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleResetCompressionContext(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_DROP_NEW_CONNECTION, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleDropNewConnection(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_GM_REQUEST_PLAYER_INFO, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleGmRequestPlayerInfo(Packet packet)
+        {
+            packet.ReadBit("UnkBool");
+            var stringLength = packet.ReadBits("StringLength", 6);
+            packet.ReadWoWString("String", stringLength);
+        }
+
+        [Parser(Opcode.SMSG_ADD_BATTLENET_FRIEND_RESPONSE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleAddBattlenetFriendResponse(Packet packet)
+        {
+            packet.ReadUInt64("UnkUInt64");
+            packet.ReadBits("UnkBits", 4);
+            var hasExtra = packet.ReadBit("UnkBool");
+            if (hasExtra)
+                packet.ReadUInt32("UnkUInt32");
+        }
+
+        [Parser(Opcode.SMSG_MESSAGE_BOX, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleMessageBox(Packet packet)
+        {
+            var length = packet.ReadUInt32("Length");
+            packet.ReadBytes("Data", (int)length);
+        }
+
+        [Parser(Opcode.SMSG_MAP_OBJ_EVENTS, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleMapObjEvents(Packet packet)
+        {
+            packet.ReadUInt32("UniqueID");
+            var dataSize = packet.ReadUInt32("DataSize");
+            packet.ReadBytes("Data", (int)dataSize);
+        }
+
+        [Parser(Opcode.SMSG_ADDON_LIST_REQUEST, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleAddonListRequest(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+            packet.ReadUInt32("UnkUInt32_1");
+            packet.ReadUInt16("UnkUInt16_2");
+            packet.ReadByte("UnkByte");
+        }
+
+        [Parser(Opcode.SMSG_FORCE_ANIM, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleForceAnim(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+            var stringLength = packet.ReadBits("StringLength", 9);
+            packet.ReadWoWString("String", stringLength);
+        }
+
+        [Parser(Opcode.SMSG_FORCE_ANIMATIONS, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleForceAnimations(Packet packet)
+        {
+            // Opcode value shifts per patch (0x274E in 3.4.0, 0x2754 in
+            // 3.4.1/3.4.2, 0x2752 in 3.4.3); the packet is absent from the
+            // 3.4.4/3.4.5 tables and binaries. Wire proven by disassembly
+            // (3.4.0 helper [addr], 3.4.3 parser [addr]): two count
+            // prefixes size two arrays, then a raw UInt32, a movss float, a
+            // Byte, then count1 x UInt32 and count2 x Byte. No TrinityCore/WPP
+            // struct exists (TC master: UNKNOWN_OPCODE), so field roles beyond
+            // widths are unproven.
+            packet.ReadPackedGuid128("Guid");
+            var uint32Count = packet.ReadUInt32("UnkUInt32Count");
+            var byteCount = packet.ReadUInt32("UnkByteCount");
+            packet.ReadUInt32("UnkUInt32");
+            packet.ReadSingle("UnkSingle");
+            packet.ReadByte("UnkByte");
+            for (var i = 0u; i < uint32Count; ++i)
+                packet.ReadUInt32("UnkUInt32Value", i);
+            for (var i = 0u; i < byteCount; ++i)
+                packet.ReadByte("UnkByteValue", i);
+        }
+
+        [Parser(Opcode.SMSG_DUEL_ARRANGED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleDuelArranged(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid_1");
+            packet.ReadPackedGuid128("Guid_2");
+        }
+
+        [Parser(Opcode.SMSG_CONSOLE_WRITE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleConsoleWrite(Packet packet)
+        {
+            var stringLength = packet.ReadBits("StringLength", 14);
+            packet.ReadUInt32("UnkUInt32");
+            if (stringLength > 1)
+                packet.ReadBytes("String", (int)stringLength);
+        }
+
+        [Parser(Opcode.SMSG_AUCTIONABLE_TOKEN_AUCTION_SOLD, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleAuctionableTokenAuctionSold(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_AUCTIONABLE_TOKEN_SELL_AT_MARKET_PRICE_RESPONSE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleAuctionableTokenSellAtMarketPriceResponse(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_AUCTIONABLE_TOKEN_SELL_CONFIRM_REQUIRED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleAuctionableTokenSellConfirmRequired(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_CHARACTER_CHECK_UPGRADE_RESULT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleCharacterCheckUpgradeResult(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_CHARACTER_OBJECT_TEST_RESPONSE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleCharacterObjectTestResponse(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_CHARACTER_UPGRADE_MANUAL_UNREVOKE_RESULT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleCharacterUpgradeManualUnrevokeResult(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_CHAT_DOWN, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleChatDown(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_CHAT_IGNORED_ACCOUNT_MUTED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleChatIgnoredAccountMuted(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_CHAT_IS_DOWN, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleChatIsDown(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_CHAT_NOT_IN_PARTY, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleChatNotInParty(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_CHAT_RECONNECT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleChatReconnect(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_CONSUMABLE_TOKEN_BUY_AT_MARKET_PRICE_RESPONSE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleConsumableTokenBuyAtMarketPriceResponse(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_CONSUMABLE_TOKEN_BUY_CHOICE_REQUIRED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleConsumableTokenBuyChoiceRequired(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_CONSUMABLE_TOKEN_CAN_VETERAN_BUY_RESPONSE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleConsumableTokenCanVeteranBuyResponse(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_CONTRIBUTION_LAST_UPDATE_RESPONSE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleContributionLastUpdateResponse(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_DEBUG_MENU_MANAGER_FULL_UPDATE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleDebugMenuManagerFullUpdate(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_DIFFERENT_INSTANCE_FROM_PARTY, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleDifferentInstanceFromParty(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_DISPLAY_QUEST_POPUP, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleDisplayQuestPopup(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_DONT_AUTO_PUSH_SPELLS_TO_ACTION_BAR, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleDontAutoPushSpellsToActionBar(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_GROUP_AUTO_KICK, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleGroupAutoKick(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_GUILD_EVENT_TAB_DELETED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleGuildEventTabDeleted(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_GUILD_INVITE_EXPIRED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleGuildInviteExpired(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_GUILD_NEWS_DELETED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleGuildNewsDeleted(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_INVALIDATE_PAGE_TEXT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleInvalidatePageText(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_LFG_SLOT_INVALID, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleLfgSlotInvalid(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_PLAYER_BONUS_ROLL_FAILED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandlePlayerBonusRollFailed(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_PLAYER_CHOICE_DISPLAY_ERROR, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandlePlayerChoiceDisplayError(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_GM_PLAYER_INFO, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleGmPlayerInfoLegacy(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+            for (var i = 0; i < 8; ++i)
+                packet.ReadUInt32("UnkUInt32", i);
+            for (var i = 0; i < 4; ++i)
+                packet.ReadSingle("UnkFloat", i);
+            var stringLength1 = packet.ReadBits("StringLength_1", 6);
+            var stringLength2 = packet.ReadBits("StringLength_2", 7);
+            var stringLength3 = packet.ReadBits("StringLength_3", 11);
+            var stringLength4 = packet.ReadBits("StringLength_4", 11);
+            packet.ReadWoWString("String_1", stringLength1);
+            packet.ReadWoWString("String_2", stringLength2);
+            packet.ReadWoWString("String_3", stringLength3);
+            packet.ReadWoWString("String_4", stringLength4);
+        }
+
+        [Parser(Opcode.SMSG_GM_PLAYER_INFO, ClientBranch.WotLK, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleGmPlayerInfo(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+            packet.ReadUInt32("UnkUInt32_1");
+            packet.ReadUInt32("UnkUInt32_2");
+            packet.ReadByte("UnkByte");
+            for (var i = 0; i < 5; ++i)
+                packet.ReadUInt32("UnkUInt32_3", i);
+            for (var i = 0; i < 4; ++i)
+                packet.ReadSingle("UnkFloat", i);
+            var stringLength1 = packet.ReadBits("StringLength_1", 6);
+            var stringLength2 = packet.ReadBits("StringLength_2", 7);
+            var stringLength3 = packet.ReadBits("StringLength_3", 11);
+            var stringLength4 = packet.ReadBits("StringLength_4", 11);
+            packet.ReadWoWString("String_1", stringLength1);
+            packet.ReadWoWString("String_2", stringLength2);
+            packet.ReadWoWString("String_3", stringLength3);
+            packet.ReadWoWString("String_4", stringLength4);
+        }
+
+        [Parser(Opcode.SMSG_PLAYER_CONDITION_RESULT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandlePlayerConditionResult(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_PLAYER_SHOW_UI_EVENT_TOAST, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandlePlayerShowUiEventToast(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_PLAYER_TUTORIAL_UNHIGHLIGHT_SPELL, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandlePlayerTutorialUnhighlightSpell(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_PLAYER_WORLD_PVP_QUEUE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandlePlayerWorldPvpQueue(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_PRELOAD_CHILD_MAP, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandlePreloadChildMap(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_PUSH_SPELL_TO_ACTION_BAR, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandlePushSpellToActionBar(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_QUEST_NON_LOG_UPDATE_COMPLETE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleQuestNonLogUpdateComplete(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_QUEST_UPDATE_FAILED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleQuestUpdateFailed(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_REFRESH_COMPONENT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleRefreshComponent(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_REMOVE_SPELL_FROM_ACTION_BAR, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleRemoveSpellFromActionBar(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_RESET_QUEST_POI, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleResetQuestPoi(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_RESET_RANGED_COMBAT_TIMER, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleResetRangedCombatTimer(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_SCRIPT_CAST, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleScriptCast(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_SET_CHR_UPGRADE_TIER, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleSetChrUpgradeTier(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_SOR_START_EXPERIENCE_INCOMPLETE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleSorStartExperienceIncomplete(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_SPELL_FAILURE_MESSAGE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleSpellFailureMessage(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_UPDATE_CELESTIAL_BODY, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleUpdateCelestialBody(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_WARFRONT_COMPLETE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleWarfrontComplete(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_EXTERNAL_TRANSACTION_ID_GENERATED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleExternalTransactionIdGenerated(Packet packet)
+        {
+            // Opcode shifts per patch (0x287B in 3.4.0, 0x2881 in 3.4.1,
+            // 0x287F in 3.4.2, 0x2879 in 3.4.3); absent from the 3.4.4/3.4.5
+            // tables and binaries. Wire proven by disassembly at every bound
+            // (3.4.0 parser [addr], 3.4.1 [addr], 3.4.2 [addr],
+            // 3.4.3 [addr]): a single byte carries the length in bits
+            // 1-7 (byte >> 1), followed by that many raw bytes; the client
+            // null-terminates its buffer after the read. 3.4.0-3.4.2 route
+            // the tail through an unclassified bounds-checked copy helper
+            // ([addr]/[addr]/[addr], len 0x10c); 3.4.3 uses a
+            // BYTES-classified helper ([addr], len 0x11b). Same wire in
+            // all four. No TrinityCore/WPP struct exists (TC master:
+            // UNKNOWN_OPCODE), so field roles are unproven.
+            var length = packet.ReadByte("LengthByte") >> 1;
+            packet.ReadBytes("UnkBytes", length);
+        }
+
+        [Parser(Opcode.SMSG_WOW_LABS_PARTY_ERROR, ClientBranch.WotLK, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleWowLabsPartyError(Packet packet)
+        {
+            // Present in 3.4.4/3.4.5 with a shifting opcode (0x3C0327 in
+            // 3.4.4, 0x3C0328 in 3.4.5). The client reads one full byte and
+            // stores the top four bits (byte >> 4; 3.4.4 parser [addr],
+            // 3.4.5 parser [addr]). The 3.4.4 binary additionally carries
+            // a different packet at 0x3C0328 (U8 + U64, parser [addr]);
+            // that slot is unmapped and documented separately. No TrinityCore
+            // struct exists for the 3.4.x form (TC master: 0x3B0324).
+            packet.ReadByte("UnkByte");
+        }
+
+        [Parser(Opcode.SMSG_WOW_LABS_SET_PREDICTION_CIRCLE, ClientBranch.WotLK, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleWowLabsSetPredictionCircle(Packet packet)
+        {
+            // Opcode shifts (0x3C0320 in 3.4.4, 0x3C0321 in 3.4.5). Wire splits
+            // at 3.4.5: 3.4.4 (parser [addr]) reads four UInt32 with the
+            // fourth loaded via movss (float semantics); 3.4.5 (parser
+            // [addr]) is a raw remaining-bytes wrapper. No TrinityCore
+            // struct exists for the 3.4.x form (TC master: 0x3B031D).
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_5_61815))
+            {
+                packet.ReadToEnd();
+                return;
+            }
+
+            packet.ReadUInt32("UnkUInt32");
+            packet.ReadUInt32("UnkUInt32_1");
+            packet.ReadUInt32("UnkUInt32_2");
+            packet.ReadSingle("UnkSingle");
+        }
+
+        [Parser(Opcode.SMSG_UPDATE_DAILY_MISSION_COUNTER, ClientVersionBuild.V3_4_2_50063)]
+        public static void HandleUpdateDailyMissionCounter(Packet packet)
+        {
+            // Opcode shifts 0x297F (3.4.2/3.4.3) -> 0x460021 (3.4.4/3.4.5);
+            // absent from the 3.4.0/3.4.1 tables and binaries. The 3.4.4 WPP
+            // table was missing the 0x460021 mapping (added with this handler;
+            // the binary case predates it). Wire splits at 3.4.4:
+            // 3.4.2/3.4.3 (case [addr] on 50063 / [addr] on 50664
+            // / [addr] on 51666 / [addr] on 58936, all len 0x53):
+            // a single remaining-bytes read (helper [addr]: length =
+            //     packet end - current cursor; the cursor advances by the full
+            //     length and the blob pointer is stored in the record).
+            // 3.4.4/3.4.5 (case [addr] on 59817 / [addr] on 61581
+            // / [addr] on 61815 / [addr] on 63697, all len 0x7e,
+            //     reads at identical relative offsets 0x2C/0x4F): U8 + U16,
+            //     then a runtime callback (client-internal, not wire).
+            // The earlier "~95/~200 reads" estimate was a scanner artifact that
+            // ran past the case boundary into adjacent switch blocks; the
+            // get_case case boundaries prove the small bodies above. No
+            // TrinityCore struct exists (TC master: UNKNOWN_OPCODE); the name
+            // is a WPP cross-reference label only. Field roles beyond widths
+            // are unproven; no .pkt capture exists (round-trip tests only).
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_4_59817))
+            {
+                packet.ReadByte("UnkByte");
+                packet.ReadUInt16("UnkUInt16");
+                return;
+            }
+
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_UPDATE_CRAFTING_NPC_RECIPES, ClientVersionBuild.V3_4_2_50063)]
+        public static void HandleUpdateCraftingNpcRecipes(Packet packet)
+        {
+            // Absent from the 3.4.0/3.4.1 tables and binaries (0x2996 finds no
+            // case there); opcode shifts 0x2996 (3.4.2/3.4.3) -> 0x460038
+            // (3.4.4/3.4.5). The 3.4.4 WPP table was missing the 0x460038
+            // mapping (added with this handler). All eight bounds carry an
+            // identical case (e.g. [addr] on 50063 / [addr] on 59817
+            // / [addr] on 63697; len 0x13b except 0x131 on 58936 - codegen
+            // only, identical control flow): PG + U32 count1 + count1*U32 +
+            // U32 count2 + count2*U32 (two count-gated U32 loops; the counts
+            // resize the vectors via helper [addr]/[addr]). The PG
+            // helper is the standard packed-GUID-128 format (low mask, high
+            // mask, masked low/high bytes), byte-identical to
+            // Packet.ReadPackedGuid128. No TrinityCore struct exists; field
+            // roles beyond widths unproven; round-trip tests only (no capture).
+            packet.ReadPackedGuid128("Guid");
+
+            uint count1 = packet.ReadUInt32("Count1");
+            for (uint i = 0; i < count1; i++)
+                packet.ReadUInt32("Recipes1", i);
+
+            uint count2 = packet.ReadUInt32("Count2");
+            for (uint i = 0; i < count2; i++)
+                packet.ReadUInt32("Recipes2", i);
         }
     }
 }

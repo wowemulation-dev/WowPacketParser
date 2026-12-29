@@ -5,9 +5,49 @@ namespace WowPacketParser.Parsing.Parsers
 {
     public static class LootHandler
     {
+        private static void ReadItemData1140(Packet packet, int index)
+        {
+            packet.ReadUInt32("Unk UInt32 1", index);
+            packet.ReadUInt32("Unk UInt32 2", index);
+            packet.ReadUInt32("Unk UInt32 3", index);
+            var flags = packet.ReadByte("Flags", index);
+            var itemDataCount = packet.ReadByte("Item Data Count", index) >> 2;
+            for (var i = 0; i < itemDataCount; ++i)
+            {
+                packet.ReadUInt32("Unk UInt32 4", index, i);
+                packet.ReadByte("Unk Byte", index, i);
+            }
+
+            if ((flags & 0x80) != 0)
+            {
+                packet.ReadByte("Unk Byte 2", index);
+                var extraCount = packet.ReadUInt32("Extra Count", index);
+                for (var i = 0; i < extraCount; ++i)
+                    packet.ReadUInt32("Extra Value", index, i);
+            }
+        }
+
+        private static void ReadLootItem1140(Packet packet, int index)
+        {
+            packet.ReadByte("Packed Byte", index);
+            ReadItemData1140(packet, index);
+            packet.ReadUInt32("Unk UInt32 5", index);
+            packet.ReadByte("Unk Byte 3", index);
+            packet.ReadByte("Unk Byte 4", index);
+        }
+
         [Parser(Opcode.SMSG_LOOT_MONEY_NOTIFY)]
         public static void HandleLootMoneyNotify(Packet packet)
         {
+            if (ClientVersion.Build >= ClientVersionBuild.V1_14_0_39802 &&
+                ClientVersion.Build < ClientVersionBuild.V1_14_1_40487)
+            {
+                packet.ReadUInt64("Unk UInt64 1");
+                packet.ReadUInt64("Unk UInt64 2");
+                packet.ReadBit("Solo Loot");
+                return;
+            }
+
             packet.ReadUInt32("Gold");
 
             if (ClientVersion.AddedInVersion(ClientType.WrathOfTheLichKing)) // no idea when this was added, doesn't exist in 2.4.1
@@ -78,6 +118,21 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_LOOT_LIST)]
         public static void Handle(Packet packet)
         {
+            if (ClientVersion.Build >= ClientVersionBuild.V1_14_0_39802 &&
+                ClientVersion.Build < ClientVersionBuild.V1_14_1_40487)
+            {
+                packet.ReadPackedGuid128("Creature GUID");
+                packet.ReadPackedGuid128("Master Loot GUID?");
+
+                var hasGuid3 = packet.ReadBit();
+                var hasGuid4 = packet.ReadBit();
+                if (hasGuid3)
+                    packet.ReadPackedGuid128("Guid 3");
+                if (hasGuid4)
+                    packet.ReadPackedGuid128("Guid 4");
+                return;
+            }
+
             packet.ReadGuid("Creature GUID");
             packet.ReadPackedGuid("Master Loot GUID?");
             packet.ReadPackedGuid("Looter GUID");
@@ -86,6 +141,14 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_LOOT_RELEASE)]
         public static void HandleLootReleaseResponse(Packet packet)
         {
+            if (ClientVersion.Build >= ClientVersionBuild.V1_14_0_39802 &&
+                ClientVersion.Build < ClientVersionBuild.V1_14_1_40487)
+            {
+                packet.ReadPackedGuid128("Guid 1");
+                packet.ReadPackedGuid128("Guid 2");
+                return;
+            }
+
             packet.ReadGuid("GUID");
             packet.ReadBool("Unk Bool"); // true calls CGUnit_C::UpdateLootAnimKit and CGameUI::CloseLoot
         }
@@ -93,12 +156,46 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_LOOT_REMOVED)]
         public static void HandleLootRemoved(Packet packet)
         {
+            if (ClientVersion.Build >= ClientVersionBuild.V1_14_0_39802 &&
+                ClientVersion.Build < ClientVersionBuild.V1_14_1_40487)
+            {
+                packet.ReadPackedGuid128("Guid 1");
+                packet.ReadPackedGuid128("Guid 2");
+            }
+
             packet.ReadByte("Slot");
         }
 
         [Parser(Opcode.SMSG_LOOT_RESPONSE)]
         public static void HandleLootResponse(Packet packet)
         {
+            if (ClientVersion.Build >= ClientVersionBuild.V1_14_0_39802 &&
+                ClientVersion.Build < ClientVersionBuild.V1_14_1_40487)
+            {
+                packet.ReadPackedGuid128("GUID 1");
+                packet.ReadPackedGuid128("GUID 2");
+                packet.ReadByte("Unk Byte 1");
+                packet.ReadByte("Unk Byte 2");
+                packet.ReadByte("Unk Byte 3");
+                packet.ReadByte("Unk Byte 4");
+                packet.ReadUInt32("Unk UInt32 1");
+                var itemCount = packet.ReadUInt32("Item Count");
+                var currencyCount = packet.ReadUInt32("Currency Count");
+                packet.ReadByte("Flags");
+
+                for (var i = 0; i < itemCount; ++i)
+                    ReadLootItem1140(packet, i);
+
+                for (var i = 0; i < currencyCount; ++i)
+                {
+                    packet.ReadUInt32("Currency ID", i);
+                    packet.ReadUInt32("Quantity", i);
+                    packet.ReadByte("Unk Byte 1", i);
+                    packet.ReadByte("Unk Byte 2", i);
+                }
+                return;
+            }
+
             packet.ReadGuid("GUID");
             var lootType = packet.ReadByteE<LootType>("AcquireReason");
             if (lootType == LootType.None)
@@ -144,6 +241,19 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_LOOT_ROLL)]
         public static void HandleLootRollResponse(Packet packet)
         {
+            if (ClientVersion.Build >= ClientVersionBuild.V1_14_0_39802 &&
+                ClientVersion.Build < ClientVersionBuild.V1_14_1_40487)
+            {
+                packet.ReadPackedGuid128("GUID 1");
+                packet.ReadPackedGuid128("GUID 2");
+                packet.ReadUInt32("Slot");
+                packet.ReadByte("Unk Byte");
+                ReadLootItem1140(packet, 0);
+                packet.ResetBitReader();
+                packet.ReadBit("Auto Pass");
+                return;
+            }
+
             packet.ReadGuid("GUID");
             packet.ReadUInt32("Slot");
             packet.ReadGuid("Player GUID");
@@ -161,6 +271,19 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_LOOT_ROLL_WON)]
         public static void HandleLootWon(Packet packet)
         {
+            if (ClientVersion.Build >= ClientVersionBuild.V1_14_0_39802 &&
+                ClientVersion.Build < ClientVersionBuild.V1_14_1_40487)
+            {
+                packet.ReadPackedGuid128("GUID 1");
+                packet.ReadPackedGuid128("GUID 2");
+                packet.ReadUInt32("Slot");
+                packet.ReadByte("Unk Byte");
+                ReadLootItem1140(packet, 0);
+                packet.ResetBitReader();
+                packet.ReadBit("Unk Bool");
+                return;
+            }
+
             packet.ReadGuid("GUID");
             packet.ReadUInt32("Slot");
             packet.ReadUInt32<ItemId>("Entry");

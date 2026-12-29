@@ -121,5 +121,18 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         public static void HandleReputationZero(Packet packet)
         {
         }
+
+        [Parser(Opcode.SMSG_SET_FACTION_AT_WAR, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleSetFactionAtWarLegacy(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_SET_FACTION_AT_WAR, ClientBranch.WotLK, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleSetFactionAtWarResponse(Packet packet)
+        {
+            packet.ReadUInt32("UnkUInt32");
+            packet.ReadUInt16("UnkUInt16");
+        }
     }
 }

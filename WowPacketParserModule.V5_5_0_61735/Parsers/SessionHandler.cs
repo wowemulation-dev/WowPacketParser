@@ -64,9 +64,13 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
                 packet.ReadBit("IsLocal");
                 packet.ReadBit("Unk bit");
 
-                var bits2 = packet.ReadBits(9);
-                var bits258 = packet.ReadBits(9);
-                packet.ReadBit();
+                var isMoP553 = ClientVersion.Branch == ClientBranch.MoP &&
+                    ClientVersion.BuildInt >= (int)ClientVersionBuild.V5_5_3_64802 &&
+                    ClientVersion.BuildInt <= (int)ClientVersionBuild.V5_5_3_67509;
+                var bits2 = packet.ReadBits(isMoP553 ? 8 : 9);
+                var bits258 = packet.ReadBits(isMoP553 ? 8 : 9);
+                if (!isMoP553)
+                    packet.ReadBit();
 
                 packet.ReadWoWString("RealmNameActual", bits2);
                 packet.ReadWoWString("RealmNameNormalized", bits258);
@@ -281,6 +285,37 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         {
             var bits16 = packet.ReadBits(9);
             packet.ReadWoWString("Error", bits16);
+        }
+
+        [Parser(Opcode.SMSG_GET_REALM_HIDDEN_RESULT, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_GET_REALM_HIDDEN_RESULT, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_GET_REALM_HIDDEN_RESULT, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleGetRealmHiddenResult(Packet packet)
+        {
+            var stringLength = packet.ReadBits("StringLength", 11);
+            if (stringLength > 1)
+                packet.ReadBytes("String", (int)stringLength);
+        }
+
+        [Parser(Opcode.SMSG_LATENCY_REPORT_PING, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_LATENCY_REPORT_PING, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_LATENCY_REPORT_PING, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleLatencyReportPing(Packet packet)
+        {
+            packet.ReadUInt32("UnkUInt32_1");
+            var count = packet.ReadUInt32("Count");
+            var target = ProtocolStateChecks.IsTargetStateBuild();
+            for (var i = 0u; i < count; ++i)
+            {
+                packet.ReadUInt32("UnkUInt32_2", i);
+                if (target)
+                    packet.ReadUInt32("UnkUInt32_3", i);
+                else
+                    packet.ReadUInt16("UnkUInt16_3", i);
+                packet.ReadByte("UnkByte", i);
+                packet.ReadUInt64("UnkUInt64", i);
+                packet.ReadUInt32("UnkUInt32_4", i);
+            }
         }
 
         [Parser(Opcode.SMSG_WAIT_QUEUE_FINISH)]

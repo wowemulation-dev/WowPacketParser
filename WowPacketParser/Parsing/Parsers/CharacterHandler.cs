@@ -1082,6 +1082,37 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_SETUP_CURRENCY, ClientVersionBuild.V4_3_4_15595)]
         public static void HandleInitCurrency434(Packet packet)
         {
+            if (ClientVersion.Build >= ClientVersionBuild.V1_14_0_39802 &&
+                ClientVersion.Build < ClientVersionBuild.V1_14_1_40487)
+            {
+                var classicCount = packet.ReadUInt32("Count");
+                for (var i = 0; i < classicCount; ++i)
+                {
+                    packet.ReadUInt32("Unk UInt32 1", i);
+                    packet.ReadUInt32("Unk UInt32 2", i);
+                    var flags1 = packet.ReadByte("Flags 1", i);
+                    var flags2 = packet.ReadByte("Flags 2", i);
+                    packet.AddValue("Flags Combined", ((flags1 & 7) << 2) | (flags2 >> 6), i);
+                    var bit7 = (flags1 & 0x80) != 0;
+                    var bit6 = (flags1 & 0x40) != 0;
+                    var bit5 = (flags1 & 0x20) != 0;
+                    var bit4 = (flags1 & 0x10) != 0;
+                    var bit3 = (flags1 & 0x08) != 0;
+
+                    if (bit7)
+                        packet.ReadUInt32("Unk UInt32 3", i);
+                    if (bit6)
+                        packet.ReadUInt32("Unk UInt32 4", i);
+                    if (bit5)
+                        packet.ReadUInt32("Unk UInt32 5", i);
+                    if (bit4)
+                        packet.ReadUInt32("Unk UInt32 6", i);
+                    if (bit3)
+                        packet.ReadUInt32("Unk UInt32 7", i);
+                }
+                return;
+            }
+
             var count = packet.ReadBits("Count", 23);
             if (count == 0)
                 return;

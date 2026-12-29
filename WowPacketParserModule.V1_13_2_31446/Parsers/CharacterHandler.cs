@@ -146,5 +146,115 @@ namespace WowPacketParserModule.V1_13_2_31446.Parsers
             if (hasTemplateSet)
                 packet.ReadInt32("TemplateSetID");
         }
+
+        // SMSG_CREATE_CHAR (0x2741) — binary-verified 2026-08-01.
+        // Parser [addr] -> [handler]: u8 result, PackedGuid128.
+        // Overrides the base parser (u8 Response only, missing the GUID).
+        [Parser(Opcode.SMSG_CREATE_CHAR)]
+        public static void HandleCreateChar(Packet packet)
+        {
+            packet.ReadByteE<ResponseCode>("Response");
+            packet.ReadPackedGuid128("GUID");
+        }
+
+        // SMSG_CHARACTER_RENAME_RESULT (0x27AB) — binary-verified 2026-08-01.
+        // Parser [addr] -> [handler]: u8 result, u8 flags (bit7 has
+        // GUID), 6-bit name length + name, conditional PackedGuid128.
+        // Overrides the base parser (GUID + CString).
+        [Parser(Opcode.SMSG_CHARACTER_RENAME_RESULT)]
+        public static void HandleServerCharRename(Packet packet)
+        {
+            packet.ReadByteE<ResponseCode>("Result");
+            packet.ResetBitReader();
+            var hasGuid = packet.ReadBit("HasGUID");
+            var nameLen = packet.ReadBits(6);
+            if (hasGuid)
+                packet.ReadPackedGuid128("GUID");
+            packet.ReadWoWString("New Name", nameLen);
+        }
+
+        // SMSG_REALM_LOOKUP_INFO (0x2812) — binary-verified 2026-08-01.
+        // Parser [addr] -> [handler]: 2x (u32 size + bytes).
+        [Parser(Opcode.SMSG_REALM_LOOKUP_INFO)]
+        public static void HandleRealmLookupInfo(Packet packet)
+        {
+            var len1 = packet.ReadUInt32("Length 1");
+            packet.ReadBytes("Data 1", (int)len1);
+            var len2 = packet.ReadUInt32("Length 2");
+            packet.ReadBytes("Data 2", (int)len2);
+        }
+
+        // SMSG_GET_VAS_TRANSFER_TARGET_REALM_LIST_RESULT (0x2831) — binary
+        // verified header u32 result, u32 unk, u32 count, u32 unk. Each entry
+        // reads RealmAddress, five u32 values, a 9-bit name length, and the
+        // name bytes through [handler] / [handler].
+        [Parser(Opcode.SMSG_GET_VAS_TRANSFER_TARGET_REALM_LIST_RESULT)]
+        public static void HandleGetVasTransferTargetRealmListResult(Packet packet)
+        {
+            packet.ReadUInt32("Result");
+            packet.ReadUInt32("Unk1");
+            var count = packet.ReadUInt32("Count");
+            packet.ReadUInt32("Unk2");
+            for (var i = 0; i < count; ++i)
+            {
+                packet.ReadUInt32("RealmAddress", i);
+                for (var j = 0; j < 5; ++j)
+                    packet.ReadUInt32("Unk", i, j);
+                packet.ResetBitReader();
+                var nameLen = packet.ReadBits(9);
+                packet.ReadWoWString("Name", nameLen, i);
+            }
+        }
+
+        // Character Upgrade (boost) SMSGs — binary-verified 2026-08-01.
+        // SMSG_CHARACTER_UPGRADE_STARTED is already correct via the V6_0_2
+        // fallback (PackedGuid128); these 5 are not in the fallback chain.
+
+        // SMSG_CHARACTER_UPGRADE_COMPLETE (0x2804): PackedGuid + u32 count +
+        // count x u32 (granted values). Parser [addr] -> [handler].
+        [Parser(Opcode.SMSG_CHARACTER_UPGRADE_COMPLETE)]
+        public static void HandleCharacterUpgradeComplete(Packet packet)
+        {
+            packet.ReadPackedGuid128("CharacterGUID");
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0; i < count; ++i)
+                packet.ReadUInt32("Value", i);
+        }
+
+        // SMSG_CHARACTER_UPGRADE_ABORTED (0x2805): PackedGuid.
+        // Parser [addr] -> [handler].
+        [Parser(Opcode.SMSG_CHARACTER_UPGRADE_ABORTED)]
+        public static void HandleCharacterUpgradeAborted(Packet packet)
+        {
+            packet.ReadPackedGuid128("CharacterGUID");
+        }
+
+        // SMSG_CHARACTER_CHECK_UPGRADE_RESULT (0x2806): u32 result (the
+        // handler reads only the first u32 and fires frame-script event
+        // 0x632f89fa2273f87f). Parser [addr] -> handler [addr].
+        [Parser(Opcode.SMSG_CHARACTER_CHECK_UPGRADE_RESULT)]
+        public static void HandleCharacterCheckUpgradeResult(Packet packet)
+        {
+            packet.ReadUInt32("Result");
+        }
+
+        // SMSG_SET_CHR_UPGRADE_TIER (0x25F5): u32 tier.
+        // Parser [addr] -> handler [handler].
+        [Parser(Opcode.SMSG_SET_CHR_UPGRADE_TIER)]
+        public static void HandleSetChrUpgradeTier(Packet packet)
+        {
+            packet.ReadUInt32("Tier");
+        }
+
+        // SMSG_CHARACTER_UPGRADE_MANUAL_UNREVOKE_RESULT (0x2807): 4x u32.
+        // Parser [addr] -> handler [handler].
+        [Parser(Opcode.SMSG_CHARACTER_UPGRADE_MANUAL_UNREVOKE_RESULT)]
+        public static void HandleCharacterUpgradeManualUnrevokeResult(Packet packet)
+        {
+            packet.ReadUInt32("Result");
+            packet.ReadUInt32("Unk1");
+            packet.ReadUInt32("Unk2");
+            packet.ReadUInt32("Unk3");
+        }
     }
 }

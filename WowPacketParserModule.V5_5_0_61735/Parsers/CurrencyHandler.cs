@@ -17,6 +17,11 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
                 packet.ReadUInt32("Type", i);
                 packet.ReadUInt32("Quantity", i);
 
+                var hasFlagsByte = ClientVersion.AddedInVersion(ClientVersionBuild.V5_5_3_64802) ||
+                    ClientVersion.AddedInVersion(ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829);
+                if (hasFlagsByte)
+                    packet.ReadByte("Flags", i);
+
                 packet.ResetBitReader();
 
                 var hasWeeklyQuantity = packet.ReadBit();
@@ -27,7 +32,8 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
                 var hasNextRechargeTime = packet.ReadBit("HasNextRechargeTime");
                 var hasRechargeCyclicStartTime = packet.ReadBit("HasRechargeCyclicStartTime");
 
-                packet.ReadBits("Flags", 5, i);
+                if (!hasFlagsByte)
+                    packet.ReadBits("Flags", 5, i);
 
                 if (hasWeeklyQuantity)
                     packet.ReadUInt32("WeeklyQuantity", i);
@@ -126,6 +132,42 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         [Parser(Opcode.SMSG_RESET_WEEKLY_CURRENCY)]
         public static void HandleCurrencyZero(Packet packet)
         {
+        }
+
+        [Parser(Opcode.SMSG_ACCOUNT_CHARACTER_CURRENCY_LISTS, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_ACCOUNT_CHARACTER_CURRENCY_LISTS, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_ACCOUNT_CHARACTER_CURRENCY_LISTS, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleAccountCharacterCurrencyLists(Packet packet)
+        {
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0u; i < count; ++i)
+            {
+                packet.ReadPackedGuid128("Guid", i);
+                var currencyCount = packet.ReadUInt32("CurrencyCount", i);
+                for (var j = 0u; j < currencyCount; ++j)
+                {
+                    packet.ReadUInt32("UnkUInt32_1", i, j);
+                    packet.ReadUInt32("UnkUInt32_2", i, j);
+                }
+            }
+            packet.ReadBit("UnkBool");
+        }
+
+        [Parser(Opcode.SMSG_CURRENCY_TRANSFER_LOG, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_CURRENCY_TRANSFER_LOG, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_CURRENCY_TRANSFER_LOG, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleCurrencyTransferLog(Packet packet)
+        {
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0u; i < count; ++i)
+            {
+                packet.ReadPackedGuid128("Guid_1", i);
+                packet.ReadPackedGuid128("Guid_2", i);
+                packet.ReadUInt32("UnkUInt32_1", i);
+                packet.ReadUInt32("UnkUInt32_2", i);
+                packet.ReadUInt32("UnkUInt32_3", i);
+                packet.ReadUInt64("UnkUInt64", i);
+            }
         }
     }
 }

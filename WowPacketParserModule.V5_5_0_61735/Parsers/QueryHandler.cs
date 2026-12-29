@@ -58,7 +58,18 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             packet.ReadInt32("AllowedMaxLevel", indexes);
 
             packet.ReadInt32("NumChoices", indexes);
-            packet.ReadInt32("StaticType", indexes);
+
+            // 1.15.8+, TBC 2.5.x, and 5.5.3+ carry StaticType as a byte;
+            // late 1.15.7 and 5.5.0-5.5.2 carry it as an int32.
+            var staticTypeIsByte =
+                ClientVersion.Branch == ClientBranch.TBC ||
+                ClientVersion.AddedInVersion(ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829) ||
+                ClientVersion.AddedInVersion(ClientBranch.MoP, ClientVersionBuild.V5_5_3_64802);
+            if (staticTypeIsByte)
+                packet.ReadByte("StaticType", indexes);
+            else
+                packet.ReadInt32("StaticType", indexes);
+
             packet.ReadUInt32("Muid", indexes);
 
             packet.ResetBitReader();
@@ -144,7 +155,9 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             creature.TypeFlags = packet.ReadUInt32E<CreatureTypeFlag>("Type Flags");
             response.TypeFlags = (uint?)creature.TypeFlags ?? 0;
             creature.TypeFlags2 = response.TypeFlags2 = packet.ReadUInt32("Creature Type Flags 2");
-            packet.ReadUInt32("Creature Type Flags 3");
+            if (!(ClientVersion.Branch == ClientBranch.Classic &&
+                  ClientVersion.RemovedInVersion(ClientVersionBuild.V1_15_8_63829)))
+                packet.ReadUInt32("Creature Type Flags 3");
 
             creature.Type = packet.ReadByteE<CreatureType>("CreatureType");
             creature.Family = packet.ReadInt32E<CreatureFamily>("CreatureFamily");
@@ -548,6 +561,47 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             var count = packet.ReadUInt32();
             for (var i = 0; i < count; ++i)
                 packet.ReadPackedGuid128("Players", i);
+        }
+
+        private static void ReadPrepopulateNameCacheEntry(Packet packet, int index)
+        {
+            packet.ResetBitReader();
+            packet.ReadBit("UnkBool", index);
+            var stringLength6 = packet.ReadBits("StringLength_6", 6, index);
+            var stringLength1 = packet.ReadBits("StringLength_1", 7, index);
+            var stringLength2 = packet.ReadBits("StringLength_2", 7, index);
+            var stringLength3 = packet.ReadBits("StringLength_3", 7, index);
+            var stringLength4 = packet.ReadBits("StringLength_4", 7, index);
+            var stringLength5 = packet.ReadBits("StringLength_5", 7, index);
+
+            packet.ReadWoWString("String_1", stringLength1, index);
+            packet.ReadWoWString("String_2", stringLength2, index);
+            packet.ReadWoWString("String_3", stringLength3, index);
+            packet.ReadWoWString("String_4", stringLength4, index);
+            packet.ReadWoWString("String_5", stringLength5, index);
+            packet.ReadPackedGuid128("Guid_1", index);
+            packet.ReadPackedGuid128("Guid_2", index);
+            packet.ReadPackedGuid128("Guid_3", index);
+            packet.ReadUInt64("UnkUInt64", index);
+            packet.ReadUInt32("UnkUInt32_1", index);
+            packet.ReadByte("UnkByte_1", index);
+            packet.ReadByte("UnkByte_2", index);
+            packet.ReadByte("UnkByte_3", index);
+            packet.ReadByte("UnkByte_4", index);
+            packet.ReadByte("UnkByte_5", index);
+            packet.ReadUInt32("UnkUInt32_2", index);
+            packet.ReadWoWString("String_6", stringLength6, index);
+        }
+
+        [Parser(Opcode.SMSG_PREPOPULATE_NAME_CACHE, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_PREPOPULATE_NAME_CACHE, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_PREPOPULATE_NAME_CACHE, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandlePrepopulateNameCache(Packet packet)
+        {
+            packet.ReadUInt64("UnkUInt64");
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0u; i < count; ++i)
+                ReadPrepopulateNameCacheEntry(packet, (int)i);
         }
     }
 }

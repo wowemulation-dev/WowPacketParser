@@ -117,7 +117,10 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
 
                 packet.ReadSingle("TimeLeft", i);
                 packet.ReadInt32("AltSenderID", i);
-                packet.ReadByte("AltSenderType", i);
+                if (ProtocolStateChecks.UsesPost553PacketSchemas())
+                    packet.ReadUInt32("AltSenderType", i);
+                else
+                    packet.ReadByte("AltSenderType", i);
                 packet.ReadInt32("StationeryID", i);
             }
         }

@@ -15,6 +15,15 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
 {
     public static class MovementHandler
     {
+        [Parser(Opcode.SMSG_MOVEMENT_ENFORCEMENT_ALERT, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_MOVEMENT_ENFORCEMENT_ALERT, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_MOVEMENT_ENFORCEMENT_ALERT, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleMovementEnforcementAlert(Packet packet)
+        {
+            var messageLength = packet.ReadBits("MessageLength", 12);
+            packet.ReadWoWString("Message", messageLength);
+        }
+
         public static void ReadVignetteData(Packet packet, params object[] idx)
         {
             packet.ReadVector3("Position", idx);

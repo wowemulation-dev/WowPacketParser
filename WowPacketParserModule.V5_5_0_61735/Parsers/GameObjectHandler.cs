@@ -100,5 +100,25 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             use.Report = true;
         }
 
+        [Parser(Opcode.SMSG_GAME_OBJECT_BASE, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_GAME_OBJECT_BASE, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_GAME_OBJECT_BASE, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleGameObjectBase(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+            packet.ResetBitReader();
+            var hasUnk1 = packet.ReadBit("UnkBool_1");
+            if (!hasUnk1)
+                return;
+
+            packet.ResetBitReader();
+            var hasUnk2 = packet.ReadBit("UnkBool_2");
+            if (!hasUnk2)
+                return;
+
+            packet.ResetBitReader();
+            packet.ReadBits("UnkBits", 2);
+            packet.ReadUInt32("UnkUInt32");
+        }
     }
 }

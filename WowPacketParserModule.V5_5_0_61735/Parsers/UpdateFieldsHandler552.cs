@@ -5272,10 +5272,13 @@ namespace WowPacketParserModule.V5_5_0_61735.UpdateFields.V5_5_2_64068
         {
             var data = new AreaTriggerData();
             packet.ResetBitReader();
-            var rawChangesMask = new int[1];
-            rawChangesMask[0] = (int)packet.ReadBits(20);
+            var rawChangesMask = new int[2];
+            rawChangesMask[0] = packet.ReadInt32();
+            rawChangesMask[1] = (int)packet.ReadBits(3);
             var changesMask = new BitArray(rawChangesMask);
 
+            var hasTargetRollPitchYaw = false;
+            var hasForcedPositionAndRotation = false;
             packet.ResetBitReader();
             if (changesMask[0])
             {
@@ -5335,14 +5338,111 @@ namespace WowPacketParserModule.V5_5_0_61735.UpdateFields.V5_5_2_64068
                 {
                     data.OrbitPathTarget = packet.ReadPackedGuid128("OrbitPathTarget", indexes);
                 }
+                if (changesMask[19])
+                {
+                    data.RollPitchYaw = packet.ReadVector3("RollPitchYaw", indexes);
+                }
+                if (changesMask[20])
+                {
+                    data.MovementStartTime = packet.ReadUInt32("MovementStartTime", indexes);
+                }
+                if (changesMask[21])
+                {
+                    data.CreationTime = packet.ReadUInt32("CreationTime", indexes);
+                }
+                if (changesMask[22])
+                {
+                    data.ZOffset = packet.ReadSingle("ZOffset", indexes);
+                }
+                if (changesMask[24])
+                {
+                    data.Flags = packet.ReadUInt32("Flags", indexes);
+                }
+                if (changesMask[26])
+                {
+                    data.ScaleCurveId = packet.ReadUInt32("ScaleCurveId", indexes);
+                }
+                if (changesMask[27])
+                {
+                    data.FacingCurveId = packet.ReadUInt32("FacingCurveId", indexes);
+                }
+                if (changesMask[28])
+                {
+                    data.MorphCurveId = packet.ReadUInt32("MorphCurveId", indexes);
+                }
+                if (changesMask[29])
+                {
+                    data.MoveCurveId = packet.ReadUInt32("MoveCurveId", indexes);
+                }
+                if (changesMask[30])
+                {
+                    data.Facing = packet.ReadSingle("Facing", indexes);
+                }
+            }
+            if (changesMask[32])
+            {
+                if (changesMask[33])
+                {
+                    data.PathType = packet.ReadInt32("PathType", indexes);
+                }
+                if (changesMask[34])
+                {
+                    data.ShapeType = packet.ReadByte("ShapeType", indexes);
+                    if (data.ShapeType == 0)
+                    {
+                        data.Sphere = ReadUpdateAreaTriggerSphere(packet, indexes, "Sphere");
+                    }
+                    if (data.ShapeType == 1)
+                    {
+                        data.Box = ReadUpdateAreaTriggerBox(packet, indexes, "Box");
+                    }
+                    if (data.ShapeType == 2 || data.ShapeType == 3 || data.ShapeType == 5 || data.ShapeType == 6)
+                    {
+                        data.Polygon = ReadUpdateAreaTriggerPolygon(packet, indexes, "Polygon");
+                    }
+                    if (data.ShapeType == 4)
+                    {
+                        data.Cylinder = ReadUpdateAreaTriggerCylinder(packet, indexes, "Cylinder");
+                    }
+                }
+            }
+            if (changesMask[0])
+            {
                 if (changesMask[2])
                 {
                     data.ExtraScaleCurve = ReadUpdateScaleCurve(packet, indexes, "ExtraScaleCurve");
                 }
+            }
+            packet.ResetBitReader();
+            if (changesMask[0])
+            {
+                hasTargetRollPitchYaw = packet.ReadBit("HasTargetRollPitchYaw", indexes);
+                hasForcedPositionAndRotation = packet.ReadBit("HasForcedPositionAndRotation", indexes);
+            }
+            packet.ResetBitReader();
+            if (changesMask[0])
+            {
                 if (changesMask[3])
                 {
                     data.OverrideMoveCurveX = ReadUpdateScaleCurve(packet, indexes, "OverrideMoveCurveX");
                 }
+                if (changesMask[23])
+                {
+                    if (hasTargetRollPitchYaw)
+                    {
+                        data.TargetRollPitchYaw = packet.ReadVector3("TargetRollPitchYaw", indexes);
+                    }
+                }
+                if (changesMask[31])
+                {
+                    if (hasForcedPositionAndRotation)
+                    {
+                        data.ForcedPositionAndRotation = ReadUpdateForceSetAreaTriggerPositionAndRotation(packet, indexes, "ForcedPositionAndRotation");
+                    }
+                }
+            }
+            if (changesMask[0])
+            {
                 if (changesMask[4])
                 {
                     data.OverrideMoveCurveY = ReadUpdateScaleCurve(packet, indexes, "OverrideMoveCurveY");
@@ -5351,9 +5451,23 @@ namespace WowPacketParserModule.V5_5_0_61735.UpdateFields.V5_5_2_64068
                 {
                     data.OverrideMoveCurveZ = ReadUpdateScaleCurve(packet, indexes, "OverrideMoveCurveZ");
                 }
-                if (changesMask[19])
+                if (changesMask[25])
                 {
                     data.VisualAnim = ReadUpdateVisualAnim(packet, indexes, "VisualAnim");
+                }
+            }
+            if (changesMask[32])
+            {
+                if (changesMask[33])
+                {
+                    if (data.PathType == 0)
+                    {
+                        data.Spline = ReadUpdateAreaTriggerSplineCalculator(packet, indexes, "Spline");
+                    }
+                    if (data.PathType == 1)
+                    {
+                        data.Orbit = ReadUpdateAreaTriggerOrbit(packet, indexes, "Orbit");
+                    }
                 }
             }
             return data;

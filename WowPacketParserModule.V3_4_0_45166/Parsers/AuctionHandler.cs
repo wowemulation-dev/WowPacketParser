@@ -177,7 +177,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadBit("OnlyUsable");
         }
 
-        [Parser(Opcode.SMSG_AUCTION_LIST_PENDING_SALES_RESULT, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_AUCTION_LIST_PENDING_SALES_RESULT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
         public static void HandleAuctionListPendingSalesResult(Packet packet)
         {
             var mailsCount = packet.ReadInt32("MailsCount");
@@ -474,7 +474,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadUInt32("SuffixItemNameDescriptionID", idx);
         }
 
-        [Parser(Opcode.SMSG_AUCTION_FAVORITE_LIST, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_AUCTION_FAVORITE_LIST, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
         public static void HandleAuctionFavoriteList(Packet packet)
         {
             packet.ReadUInt32("DesiredDelay");

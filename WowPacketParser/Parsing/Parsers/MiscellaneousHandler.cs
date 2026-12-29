@@ -70,7 +70,23 @@ namespace WowPacketParser.Parsing.Parsers
         public static void HandleSuspendTokenResponse(Packet packet)
         {
             packet.ReadUInt32("Count");
-            packet.ReadBit("Reason");
+
+            if (ClientVersion.Build >= ClientVersionBuild.V1_14_0_39802 &&
+                ClientVersion.Build < ClientVersionBuild.V1_14_1_40487)
+                packet.ReadBits("Reason", 2);
+            else
+                packet.ReadBit("Reason");
+        }
+
+        [Parser(Opcode.SMSG_RESUME_TOKEN)]
+        public static void HandleResumeTokenResponse(Packet packet)
+        {
+            if (ClientVersion.Build < ClientVersionBuild.V1_14_0_39802 ||
+                ClientVersion.Build >= ClientVersionBuild.V1_14_1_40487)
+                return;
+
+            packet.ReadUInt32("Count");
+            packet.ReadBits("Reason", 2);
         }
 
         [Parser(Opcode.SMSG_COMPRESSED_MULTIPLE_PACKETS)]
@@ -263,6 +279,24 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_RESURRECT_REQUEST)]
         public static void HandleResurrectRequest(Packet packet)
         {
+            if (ClientVersion.Build >= ClientVersionBuild.V1_14_0_39802 &&
+                ClientVersion.Build < ClientVersionBuild.V1_14_1_40487)
+            {
+                packet.ReadPackedGuid128("GUID");
+                packet.ReadUInt32("Unk UInt32 1");
+                packet.ReadUInt32("Unk UInt32 2");
+                packet.ReadUInt32("Unk UInt32 3");
+
+                var lengthHigh = packet.ReadByte("Name Length High");
+                var lengthAndFlags = packet.ReadByte("Name Length And Flags");
+                var nameLength = (lengthHigh << 3) | (lengthAndFlags >> 5);
+                packet.AddValue("Name Length", nameLength);
+                packet.ReadBytes("Resurrector Name", nameLength);
+                packet.AddValue("Unk Bit 3", ((lengthAndFlags & 0xF) >> 3) != 0);
+                packet.AddValue("Unk Bit 4", (lengthAndFlags & 0x10) != 0);
+                return;
+            }
+
             packet.ReadGuid("GUID");
             packet.ReadUInt32("Name length");
             packet.ReadCString("Resurrector Name");
@@ -875,7 +909,11 @@ namespace WowPacketParser.Parsing.Parsers
         public static void HandleRequestCemeteryListResponse(Packet packet)
         {
             packet.ReadBit("Is MicroDungeon"); // Named in WorldMapFrame.lua
-            var count = packet.ReadBits("Count", 24);
+
+            var isClassic1140 = ClientVersion.Build >= ClientVersionBuild.V1_14_0_39802 &&
+                ClientVersion.Build < ClientVersionBuild.V1_14_1_40487;
+            var count = isClassic1140 ? packet.ReadUInt32("Count") : packet.ReadBits("Count", 24);
+
             for (int i = 0; i < count; ++i)
                 packet.ReadInt32("Cemetery Id", i);
         }
@@ -1058,16 +1096,32 @@ namespace WowPacketParser.Parsing.Parsers
         }
 
 
+        [Parser(Opcode.SMSG_MESSAGE_BOX)]
+        public static void HandleMessageBox(Packet packet)
+        {
+            if (ClientVersion.Build >= ClientVersionBuild.V1_14_0_39802 &&
+                ClientVersion.Build < ClientVersionBuild.V1_14_1_40487)
+            {
+                var length = packet.ReadUInt32("Length");
+                packet.ReadBytes("Data", (int)length);
+            }
+        }
+
         [Parser(Opcode.SMSG_DISPLAY_GAME_ERROR)] // 4.3.4
         public static void HandleDisplayGameError(Packet packet)
         {
+            var isClassic1140 = ClientVersion.Build >= ClientVersionBuild.V1_14_0_39802 &&
+                ClientVersion.Build < ClientVersionBuild.V1_14_1_40487;
+
+            var err = isClassic1140 ? packet.ReadUInt32("Error Code") : 0u;
             var hasAchieveOrSpellFailedIdOrCurrencyCount = packet.ReadBit();
             var achieveOrSpellFailedIdOrCurrencyCount = 0u;
             var hasCurrencyId = packet.ReadBit();
 
             if (hasAchieveOrSpellFailedIdOrCurrencyCount)
                 achieveOrSpellFailedIdOrCurrencyCount = packet.ReadUInt32();
-            var err = packet.ReadUInt32("Error Code");
+            if (!isClassic1140)
+                err = packet.ReadUInt32("Error Code");
             if (hasAchieveOrSpellFailedIdOrCurrencyCount)
                 switch (err)
                 {

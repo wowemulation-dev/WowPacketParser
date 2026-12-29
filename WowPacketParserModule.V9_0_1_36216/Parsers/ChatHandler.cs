@@ -34,7 +34,9 @@ namespace WowPacketParserModule.V9_0_1_36216.Parsers
             else if (ClientVersion.AddedInVersion(ClientVersionBuild.V10_2_7_54577))
                 chatFlags = packet.ReadUInt16("ChatFlags");
             packet.ReadSingle("DisplayTime");
-            if (ClientVersion.AddedInVersion(ClientBranch.Retail, ClientVersionBuild.V10_1_0_49407) || ClientVersion.AddedInVersion(ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50129))
+            if (ClientVersion.AddedInVersion(ClientBranch.Retail, ClientVersionBuild.V10_1_0_49407) ||
+                ClientVersion.AddedInVersion(ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50129) ||
+                ClientVersion.InVersion(ClientBranch.Classic, ClientVersionBuild.V1_14_4_51001, ClientVersionBuild.V1_15_0_52146))
                 packet.ReadInt32<SpellId>("SpellID");
 
             var senderNameLen = packet.ReadBits(11);
@@ -46,7 +48,9 @@ namespace WowPacketParserModule.V9_0_1_36216.Parsers
             if (ClientVersion.RemovedInVersion(ClientVersionBuild.V10_2_7_54577))
             {
                 int flagLen = 14;
-                if (ClientVersion.AddedInVersion(ClientBranch.Retail, ClientVersionBuild.V10_0_7_48676) || ClientVersion.AddedInVersion(ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50129))
+                if (ClientVersion.AddedInVersion(ClientBranch.Retail, ClientVersionBuild.V10_0_7_48676) ||
+                    ClientVersion.AddedInVersion(ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50129) ||
+                    ClientVersion.InVersion(ClientBranch.Classic, ClientVersionBuild.V1_14_4_51001, ClientVersionBuild.V1_15_0_52146))
                     flagLen = 15;
                 chatFlags = packet.ReadBits("ChatFlags", flagLen);
             }

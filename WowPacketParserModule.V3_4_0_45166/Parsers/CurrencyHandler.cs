@@ -58,9 +58,16 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadUInt64("Money");
         }
 
-        [Parser(Opcode.SMSG_RESET_WEEKLY_CURRENCY, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_SET_MAX_WEEKLY_QUANTITY, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleSetMaxWeeklyQuantity(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_RESET_WEEKLY_CURRENCY, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
         public static void HandleCurrencyZero(Packet packet)
         {
+            packet.ReadToEnd();
         }
     }
 }

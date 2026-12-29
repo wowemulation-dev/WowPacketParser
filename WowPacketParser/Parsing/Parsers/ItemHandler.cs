@@ -307,6 +307,29 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_ITEM_PURCHASE_REFUND_RESULT, ClientVersionBuild.V4_3_4_15595)]
         public static void HandleItemRefundResult434(Packet packet)
         {
+            if (ClientVersion.Build >= ClientVersionBuild.V1_14_0_39802 &&
+                ClientVersion.Build < ClientVersionBuild.V1_14_1_40487)
+            {
+                packet.ReadPackedGuid128("Guid");
+                packet.ReadByte("Unk Byte");
+                var flags = packet.ReadByte("Flags");
+                if ((flags & 0x80) != 0)
+                {
+                    packet.ReadUInt64("Paid Money");
+                    for (int i = 0; i < 5; ++i)
+                    {
+                        packet.ReadUInt32("CurrencyCount", i);
+                        packet.ReadUInt32("Currency", i);
+                    }
+                    for (int i = 0; i < 5; ++i)
+                    {
+                        packet.ReadUInt32("ItemCount", i);
+                        packet.ReadUInt32("Item", i);
+                    }
+                }
+                return;
+            }
+
             var guid = packet.StartBitStream(4, 5, 1, 6, 7, 0, 3, 2);
 
             var unkBit = packet.ReadBit("Has Item Refund");

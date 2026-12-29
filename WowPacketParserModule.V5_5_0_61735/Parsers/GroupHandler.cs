@@ -35,6 +35,23 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             }
         }
 
+        private static void ReadCtrOptions(Packet packet)
+        {
+            if (ProtocolStateChecks.IsTargetStateBuild())
+            {
+                var conditionalFlagsCount = packet.ReadUInt32("ConditionalFlagsCount", "CTROptions");
+                packet.ReadByte("FactionGroup ", "CTROptions");
+                packet.ReadUInt32("ChromieTimeExpansionMask", "CTROptions");
+                for (var i = 0u; i < conditionalFlagsCount; ++i)
+                    packet.ReadUInt32("ConditionalFlags", "CTROptions", i);
+                return;
+            }
+
+            packet.ReadUInt32("ConditionalFlags", "CTROptions");
+            packet.ReadByte("FactionGroup ", "CTROptions");
+            packet.ReadUInt32("ChromieTimeExpansionMask", "CTROptions");
+        }
+
         public static void ReadPetInfos(Packet packet, params object[] index)
         {
             packet.ReadPackedGuid128("PetGuid", index);
@@ -365,7 +382,12 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             }
 
             if (flagsChanged)
-                packet.ReadUInt16E<GroupMemberStatusFlag>("Flags");
+            {
+                if (ProtocolStateChecks.UsesPost553PacketSchemas())
+                    packet.ReadUInt32E<GroupMemberStatusFlag>("Flags");
+                else
+                    packet.ReadUInt16E<GroupMemberStatusFlag>("Flags");
+            }
             if (powerTypeChanged)
                 packet.ReadByte("PowerType");
             if (overrideDisplayPowerChanged)
@@ -406,11 +428,7 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
                 ReadPhaseInfos(packet, "Phase");
 
             if (ctrOptionsChanged)
-            {
-                packet.ReadUInt32("ConditionalFlags", "CTROptions");
-                packet.ReadByte("FactionGroup ", "CTROptions");
-                packet.ReadUInt32("ChromieTimeExpansionMask", "CTROptions");
-            }
+                ReadCtrOptions(packet);
         }
 
         [Parser(Opcode.SMSG_PARTY_MEMBER_FULL_STATE)]
@@ -421,7 +439,10 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             for (var i = 0; i < 2; i++)
                 packet.ReadByte("PartyType", i);
 
-            packet.ReadUInt16E<GroupMemberStatusFlag>("Status");
+            if (ProtocolStateChecks.UsesPost553PacketSchemas())
+                packet.ReadUInt32E<GroupMemberStatusFlag>("Status");
+            else
+                packet.ReadUInt16E<GroupMemberStatusFlag>("Status");
             packet.ReadByte("PowerType");
             packet.ReadUInt16("PowerDisplayID");
             packet.ReadInt32("CurrentHealth");
@@ -443,9 +464,7 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
 
             ReadPhaseInfos(packet, "Phase");
 
-            packet.ReadUInt32("ConditionalFlags", "CTROptions");
-            packet.ReadByte("FactionGroup ", "CTROptions");
-            packet.ReadUInt32("ChromieTimeExpansionMask", "CTROptions");
+            ReadCtrOptions(packet);
 
             for (int i = 0; i < auraCount; i++)
                 ReadAuraInfos(packet, "Aura", i);
@@ -708,6 +727,34 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             packet.ReadInt32("TotalTime");
             if (hasPartyIndex)
                 packet.ReadByte("PartyIndex");
+        }
+
+        [Parser(Opcode.SMSG_SUGGEST_INVITE_INFORM, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_SUGGEST_INVITE_INFORM, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_SUGGEST_INVITE_INFORM, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleSuggestInviteInform(Packet packet)
+        {
+            var stringLength1 = packet.ReadBits("StringLength_1", 9);
+            var stringLength2 = packet.ReadBits("StringLength_2", 9);
+            packet.ReadWoWString("String_1", stringLength1);
+            packet.ReadWoWString("String_2", stringLength2);
+        }
+
+        [Parser(Opcode.SMSG_SUMMON_RAID_MEMBER_VALIDATE_FAILED, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_SUMMON_RAID_MEMBER_VALIDATE_FAILED, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_SUMMON_RAID_MEMBER_VALIDATE_FAILED, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleSummonRaidMemberValidateFailed(Packet packet)
+        {
+            var count = packet.ReadUInt32("Count");
+            var post553 = ProtocolStateChecks.UsesPost553PacketSchemas();
+            for (var i = 0u; i < count; ++i)
+            {
+                packet.ReadPackedGuid128("Guid", i);
+                if (post553)
+                    packet.ReadByte("UnkByte", i);
+                else
+                    packet.ReadUInt32("UnkUInt32", i);
+            }
         }
 
         [Parser(Opcode.SMSG_GROUP_DESTROYED)]

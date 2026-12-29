@@ -529,9 +529,16 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
 
         [Parser(Opcode.CMSG_REQUEST_RAID_INFO)]
         [Parser(Opcode.SMSG_GROUP_DESTROYED)]
-        [Parser(Opcode.SMSG_GROUP_UNINVITE)]
         public static void HandleGroupNull(Packet packet)
         {
+        }
+
+        [Parser(Opcode.SMSG_GROUP_UNINVITE)]
+        public static void HandleGroupUninvite(Packet packet)
+        {
+            if (ClientVersion.Branch == ClientBranch.Classic &&
+                ClientVersion.AddedInVersion(ClientVersionBuild.V1_15_7_60000))
+                packet.ReadByte("Reason");
         }
     }
 }

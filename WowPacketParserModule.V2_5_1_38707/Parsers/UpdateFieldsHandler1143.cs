@@ -2953,11 +2953,11 @@ namespace WowPacketParserModule.V2_5_1_38707.UpdateFields.V1_14_3_42770
                     }
                 }
             }
-            if (changesMask[606])
+            if (changesMask[605])
             {
                 for (var i = 0; i < 875; ++i)
                 {
-                    if (changesMask[607 + i])
+                    if (changesMask[606 + i])
                     {
                         data.QuestCompleted[i] = packet.ReadUInt64("QuestCompleted", indexes, i);
                     }
@@ -3469,6 +3469,133 @@ namespace WowPacketParserModule.V2_5_1_38707.UpdateFields.V1_14_3_42770
                 {
                     data.VisualAnim = ReadUpdateVisualAnim(packet, data.VisualAnim as VisualAnim, indexes, "VisualAnim");
                 }
+            }
+            return data;
+        }
+
+
+        public override ISceneObjectData ReadCreateSceneObjectData(Packet packet, UpdateFieldFlag flags, params object[] indexes)
+        {
+            var data = new SceneObjectData();
+            packet.ResetBitReader();
+            data.ScriptPackageID = packet.ReadInt32("ScriptPackageID", indexes);
+            data.RndSeedVal = packet.ReadUInt32("RndSeedVal", indexes);
+            data.CreatedBy = packet.ReadPackedGuid128("CreatedBy", indexes);
+            data.SceneType = packet.ReadUInt32("SceneType", indexes);
+            return data;
+        }
+
+        public override ISceneObjectData ReadUpdateSceneObjectData(Packet packet, params object[] indexes)
+        {
+            var data = new SceneObjectData();
+            packet.ResetBitReader();
+            var rawChangesMask = new int[1];
+            rawChangesMask[0] = (int)packet.ReadBits(5);
+            var changesMask = new BitArray(rawChangesMask);
+
+            packet.ResetBitReader();
+            if (changesMask[0])
+            {
+                if (changesMask[1])
+                    data.ScriptPackageID = packet.ReadInt32("ScriptPackageID", indexes);
+                if (changesMask[2])
+                    data.RndSeedVal = packet.ReadUInt32("RndSeedVal", indexes);
+                if (changesMask[3])
+                    data.CreatedBy = packet.ReadPackedGuid128("CreatedBy", indexes);
+                if (changesMask[4])
+                    data.SceneType = packet.ReadUInt32("SceneType", indexes);
+            }
+            return data;
+        }
+
+        public static IConversationLine ReadCreateConversationLine(Packet packet, params object[] indexes)
+        {
+            var data = new ConversationLine();
+            packet.ResetBitReader();
+            data.ConversationLineID = packet.ReadInt32("ConversationLineID", indexes);
+            data.StartTime = packet.ReadUInt32("StartTime", indexes);
+            data.UiCameraID = packet.ReadInt32("UiCameraID", indexes);
+            data.ActorIndex = packet.ReadByte("ActorIndex", indexes);
+            data.Flags = packet.ReadByte("Flags", indexes);
+            return data;
+        }
+
+        public static IConversationLine ReadUpdateConversationLine(Packet packet, params object[] indexes)
+        {
+            return ReadCreateConversationLine(packet, indexes);
+        }
+
+        public static IConversationActor ReadCreateConversationActor(Packet packet, params object[] indexes)
+        {
+            var data = new ConversationActor();
+            packet.ResetBitReader();
+            data.Type = packet.ReadBits("Type", 1, indexes);
+            data.Id = packet.ReadInt32("Id", indexes);
+            if (data.Type == 1)
+            {
+                data.CreatureID = packet.ReadUInt32("CreatureID", indexes);
+                data.CreatureDisplayInfoID = packet.ReadUInt32("CreatureDisplayInfoID", indexes);
+            }
+            if (data.Type == 0)
+                data.ActorGUID = packet.ReadPackedGuid128("ActorGUID", indexes);
+            return data;
+        }
+
+        public static IConversationActor ReadUpdateConversationActor(Packet packet, params object[] indexes)
+        {
+            return ReadCreateConversationActor(packet, indexes);
+        }
+
+        public override IConversationData ReadCreateConversationData(Packet packet, UpdateFieldFlag flags, params object[] indexes)
+        {
+            var data = new ConversationData();
+            packet.ResetBitReader();
+            data.Lines = new IConversationLine[packet.ReadUInt32()];
+            data.LastLineEndTime = packet.ReadInt32("LastLineEndTime", indexes);
+            for (var i = 0; i < data.Lines.Length; ++i)
+                data.Lines[i] = ReadCreateConversationLine(packet, indexes, "Lines", i);
+            data.Actors.Resize(packet.ReadUInt32());
+            for (var i = 0; i < data.Actors.Count; ++i)
+                data.Actors[i] = ReadCreateConversationActor(packet, indexes, "Actors", i);
+            return data;
+        }
+
+        public override IConversationData ReadUpdateConversationData(Packet packet, params object[] indexes)
+        {
+            var data = new ConversationData();
+            packet.ResetBitReader();
+            var rawChangesMask = new int[1];
+            rawChangesMask[0] = (int)packet.ReadBits(4);
+            var changesMask = new BitArray(rawChangesMask);
+
+            if (changesMask[0])
+            {
+                if (changesMask[1])
+                {
+                    data.Lines = Enumerable.Range(0, (int)packet.ReadBits(32)).Select(x => new ConversationLine()).Cast<IConversationLine>().ToArray();
+                    for (var i = 0; i < data.Lines.Length; ++i)
+                        data.Lines[i] = ReadUpdateConversationLine(packet, indexes, "Lines", i);
+                }
+            }
+            packet.ResetBitReader();
+            if (changesMask[0])
+            {
+                if (changesMask[2])
+                    data.Actors.ReadUpdateMask(packet);
+            }
+            packet.ResetBitReader();
+            if (changesMask[0])
+            {
+                if (changesMask[2])
+                {
+                    for (var i = 0; i < data.Actors.Count; ++i)
+                    {
+                        if (data.Actors.UpdateMask[i])
+                            data.Actors[i] = ReadUpdateConversationActor(packet, indexes, "Actors", i);
+                    }
+                }
+                if (changesMask[3])
+                    data.LastLineEndTime = packet.ReadInt32("LastLineEndTime", indexes);
             }
             return data;
         }

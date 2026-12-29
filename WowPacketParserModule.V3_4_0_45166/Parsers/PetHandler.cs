@@ -215,6 +215,8 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_PET_ACTION_SOUND, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_PET_ACTION_SOUND, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_44832, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_PET_ACTION_SOUND, ClientBranch.Classic, ClientVersionBuild.V1_15_0_52146, ClientVersionBuild.V1_15_3_55515)]
         public static void HandlePetSound(Packet packet)
         {
             packet.ReadPackedGuid128("UnitGUID");
@@ -223,6 +225,12 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
 
         [Parser(Opcode.SMSG_PET_LEARNED_SPELLS, ClientVersionBuild.V3_4_4_59817)]
         [Parser(Opcode.SMSG_PET_UNLEARNED_SPELLS, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_PET_LEARNED_SPELLS, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_44832, ClientVersionBuild.V3_4_2_50063)]
+        [Parser(Opcode.SMSG_PET_UNLEARNED_SPELLS, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_44832, ClientVersionBuild.V3_4_2_50063)]
+        [Parser(Opcode.SMSG_PET_LEARNED_SPELLS, ClientBranch.Classic, ClientVersionBuild.V1_15_0_52146, ClientVersionBuild.V1_15_3_55515)]
+        [Parser(Opcode.SMSG_PET_UNLEARNED_SPELLS, ClientBranch.Classic, ClientVersionBuild.V1_15_0_52146, ClientVersionBuild.V1_15_3_55515)]
+        [Parser(Opcode.SMSG_PET_LEARNED_SPELLS, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_PET_UNLEARNED_SPELLS, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_4_59817)]
         public static void HandlePetSpellsLearnedRemoved(Packet packet)
         {
             var count = packet.ReadUInt32("Spell Count");
@@ -238,7 +246,16 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             ReadPetFlags344(packet, "PetModeAndOrders");
         }
 
-        [Parser(Opcode.SMSG_PET_NAME_INVALID, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_PET_MODE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_44832, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_PET_MODE, ClientBranch.Classic, ClientVersionBuild.V1_15_0_52146, ClientVersionBuild.V1_15_3_55515)]
+        public static void HandlePetMode343(Packet packet)
+        {
+            packet.ReadPackedGuid128("PetGUID");
+            ReadPetFlags(packet, "PetModeAndOrders");
+        }
+
+        [Parser(Opcode.SMSG_PET_NAME_INVALID, ClientBranch.WotLK)]
+        [Parser(Opcode.SMSG_PET_NAME_INVALID, ClientBranch.Classic, ClientVersionBuild.V1_15_0_52146, ClientVersionBuild.V1_15_3_55515)]
         public static void HandlePetNameInvalid(Packet packet)
         {
             packet.ReadByte("Result");
@@ -390,7 +407,13 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadPackedGuid128("StableMaster");
         }
 
-        [Parser(Opcode.SMSG_PET_DISMISS_SOUND, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_PET_DISMISS_SOUND, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_3_51505)]
+        public static void HandlePetDismissSoundRaw(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_PET_DISMISS_SOUND, ClientBranch.WotLK, ClientVersionBuild.V3_4_3_51505)]
         public static void HandlePetDismissSound(Packet packet)
         {
             packet.ReadPackedGuid128("UnitGUID");

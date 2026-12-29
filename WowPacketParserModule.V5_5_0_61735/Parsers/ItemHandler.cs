@@ -56,7 +56,10 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         public static void HandleItemPurchaseRefundResult(Packet packet)
         {
             packet.ReadPackedGuid128("ItemGUID");
-            packet.ReadByte("Result");
+            if (ProtocolStateChecks.UsesPost553PacketSchemas())
+                packet.ReadUInt32("Result");
+            else
+                packet.ReadByte("Result");
             var hasContents = packet.ReadBit("HasContents");
             packet.ResetBitReader();
 
@@ -191,6 +194,23 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         public static void HandleSocketGemsSuccess(Packet packet)
         {
             packet.ReadPackedGuid128("Item");
+        }
+
+        [Parser(Opcode.SMSG_SOCKET_GEMS_FAILURE, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_SOCKET_GEMS_FAILURE, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_SOCKET_GEMS_FAILURE, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleSocketGemsFailure(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+        }
+
+        [Parser(Opcode.SMSG_INVENTORY_FIXUP_COMPLETE, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_INVENTORY_FIXUP_COMPLETE, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_INVENTORY_FIXUP_COMPLETE, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleInventoryFixupComplete(Packet packet)
+        {
+            packet.ReadBit("UnkBool_1");
+            packet.ReadBit("UnkBool_2");
         }
 
         [Parser(Opcode.SMSG_SET_PROFICIENCY)]

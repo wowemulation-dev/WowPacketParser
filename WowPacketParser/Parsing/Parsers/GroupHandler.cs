@@ -665,6 +665,23 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_RAID_MARKERS_CHANGED)]
         public static void HandleRaidMarkersChanged(Packet packet)
         {
+            if (ClientVersion.Build >= ClientVersionBuild.V1_14_0_39802 &&
+                ClientVersion.Build < ClientVersionBuild.V1_14_1_40487)
+            {
+                packet.ReadByte("Unk Byte 1");
+                packet.ReadUInt32("Unk UInt32");
+                var count = packet.ReadByte("Count") >> 4;
+                for (var i = 0; i < count; ++i)
+                {
+                    packet.ReadPackedGuid128("Guid", i);
+                    packet.ReadUInt32("Unk UInt32 1", i);
+                    packet.ReadUInt32("Unk UInt32 2", i);
+                    packet.ReadUInt32("Unk UInt32 3", i);
+                    packet.ReadUInt32("Unk UInt32 4", i);
+                }
+                return;
+            }
+
             packet.ReadUInt32("Unk Uint32");
         }
 

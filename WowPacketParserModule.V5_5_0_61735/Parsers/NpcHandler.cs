@@ -37,7 +37,9 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
 
             gossipOption.GossipOptionID = packet.ReadInt32("GossipOptionID", idx);
 
-            if (ClientVersion.AddedInVersion(ClientVersionBuild.V5_5_3_64802))
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V5_5_3_64802) ||
+                ClientVersion.AddedInVersion(ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829) ||
+                ClientVersion.Branch == ClientBranch.TBC)
                 gossipOption.OptionNpc = (GossipOptionNpc?)packet.ReadInt32("OptionNPC", idx);
             else
                 gossipOption.OptionNpc = (GossipOptionNpc?)packet.ReadByte("OptionNPC", idx);
@@ -104,7 +106,10 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             packet.ReadInt32E<QuestFlags>("Flags", idx);
             packet.ReadInt32E<QuestFlagsEx>("FlagsEx", idx);
             packet.ReadInt32E<QuestFlagsEx2>("FlagsEx2_Unused550", idx);
-            packet.ReadInt32("FlagsEx3_Unused550", idx);
+            if (!(ClientVersion.Branch == ClientBranch.Classic &&
+                  ClientVersion.Build >= ClientVersionBuild.V1_15_7_60000 &&
+                  ClientVersion.Build < ClientVersionBuild.V1_15_8_63829))
+                packet.ReadInt32("FlagsEx3_Unused550", idx);
 
             packet.ResetBitReader();
 
@@ -391,6 +396,23 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             var packetGossip = packet.Holder.GossipClose = new PacketGossipClose();
             CoreParsers.NpcHandler.LastGossipOption.Reset();
             packetGossip.GossipSource = packet.ReadPackedGuid128("Guid");
+        }
+
+        [Parser(Opcode.SMSG_GOSSIP_REFRESH_OPTIONS)]
+        public static void HandleGossipRefreshOptions(Packet packet)
+        {
+            var count = packet.ReadUInt32("GossipOptionsCount");
+            for (var i = 0u; i < count; ++i)
+                ReadGossipOptionsData(0, WowGuid128.Empty, packet, i, "GossipOptions");
+        }
+
+        [Parser(Opcode.SMSG_GOSSIP_QUEST_UPDATE, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_GOSSIP_QUEST_UPDATE, ClientBranch.Classic, ClientVersionBuild.V1_15_7_60000)]
+        [Parser(Opcode.SMSG_GOSSIP_QUEST_UPDATE, ClientBranch.TBC, ClientVersionBuild.V2_5_5_64796)]
+        public static void HandleGossipQuestUpdate(Packet packet)
+        {
+            packet.ReadPackedGuid128("GossipGUID");
+            ReadGossipQuestTextData(packet);
         }
 
         [Parser(Opcode.CMSG_GOSSIP_SELECT_OPTION)]

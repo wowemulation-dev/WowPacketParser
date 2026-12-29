@@ -26,16 +26,37 @@ namespace WowPacketParserModule.V1_13_2_31446.Parsers
             packet.ReadBit("LiveRegionCharacterListEnabled");
             packet.ReadBit("LiveRegionCharacterCopyEnabled");
             packet.ReadBit("LiveRegionAccountCopyEnabled");
-            packet.ReadBit("UnkBit1");
-            var unkBit2 = packet.ReadBit("UnkBit2");
+
+            bool unkBit2;
+            if (ClientVersion.RemovedInVersion(ClientVersionBuild.V1_13_4_33598))
+            {
+                packet.ReadBit("UnkBit1");
+                unkBit2 = packet.ReadBit("UnkBit2");
+            }
+            else if (ClientVersion.RemovedInVersion(ClientVersionBuild.V1_13_7_38363))
+            {
+                unkBit2 = packet.ReadBit("UnkBit2");
+            }
+            else
+            {
+                packet.ReadBit("UnkBit1");
+                packet.ReadBit("UnkBit2");
+                packet.ReadBit("UnkBit3");
+                unkBit2 = packet.ReadBit("UnkBit4");
+            }
 
             packet.ReadUInt32("TokenPollTimeSeconds");
             packet.ReadUInt32E<ConsumableTokenRedeem>("TokenRedeemIndex");
+
+            if (ClientVersion.InVersion(ClientVersionBuild.V1_13_3_32790, ClientVersionBuild.V1_13_4_33598))
+                packet.ReadInt32("UnkInt");
+
             packet.ReadInt64("TokenBalanceAmount");
             packet.ReadInt32("MaxCharactersPerRealm");
 
-            if (ClientVersion.AddedInVersion(ClientVersionBuild.V1_13_3_32790)) // no idea when this was added exactly
-                packet.ReadInt32("UnkInt");
+            uint unkIntArrayCount = 0;
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V1_13_4_33598))
+                unkIntArrayCount = packet.ReadUInt32("UnkInt");
 
             packet.ReadUInt32("BpayStoreProductDeliveryDelay");
             packet.ReadInt32("ActiveCharacterUpgradeBoostType");
@@ -45,6 +66,9 @@ namespace WowPacketParserModule.V1_13_2_31446.Parsers
 
             if (unkBit2)
                 packet.ReadInt32("UnkBit2_Int32");
+
+            for (var i = 0; i < unkIntArrayCount; i++)
+                packet.ReadUInt32("UnkIntArray", i);
         }
 
         [Parser(Opcode.CMSG_TUTORIAL_FLAG)]
@@ -59,6 +83,22 @@ namespace WowPacketParserModule.V1_13_2_31446.Parsers
         [Parser(Opcode.CMSG_REPORT_KEYBINDING_EXECUTION_COUNTS)]
         public static void HandleReportKeybindingExecutionCounts(Packet packet)
         {
+            // 1.13.3 sends a raw count and 6-bit key / 10-bit action lengths with no
+            // per-entry execution count. 1.13.2 and 1.13.4+ use the bit-packed form.
+            if (ClientVersion.InVersion(ClientVersionBuild.V1_13_3_32790, ClientVersionBuild.V1_13_4_33598))
+            {
+                var newCount = packet.ReadUInt32("KeyBindingsCount");
+                for (var i = 0; i < newCount; i++)
+                {
+                    var len1 = packet.ReadBits(6);
+                    var len2 = packet.ReadBits(10);
+                    packet.ResetBitReader();
+                    packet.ReadWoWString("Key", len1, i);
+                    packet.ReadWoWString("Action", len2, i);
+                }
+                return;
+            }
+
             var count = packet.ReadBits("KeyBindingsCount", 10);
             packet.ResetBitReader();
 
@@ -136,7 +176,7 @@ namespace WowPacketParserModule.V1_13_2_31446.Parsers
                 packet.ReadUInt32("RestrictedAccountMaxLevel");
 
             if (hasRestrictedAccountMaxMoney)
-                packet.ReadUInt64("RestrictedAccountMaxMoney");
+                packet.ReadUInt32("RestrictedAccountMaxMoney"); // binary-verified u32 (2026-08-11); the earlier u64 was a copy error
 
             if (hasInstanceGroupSize)
                 packet.ReadUInt32("InstanceGroupSize");

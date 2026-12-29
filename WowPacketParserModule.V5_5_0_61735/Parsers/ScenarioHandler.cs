@@ -136,5 +136,36 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             for (var i = 0; i < missingScenarioPOITreeCount; i++)
                 packet.ReadInt32("MissingScenarioPOITreeIDs", i);
         }
+
+        [Parser(Opcode.SMSG_QUERY_WOW_LABS_AREA_INFO_RESPONSE, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_QUERY_WOW_LABS_AREA_INFO_RESPONSE, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_QUERY_WOW_LABS_AREA_INFO_RESPONSE, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleQueryWowLabsAreaInfoResponse(Packet packet)
+        {
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0u; i < count; ++i)
+            {
+                packet.ReadUInt32("UnkUInt32_1", i);
+                packet.ReadUInt32("UnkUInt32_2", i);
+                packet.ReadUInt32("UnkUInt32_3", i);
+                packet.ReadUInt32("UnkUInt32_4", i);
+                packet.ReadUInt32("UnkUInt32_5", i);
+            }
+        }
+
+        [Parser(Opcode.SMSG_SCENARIO_UI_UPDATE, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_SCENARIO_UI_UPDATE, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_SCENARIO_UI_UPDATE, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleScenarioUiUpdate(Packet packet)
+        {
+            packet.ReadUInt32("UnkUInt32_1");
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0u; i < count; ++i)
+            {
+                packet.ReadUInt32("UnkUInt32_2", i);
+                packet.ResetBitReader();
+                packet.ReadBit("UnkBool", i);
+            }
+        }
     }
 }

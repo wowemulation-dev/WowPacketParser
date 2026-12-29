@@ -14,6 +14,12 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
 {
     public static class NpcHandler
     {
+        private static bool UsePost441GossipSchema()
+        {
+            return ClientVersion.AddedInVersion(ClientVersionBuild.V4_4_1_57294) ||
+                   ClientVersion.AddedInVersion(ClientBranch.Classic, ClientVersionBuild.V1_15_4_56738);
+        }
+
         public static void AddBroadcastTextToGossip(uint menuID, uint broadcastTextID, WowGuid guid)
         {
             NpcText925 npcText = null;
@@ -39,7 +45,13 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
             gossipOption.OptionNpc = (GossipOptionNpc?)packet.ReadByte("OptionNPC", idx);
             gossipMessageOption.OptionNpc = (int)gossipOption.OptionNpc;
             gossipOption.BoxCoded = gossipMessageOption.BoxCoded = packet.ReadByte("OptionFlags", idx) != 0;
-            gossipOption.BoxMoney = gossipMessageOption.BoxCost = (uint)packet.ReadInt32("OptionCost", idx);
+            if (ClientVersion.AddedInVersion(ClientBranch.Classic, ClientVersionBuild.V1_15_7_60000))
+            {
+                gossipOption.BoxMoney = packet.ReadUInt64("OptionCost", idx);
+                gossipMessageOption.BoxCost = (uint)gossipOption.BoxMoney;
+            }
+            else
+                gossipOption.BoxMoney = gossipMessageOption.BoxCost = (uint)packet.ReadInt32("OptionCost", idx);
             gossipOption.Language = packet.ReadUInt32E<Language>("Language", idx);
             gossipOption.Flags = packet.ReadInt32("Flags", idx);
             gossipOption.OptionID = gossipMessageOption.OptionIndex = (uint)packet.ReadInt32("OrderIndex", idx);
@@ -52,7 +64,7 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
             bool hasOverrideIconId = packet.ReadBit();
 
             uint failureDescriptionLength = 0;
-            if (ClientVersion.AddedInVersion(ClientVersionBuild.V4_4_1_57294))
+            if (UsePost441GossipSchema())
                 failureDescriptionLength = packet.ReadBits(8);
 
             uint rewardsCount = packet.ReadUInt32();
@@ -63,7 +75,7 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
                 packet.ReadInt32("ID", idx, "TreasureItem", i);
                 packet.ReadInt32("Quantity", idx, "TreasureItem", i);
 
-                if (ClientVersion.AddedInVersion(ClientVersionBuild.V4_4_1_57294))
+                if (UsePost441GossipSchema())
                     packet.ReadByte("ItemContext", idx, "TreasureItem", i);
             }
 
@@ -102,7 +114,7 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
             packet.ReadInt32("QuestLevel", idx);
             packet.ReadInt32("QuestMaxScalingLevel", idx);
 
-            if (ClientVersion.AddedInVersion(ClientVersionBuild.V4_4_1_57294))
+            if (UsePost441GossipSchema())
             {
                 packet.ReadInt32("Unused1102", idx);
                 packet.ReadInt32E<QuestFlags>("Flags", idx);
@@ -118,9 +130,14 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
             packet.ResetBitReader();
 
             packet.ReadBit("Repeatable", idx);
-            packet.ReadBit("ResetByScheduler", idx);
-            packet.ReadBit("Important", idx);
-            packet.ReadBit("Meta", idx);
+            if (UsePost441GossipSchema())
+            {
+                packet.ReadBit("ResetByScheduler", idx);
+                packet.ReadBit("Important", idx);
+                packet.ReadBit("Meta", idx);
+            }
+            else
+                packet.ReadBit("Important", idx);
 
             uint questTitleLen = packet.ReadBits(9);
             gossipQuest.Title = packet.ReadWoWString("QuestTitle", questTitleLen, idx);
@@ -140,7 +157,7 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
             int menuId = packet.ReadInt32("GossipID");
             packetGossip.MenuId = (uint)menuId;
 
-            if (ClientVersion.AddedInVersion(ClientVersionBuild.V4_4_1_57294))
+            if (UsePost441GossipSchema())
                 packet.ReadInt32("LfgDungeonsID");
 
             int friendshipFactionID = packet.ReadInt32("FriendshipFactionID");
@@ -187,6 +204,21 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
             CoreParsers.NpcHandler.UpdateLastGossipOptionActionMessage(packet.TimeSpan, (uint)menuId);
 
             packet.AddSniffData(StoreNameType.Gossip, menuId, guid.GetEntry().ToString(CultureInfo.InvariantCulture));
+        }
+
+        [Parser(Opcode.SMSG_GOSSIP_REFRESH_OPTIONS, ClientBranch.Classic, ClientVersionBuild.V1_15_7_60000)]
+        public static void HandleGossipRefreshOptions(Packet packet)
+        {
+            var count = packet.ReadUInt32("GossipOptionsCount");
+            for (var i = 0u; i < count; ++i)
+                ReadGossipOptionsData(0, WowGuid128.Empty, packet, i, "GossipOptions");
+        }
+
+        [Parser(Opcode.SMSG_GOSSIP_QUEST_UPDATE)]
+        public static void HandleGossipQuestUpdate(Packet packet)
+        {
+            packet.ReadPackedGuid128("GossipGUID");
+            ReadGossipQuestTextData(packet);
         }
 
         [Parser(Opcode.CMSG_GOSSIP_SELECT_OPTION)]

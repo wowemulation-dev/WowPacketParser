@@ -2988,17 +2988,18 @@ namespace WowPacketParserModule.V4_4_0_54481.UpdateFields.V1_15_4_56738
             {
                 data.BagSlotFlags[i] = packet.ReadUInt32("BagSlotFlags", indexes, i);
             }
-            for (var i = 0; i < 7; ++i)
+            for (var i = 0; i < 6; ++i)
             {
                 data.BankBagSlotFlags[i] = packet.ReadUInt32("BankBagSlotFlags", indexes, i);
             }
-            for (var i = 0; i < 875; ++i)
+            for (var i = 0; i < 960; ++i)
             {
                 data.QuestCompleted[i] = packet.ReadUInt64("QuestCompleted", indexes, i);
             }
             data.Honor = packet.ReadInt32("Honor", indexes);
             data.HonorNextLevel = packet.ReadInt32("HonorNextLevel", indexes);
             data.Field_F74 = packet.ReadInt32("Field_F74", indexes);
+            data.Field_1261 = packet.ReadByte("Field_1261", indexes);
             data.PvpTierMaxFromWins = packet.ReadInt32("PvpTierMaxFromWins", indexes);
             data.PvpLastWeeksTierMaxFromWins = packet.ReadInt32("PvpLastWeeksTierMaxFromWins", indexes);
             data.PvpRankProgress = packet.ReadByte("PvpRankProgress", indexes);
@@ -3038,7 +3039,7 @@ namespace WowPacketParserModule.V4_4_0_54481.UpdateFields.V1_15_4_56738
             data.Field_15BC = packet.ReadInt32("Field_15BC", indexes);
             data.TraitConfigs.Resize(packet.ReadUInt32());
             data.ActiveCombatTraitConfigID = packet.ReadUInt32("ActiveCombatTraitConfigID", indexes);
-            for (var i = 0; i < 9; ++i)
+            for (var i = 0; i < 6; ++i)
             {
                 data.GlyphSlots[i] = packet.ReadUInt32("GlyphSlots", indexes, i);
                 data.Glyphs[i] = packet.ReadUInt32("Glyphs", indexes, i);
@@ -3901,55 +3902,59 @@ namespace WowPacketParserModule.V4_4_0_54481.UpdateFields.V1_15_4_56738
                 }
                 if (changesMask[117])
                 {
-                    data.PvpTierMaxFromWins = packet.ReadInt32("PvpTierMaxFromWins", indexes);
+                    data.Field_1261 = packet.ReadByte("Field_1261", indexes);
                 }
                 if (changesMask[118])
                 {
-                    data.PvpLastWeeksTierMaxFromWins = packet.ReadInt32("PvpLastWeeksTierMaxFromWins", indexes);
+                    data.PvpTierMaxFromWins = packet.ReadInt32("PvpTierMaxFromWins", indexes);
                 }
                 if (changesMask[119])
                 {
-                    data.PvpRankProgress = packet.ReadByte("PvpRankProgress", indexes);
+                    data.PvpLastWeeksTierMaxFromWins = packet.ReadInt32("PvpLastWeeksTierMaxFromWins", indexes);
                 }
                 if (changesMask[120])
                 {
-                    data.PerksProgramCurrency = packet.ReadInt32("PerksProgramCurrency", indexes);
+                    data.PvpRankProgress = packet.ReadByte("PvpRankProgress", indexes);
                 }
                 if (changesMask[121])
                 {
-                    data.TransportServerTime = packet.ReadInt32("TransportServerTime", indexes);
+                    data.PerksProgramCurrency = packet.ReadInt32("PerksProgramCurrency", indexes);
                 }
                 if (changesMask[124])
                 {
-                    data.Field_15BC = packet.ReadInt32("Field_15BC", indexes);
+                    data.TransportServerTime = packet.ReadInt32("TransportServerTime", indexes);
                 }
                 if (changesMask[125])
                 {
-                    data.ActiveCombatTraitConfigID = packet.ReadUInt32("ActiveCombatTraitConfigID", indexes);
+                    data.Field_15BC = packet.ReadInt32("Field_15BC", indexes);
                 }
                 if (changesMask[126])
                 {
-                    data.GlyphsEnabled = packet.ReadUInt16("GlyphsEnabled", indexes);
+                    data.ActiveCombatTraitConfigID = packet.ReadUInt32("ActiveCombatTraitConfigID", indexes);
                 }
                 if (changesMask[127])
                 {
+                    data.GlyphsEnabled = packet.ReadUInt16("GlyphsEnabled", indexes);
+                }
+                if (changesMask[128])
+                {
                     data.LfgRoles = packet.ReadByte("LfgRoles", indexes);
                 }
-                if (changesMask[129])
+                if (changesMask[130])
                 {
                     data.NumStableSlots = packet.ReadByte("NumStableSlots", indexes);
                 }
                 packet.ResetBitReader();
                 hasPetStable = packet.ReadBit("HasPetStable", indexes);
-                if (changesMask[121])
+                if (changesMask[122])
                 {
                     data.ResearchHistory = ReadUpdateResearchHistory(packet, indexes, "ResearchHistory");
                 }
-                if (changesMask[122])
+                if (changesMask[123])
                 {
                     Substructures.PerksProgramHandler.ReadPerksVendorItem(packet, indexes, "FrozenPerksVendorItem");
                 }
-                if (changesMask[128])
+                if (changesMask[129])
                 {
                     if (hasPetStable)
                     {
@@ -3957,131 +3962,131 @@ namespace WowPacketParserModule.V4_4_0_54481.UpdateFields.V1_15_4_56738
                     }
                 }
             }
-            if (changesMask[130])
+            if (changesMask[131])
             {
                 for (var i = 0; i < 146; ++i)
                 {
-                    if (changesMask[131 + i])
+                    if (changesMask[132 + i])
                     {
                         data.InvSlots[i] = packet.ReadPackedGuid128("InvSlots", indexes, i);
                     }
                 }
             }
-            if (changesMask[277])
+            if (changesMask[278])
             {
                 for (var i = 0; i < 2; ++i)
                 {
-                    if (changesMask[278 + i])
+                    if (changesMask[279 + i])
                     {
                         data.TrackResourceMask[i] = packet.ReadUInt32("TrackResourceMask", indexes, i);
                     }
                 }
             }
-            if (changesMask[280])
+            if (changesMask[281])
             {
                 for (var i = 0; i < 7; ++i)
                 {
-                    if (changesMask[281 + i])
+                    if (changesMask[282 + i])
                     {
                         data.SpellCritPercentage[i] = packet.ReadSingle("SpellCritPercentage", indexes, i);
                     }
-                    if (changesMask[288 + i])
+                    if (changesMask[289 + i])
                     {
                         data.ModDamageDonePos[i] = packet.ReadInt32("ModDamageDonePos", indexes, i);
                     }
-                    if (changesMask[295 + i])
+                    if (changesMask[296 + i])
                     {
                         data.ModDamageDoneNeg[i] = packet.ReadInt32("ModDamageDoneNeg", indexes, i);
                     }
-                    if (changesMask[302 + i])
+                    if (changesMask[303 + i])
                     {
                         data.ModDamageDonePercent[i] = packet.ReadSingle("ModDamageDonePercent", indexes, i);
                     }
                 }
             }
-            if (changesMask[309])
+            if (changesMask[310])
             {
                 for (var i = 0; i < 2; ++i)
                 {
-                    if (changesMask[310 + i])
+                    if (changesMask[311 + i])
                     {
                         data.RestInfo[i] = ReadUpdateRestInfo(packet, indexes, "RestInfo", i);
                     }
                 }
             }
-            if (changesMask[312])
+            if (changesMask[313])
             {
                 for (var i = 0; i < 3; ++i)
                 {
-                    if (changesMask[313 + i])
+                    if (changesMask[314 + i])
                     {
                         data.WeaponDmgMultipliers[i] = packet.ReadSingle("WeaponDmgMultipliers", indexes, i);
                     }
-                    if (changesMask[316 + i])
+                    if (changesMask[317 + i])
                     {
                         data.WeaponAtkSpeedMultipliers[i] = packet.ReadSingle("WeaponAtkSpeedMultipliers", indexes, i);
                     }
                 }
             }
-            if (changesMask[319])
+            if (changesMask[320])
             {
                 for (var i = 0; i < 12; ++i)
                 {
-                    if (changesMask[320 + i])
+                    if (changesMask[321 + i])
                     {
                         data.BuybackPrice[i] = packet.ReadUInt32("BuybackPrice", indexes, i);
                     }
-                    if (changesMask[332 + i])
+                    if (changesMask[333 + i])
                     {
                         data.BuybackTimestamp[i] = packet.ReadInt64("BuybackTimestamp", indexes, i);
                     }
                 }
             }
-            if (changesMask[344])
+            if (changesMask[345])
             {
                 for (var i = 0; i < 32; ++i)
                 {
-                    if (changesMask[345 + i])
+                    if (changesMask[346 + i])
                     {
                         data.CombatRatings[i] = packet.ReadInt32("CombatRatings", indexes, i);
                     }
                 }
             }
-            if (changesMask[387])
+            if (changesMask[388])
             {
                 for (var i = 0; i < 4; ++i)
                 {
-                    if (changesMask[388 + i])
+                    if (changesMask[389 + i])
                     {
                         data.NoReagentCostMask[i] = packet.ReadUInt32("NoReagentCostMask", indexes, i);
                     }
                 }
             }
-            if (changesMask[392])
+            if (changesMask[393])
             {
                 for (var i = 0; i < 2; ++i)
                 {
-                    if (changesMask[393 + i])
+                    if (changesMask[394 + i])
                     {
                         data.ProfessionSkillLine[i] = packet.ReadInt32("ProfessionSkillLine", indexes, i);
                     }
                 }
             }
-            if (changesMask[395])
+            if (changesMask[396])
             {
                 for (var i = 0; i < 4; ++i)
                 {
-                    if (changesMask[396 + i])
+                    if (changesMask[397 + i])
                     {
                         data.BagSlotFlags[i] = packet.ReadUInt32("BagSlotFlags", indexes, i);
                     }
                 }
             }
-            if (changesMask[400])
+            if (changesMask[401])
             {
-                for (var i = 0; i < 7; ++i)
+                for (var i = 0; i < 6; ++i)
                 {
-                    if (changesMask[401 + i])
+                    if (changesMask[402 + i])
                     {
                         data.BankBagSlotFlags[i] = packet.ReadUInt32("BankBagSlotFlags", indexes, i);
                     }
@@ -4089,7 +4094,7 @@ namespace WowPacketParserModule.V4_4_0_54481.UpdateFields.V1_15_4_56738
             }
             if (changesMask[408])
             {
-                for (var i = 0; i < 875; ++i)
+                for (var i = 0; i < 960; ++i)
                 {
                     if (changesMask[409 + i])
                     {
@@ -4097,35 +4102,35 @@ namespace WowPacketParserModule.V4_4_0_54481.UpdateFields.V1_15_4_56738
                     }
                 }
             }
-            if (changesMask[1284])
+            if (changesMask[1369])
             {
-                for (var i = 0; i < 9; ++i)
+                for (var i = 0; i < 6; ++i)
                 {
-                    if (changesMask[1285 + i])
+                    if (changesMask[1370 + i])
                     {
                         data.GlyphSlots[i] = packet.ReadUInt32("GlyphSlots", indexes, i);
                     }
-                    if (changesMask[1294 + i])
+                    if (changesMask[1376 + i])
                     {
                         data.Glyphs[i] = packet.ReadUInt32("Glyphs", indexes, i);
                     }
                 }
             }
-            if (changesMask[1303])
+            if (changesMask[1382])
             {
                 for (var i = 0; i < 13; ++i)
                 {
-                    if (changesMask[1304 + i])
+                    if (changesMask[1383 + i])
                     {
                         data.Field_4348[i] = packet.ReadUInt64("Field_4348", indexes, i);
                     }
                 }
             }
-            if (changesMask[377])
+            if (changesMask[378])
             {
                 for (var i = 0; i < 9; ++i)
                 {
-                    if (changesMask[378 + i])
+                    if (changesMask[379 + i])
                     {
                         data.PvpInfo[i] = ReadUpdatePVPInfo(packet, indexes, "PvpInfo", i);
                     }

@@ -14,6 +14,15 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
     {
         public static void ReadPetFlags(Packet packet, params object[] idx)
         {
+            if (ClientVersion.AddedInVersion(ClientBranch.Cata, ClientVersionBuild.V4_4_2_59185) ||
+                ClientVersion.AddedInVersion(ClientBranch.Classic, ClientVersionBuild.V1_15_6_58797))
+            {
+                packet.ReadByteE<CommandState>("CommandState", idx);
+                packet.ReadByte("Flag", idx);
+                packet.ReadByteE<ReactState>("ReactState", idx);
+                return;
+            }
+
             var petModeFlag = packet.ReadUInt16();
             var reactState = packet.ReadByte();
             var flag = petModeFlag >> 16;
@@ -135,6 +144,14 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
         {
             packet.ReadPackedGuid128("UnitGUID");
             packet.ReadInt32("Action");
+        }
+
+        [Parser(Opcode.SMSG_PET_DISMISS_SOUND, ClientBranch.Classic, ClientVersionBuild.V1_15_7_60000, ClientVersionBuild.V1_15_8_63829)]
+        public static void HandlePetDismissSound(Packet packet)
+        {
+            packet.ReadPackedGuid128("UnitGUID");
+            packet.ReadInt32("CreatureDisplayInfoID");
+            packet.ReadVector3("ModelPosition");
         }
 
         [Parser(Opcode.SMSG_PET_LEARNED_SPELLS)]

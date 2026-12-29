@@ -79,6 +79,15 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             packet.ReadUInt16("FactionIndex");
         }
 
+        [Parser(Opcode.SMSG_SET_FACTION_AT_WAR, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_SET_FACTION_AT_WAR, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_SET_FACTION_AT_WAR, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleSetFactionAtWarResponse(Packet packet)
+        {
+            packet.ReadUInt32("UnkUInt32");
+            packet.ReadUInt16("UnkUInt16");
+        }
+
         [Parser(Opcode.CMSG_SET_FACTION_INACTIVE)]
         public static void HandleSetFactionInactive(Packet packet)
         {

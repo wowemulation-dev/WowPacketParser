@@ -103,5 +103,163 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             packet.ReadPackedGuid128("AccountGUID");
             packet.ReadWoWString("Name", nameLength);
         }
+
+        [Parser(Opcode.SMSG_BATCH_PRESENCE_SUBSCRIPTION, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_BATCH_PRESENCE_SUBSCRIPTION, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_BATCH_PRESENCE_SUBSCRIPTION, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleBatchPresenceSubscription(Packet packet)
+        {
+            var target = ProtocolStateChecks.IsTargetStateBuild();
+            packet.ReadBit("UnkBool");
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0u; i < count; ++i)
+            {
+                if (target)
+                    packet.ReadUInt64("UnkUInt64", i);
+                else
+                    packet.ReadUInt32("UnkUInt32", i);
+            }
+        }
+
+        private static void ReadClubFinderPostingEntry(Packet packet, int index)
+        {
+            packet.ResetBitReader();
+            var stringLength1 = packet.ReadBits("StringLength_1", 7);
+            var stringLength2 = packet.ReadBits("StringLength_2", 12);
+            var stringLength3 = packet.ReadBits("StringLength_3", 6);
+            packet.ReadPackedGuid128("Guid_1", index);
+            packet.ReadUInt32("UnkUInt32_1", index);
+            packet.ReadUInt64("UnkUInt64_1", index);
+            packet.ReadUInt32("UnkUInt32_2", index);
+            packet.ReadUInt32("UnkUInt32_3", index);
+            packet.ReadUInt32("UnkUInt32_4", index);
+            packet.ReadPackedGuid128("Guid_2", index);
+            packet.ReadUInt64("UnkUInt64_2", index);
+            packet.ReadUInt64("UnkUInt64_3", index);
+            packet.ReadWoWString("String_1", stringLength1, index);
+            packet.ReadWoWString("String_2", stringLength2, index);
+            packet.ReadWoWString("String_3", stringLength3, index);
+        }
+
+        [Parser(Opcode.SMSG_CLUB_FINDER_LOOKUP_CLUB_POSTINGS_LIST, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_CLUB_FINDER_LOOKUP_CLUB_POSTINGS_LIST, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_CLUB_FINDER_LOOKUP_CLUB_POSTINGS_LIST, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleClubFinderLookupClubPostingsList(Packet packet)
+        {
+            var count = packet.ReadUInt32("Count");
+            packet.ReadBits("UnkBits", 3);
+            packet.ReadBit("UnkBool");
+            for (var i = 0u; i < count; ++i)
+                ReadClubFinderPostingEntry(packet, (int)i);
+        }
+
+        [Parser(Opcode.SMSG_CLUB_FINDER_RESPONSE_CHARACTER_APPLICATION_LIST, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_CLUB_FINDER_RESPONSE_CHARACTER_APPLICATION_LIST, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_CLUB_FINDER_RESPONSE_CHARACTER_APPLICATION_LIST, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        [Parser(Opcode.SMSG_CLUB_FINDER_UPDATE_APPLICATIONS, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_CLUB_FINDER_UPDATE_APPLICATIONS, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_CLUB_FINDER_UPDATE_APPLICATIONS, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleClubFinderApplicationList(Packet packet)
+        {
+            var count = packet.ReadUInt32("Count");
+            packet.ReadBits("UnkBits_1", 3);
+            for (var i = 0u; i < count; ++i)
+            {
+                packet.ReadPackedGuid128("Guid_1", i);
+                packet.ReadPackedGuid128("Guid_2", i);
+                packet.ReadUInt32("UnkUInt32", i);
+                packet.ReadUInt64("UnkUInt64", i);
+                packet.ResetBitReader();
+                packet.ReadBits("UnkBits_2", 4);
+            }
+        }
+
+        [Parser(Opcode.SMSG_CLUB_FINDER_ERROR_MESSAGE, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_CLUB_FINDER_ERROR_MESSAGE, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_CLUB_FINDER_ERROR_MESSAGE, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleClubFinderErrorMessage(Packet packet)
+        {
+            packet.ReadBits("UnkBits_1", 3);
+            packet.ReadBits("UnkBits_2", 4);
+        }
+
+        [Parser(Opcode.SMSG_CLUB_FINDER_WHISPER_APPLICANT_RESPONSE, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_CLUB_FINDER_WHISPER_APPLICANT_RESPONSE, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_CLUB_FINDER_WHISPER_APPLICANT_RESPONSE, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleClubFinderWhisperApplicantResponse(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid_1");
+            packet.ReadPackedGuid128("Guid_2");
+        }
+
+        [Parser(Opcode.SMSG_CLUB_FINDER_RESPONSE_POST_RECRUITMENT_MESSAGE, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_CLUB_FINDER_RESPONSE_POST_RECRUITMENT_MESSAGE, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_CLUB_FINDER_RESPONSE_POST_RECRUITMENT_MESSAGE, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleClubFinderResponsePostRecruitmentMessage(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+            packet.ReadBits("UnkBits_1", 3);
+            packet.ReadBits("UnkBits_2", 3);
+        }
+
+        [Parser(Opcode.SMSG_CLUB_FINDER_GET_CLUB_POSTING_IDS_RESPONSE, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_CLUB_FINDER_GET_CLUB_POSTING_IDS_RESPONSE, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_CLUB_FINDER_GET_CLUB_POSTING_IDS_RESPONSE, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleClubFinderGetClubPostingIdsResponse(Packet packet)
+        {
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0u; i < count; ++i)
+            {
+                packet.ReadUInt64("UnkUInt64", i);
+                packet.ReadUInt32("UnkUInt32_1", i);
+                packet.ReadUInt32("UnkUInt32_2", i);
+            }
+        }
+
+        [Parser(Opcode.SMSG_RETURN_RECRUITING_CLUBS, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_RETURN_RECRUITING_CLUBS, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_RETURN_RECRUITING_CLUBS, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleReturnRecruitingClubs(Packet packet)
+        {
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0u; i < count; ++i)
+                packet.ReadUInt32("UnkUInt32", i);
+            packet.ReadBits("UnkBits", 3);
+        }
+
+        private static void ReadReturnApplicantListEntry(Packet packet, int index)
+        {
+            packet.ReadPackedGuid128("Guid_1", index);
+            packet.ReadPackedGuid128("Guid_2", index);
+            packet.ReadUInt32("UnkUInt32_1", index);
+            packet.ReadByte("UnkByte_1", index);
+            packet.ReadByte("UnkByte_2", index);
+            packet.ReadUInt32("UnkUInt32_2", index);
+            packet.ReadUInt32("UnkUInt32_3", index);
+            packet.ReadUInt64("UnkUInt64_1", index);
+            packet.ReadUInt64("UnkUInt64_2", index);
+            packet.ReadByte("UnkByte_3", index);
+
+            packet.ResetBitReader();
+            var stringLength1 = packet.ReadBits("StringLength_1", 6, index);
+            var stringLength2 = packet.ReadBits("StringLength_2", 10, index);
+            packet.ReadBits("UnkBits", 4, index);
+            packet.ReadBit("UnkBool", index);
+            packet.ReadWoWString("String_1", stringLength1, index);
+            packet.ReadWoWString("String_2", stringLength2, index);
+        }
+
+        [Parser(Opcode.SMSG_RETURN_APPLICANT_LIST, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_RETURN_APPLICANT_LIST, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_RETURN_APPLICANT_LIST, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleReturnApplicantList(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+            var count = packet.ReadUInt32("Count");
+            packet.ResetBitReader();
+            packet.ReadBits("UnkBits", 3);
+            for (var i = 0u; i < count; ++i)
+                ReadReturnApplicantListEntry(packet, (int)i);
+        }
     }
 }

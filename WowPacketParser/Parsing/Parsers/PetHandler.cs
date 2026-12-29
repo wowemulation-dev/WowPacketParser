@@ -141,6 +141,15 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_PET_MODE)]
         public static void HandlePetMode(Packet packet)
         {
+            if (ClientVersion.Build >= ClientVersionBuild.V1_14_0_39802 &&
+                ClientVersion.Build < ClientVersionBuild.V1_14_1_40487)
+            {
+                packet.ReadPackedGuid128("Guid");
+                packet.ReadUInt16("Unk UInt16");
+                packet.ReadByte("Unk Byte");
+                return;
+            }
+
             packet.ReadGuid("Guid");
             ReadPetFlags(packet);
         }
@@ -148,6 +157,14 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_PET_ACTION_SOUND)]
         public static void HandlePetSound(Packet packet)
         {
+            if (ClientVersion.Build >= ClientVersionBuild.V1_14_0_39802 &&
+                ClientVersion.Build < ClientVersionBuild.V1_14_1_40487)
+            {
+                packet.ReadPackedGuid128("GUID");
+                packet.ReadInt32("Sound ID");
+                return;
+            }
+
             packet.ReadGuid("GUID");
             packet.ReadInt32("Sound ID");
         }
@@ -295,6 +312,20 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_PET_ADDED)] // 4.3.4
         public static void HandlePetAdded(Packet packet)
         {
+            if (ClientVersion.Build >= ClientVersionBuild.V1_14_0_39802 &&
+                ClientVersion.Build < ClientVersionBuild.V1_14_1_40487)
+            {
+                packet.ReadUInt32("Unk UInt32 1");
+                packet.ReadUInt32("Unk UInt32 2");
+                packet.ReadUInt32("Unk UInt32 3");
+                packet.ReadUInt32("Unk UInt32 4");
+                packet.ReadUInt32("Unk UInt32 5");
+                packet.ReadByte("Unk Byte");
+                var nameLength = packet.ReadByte("Name Length");
+                packet.ReadWoWString("Pet Name", nameLength);
+                return;
+            }
+
             packet.ReadInt32("Pet Level");
             packet.ReadInt32("Pet Slot");
             packet.ReadByte("Stable Type");
@@ -303,6 +334,31 @@ namespace WowPacketParser.Parsing.Parsers
 
             var len = packet.ReadBits(8);
             packet.ReadWoWString("Pet Name", len);
+        }
+
+        [Parser(Opcode.SMSG_PET_STABLE_LIST)]
+        public static void HandlePetStableList(Packet packet)
+        {
+            if (ClientVersion.Build < ClientVersionBuild.V1_14_0_39802 ||
+                ClientVersion.Build >= ClientVersionBuild.V1_14_1_40487)
+                return;
+
+            packet.ReadPackedGuid128("Guid");
+            var count = packet.ReadUInt32("Count");
+            packet.ReadByte("Stable Type");
+
+            for (var i = 0; i < count; ++i)
+            {
+                packet.ReadUInt32("Unk UInt32 1", i);
+                packet.ReadUInt32("Unk UInt32 2", i);
+                packet.ReadUInt32("Unk UInt32 3", i);
+                packet.ReadUInt32("Unk UInt32 4", i);
+                packet.ReadByte("Unk Byte 1", i);
+                packet.ReadByte("Unk Byte 2", i);
+                packet.ReadByte("Unk Byte 3", i);
+                var nameLength = packet.ReadByte("Name Length", i);
+                packet.ReadBytes("Name", nameLength, i);
+            }
         }
 
         [Parser(Opcode.CMSG_PET_RENAME)]

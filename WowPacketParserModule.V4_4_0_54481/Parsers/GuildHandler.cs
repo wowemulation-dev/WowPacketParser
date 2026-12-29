@@ -79,12 +79,18 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
 
             packet.ResetBitReader();
 
-            var lenTitle = packet.ReadBits(7);
+            // 1.15.3 and 4.4.0 use 7/6-bit title/choice lengths; 1.15.4+ and
+            // 4.4.1+ use 8/7-bit lengths.
+            var oldLengthLayout =
+                (ClientVersion.Branch == ClientBranch.Classic && ClientVersion.RemovedInVersion(ClientVersionBuild.V1_15_4_56738)) ||
+                (ClientVersion.Branch == ClientBranch.Cata && ClientVersion.RemovedInVersion(ClientVersionBuild.V4_4_1_57294));
+
+            var lenTitle = packet.ReadBits(oldLengthLayout ? 7 : 8);
             var lenBodyText = packet.ReadBits(12);
 
             var lenChoicetext = new uint[10];
             for (int i = 0; i < 10; i++)
-                lenChoicetext[i] = packet.ReadBits(6);
+                lenChoicetext[i] = packet.ReadBits(oldLengthLayout ? 6 : 7);
             for (int i = 0; i < 10; i++)
                 packet.ReadWoWString("Choicetext", lenChoicetext[i]);
 
@@ -551,7 +557,8 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
                 packet.ReadInt32("Flags", i);
                 packet.ReadInt32("WithdrawGoldLimit", i);
 
-                for (var j = 0; j < 8; ++j)
+                var tabCount = ClientVersion.AddedInVersion(ClientVersionBuild.V4_4_0_54670) ? 8 : 6;
+                for (var j = 0; j < tabCount; ++j)
                 {
                     packet.ReadInt32E<GuildBankRightsFlag>("TabFlags", i, j);
                     packet.ReadInt32("TabWithdrawItemLimit", i, j);

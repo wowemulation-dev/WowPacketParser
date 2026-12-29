@@ -1751,21 +1751,75 @@ namespace WowPacketParserModule.V3_4_0_45166.UpdateFields.V1_15_0_52146
                     Substructures.MythicPlusHandler.ReadDungeonScoreSummary(packet, indexes, "DungeonScore");
                 }
             }
-            if (changesMask[32])
+            // 1.15.0 binary layout fix (2026-12-20): the shipped Player update
+            // mask has four unmodeled sections at bits 33..36, and the five
+            // array sections below sit +5 vs the previous (wrong) positions
+            // (PartyType guard 32->37, QuestLog 35->40, VisibleItems 61->66,
+            // AvgItemLevel 81->86, Field_3120 88->93). Proven at both bounds
+            // (52146 root [addr] / 52610 root [addr]); wire formats
+            // from readers [addr] / [addr] / [addr]. Names are
+            // opaque Field_<hex-offset> placeholders (user-approved 2026-12-20).
+            if (changesMask[33])
+            {
+                data.Field_13C = packet.ReadUInt32("Field_13C", indexes);
+            }
+            if (changesMask[34])
+            {
+                var field140 = new Field140Data();
+                field140.Float0 = packet.ReadSingle("Field_140", indexes);
+                field140.Float1 = packet.ReadSingle("Field_140", indexes);
+                var count = packet.ReadUInt32("Field_140Count", indexes);
+                field140.Count = count;
+                for (var i = 0u; i < count; ++i)
+                {
+                    var element = new Field140Element();
+                    element.Value0 = packet.ReadUInt32("Field_140", indexes, i);
+                    element.Value1 = packet.ReadSingle("Field_140", indexes, i);
+                    element.Value2 = packet.ReadUInt32("Field_140", indexes, i);
+                    element.Value3 = packet.ReadUInt32("Field_140", indexes, i);
+                    element.Flag = packet.ReadByte("Field_140", indexes, i);
+                    field140.Elements.Add(element);
+                }
+                data.Field_140 = field140;
+            }
+            if (changesMask[35])
+            {
+                // Nested 1-word-mask object over a 5120-byte region
+                // ([obj+0x198], reader [addr]). The wire path is
+                // runtime-dependent (ReadByte vs stateful 2-bit packed
+                // accumulator gated on the wrapper byte at +0x9) and the
+                // block semantics are unknown - not statically modelable.
+                throw new System.NotSupportedException("1.15.0 Player update-field bit 35 (Field_198) uses a runtime-dependent packed reader with unknown block semantics; opaque modeling deferred pending authoritative definitions.");
+            }
+            if (changesMask[36])
+            {
+                var mask36 = (int)packet.ReadBits(5);
+                data.Field_1A0Mask = (uint)mask36;
+                for (var i = 0; i < 5; ++i)
+                {
+                    if ((mask36 & (1 << i)) != 0)
+                    {
+                        // The binary reads bit 0's value but discards it (old-value
+                        // slot at [obj+0x1a0]); the wire value is recorded.
+                        data.Field_1A0Entries[i] = packet.ReadUInt32("Field_1A0", indexes, i);
+                    }
+                }
+            }
+            if (changesMask[37])
             {
                 for (var i = 0; i < 2; ++i)
                 {
-                    if (changesMask[33 + i])
+                    if (changesMask[38 + i])
                     {
                         data.PartyType[i] = packet.ReadByte("PartyType", indexes, i);
                     }
                 }
             }
-            if (changesMask[35])
+            if (changesMask[40])
             {
                 for (var i = 0; i < 25; ++i)
                 {
-                    if (changesMask[36 + i])
+                    if (changesMask[41 + i])
                     {
                         if (noQuestLogChangesMask)
                             data.QuestLog[i] = ReadCreateQuestLog(packet, indexes, "QuestLog", i);
@@ -1774,31 +1828,31 @@ namespace WowPacketParserModule.V3_4_0_45166.UpdateFields.V1_15_0_52146
                     }
                 }
             }
-            if (changesMask[61])
+            if (changesMask[66])
             {
                 for (var i = 0; i < 19; ++i)
                 {
-                    if (changesMask[62 + i])
+                    if (changesMask[67 + i])
                     {
                         data.VisibleItems[i] = ReadUpdateVisibleItem(packet, indexes, "VisibleItems", i);
                     }
                 }
             }
-            if (changesMask[81])
+            if (changesMask[86])
             {
                 for (var i = 0; i < 6; ++i)
                 {
-                    if (changesMask[82 + i])
+                    if (changesMask[87 + i])
                     {
                         data.AvgItemLevel[i] = packet.ReadSingle("AvgItemLevel", indexes, i);
                     }
                 }
             }
-            if (changesMask[88])
+            if (changesMask[93])
             {
                 for (var i = 0; i < 19; ++i)
                 {
-                    if (changesMask[89 + i])
+                    if (changesMask[94 + i])
                     {
                         data.Field_3120[i] = packet.ReadUInt32("Field_3120", indexes, i);
                     }
@@ -3581,65 +3635,68 @@ namespace WowPacketParserModule.V3_4_0_45166.UpdateFields.V1_15_0_52146
                     }
                 }
             }
-            if (changesMask[615])
+            // 1.15.0 binary layout (52146 root [addr]-era ActivePlayer root [addr] / 52610 root [addr]):
+            // PvpInfo occupies 9 entries (608..616), shifting the following sections +2; BankBagSlotFlags has 6 entries,
+            // making QuestCompleted/Glyphs +1 (binary-verified section map).
+            if (changesMask[617])
             {
                 for (var i = 0; i < 4; ++i)
                 {
-                    if (changesMask[616 + i])
+                    if (changesMask[618 + i])
                     {
                         data.NoReagentCostMask[i] = packet.ReadUInt32("NoReagentCostMask", indexes, i);
                     }
                 }
             }
-            if (changesMask[620])
+            if (changesMask[622])
             {
                 for (var i = 0; i < 2; ++i)
                 {
-                    if (changesMask[621 + i])
+                    if (changesMask[623 + i])
                     {
                         data.ProfessionSkillLine[i] = packet.ReadInt32("ProfessionSkillLine", indexes, i);
                     }
                 }
             }
-            if (changesMask[623])
+            if (changesMask[625])
             {
                 for (var i = 0; i < 4; ++i)
                 {
-                    if (changesMask[624 + i])
+                    if (changesMask[626 + i])
                     {
                         data.BagSlotFlags[i] = packet.ReadUInt32("BagSlotFlags", indexes, i);
                     }
                 }
             }
-            if (changesMask[628])
+            if (changesMask[630])
             {
-                for (var i = 0; i < 7; ++i)
+                for (var i = 0; i < 6; ++i)
                 {
-                    if (changesMask[629 + i])
+                    if (changesMask[631 + i])
                     {
                         data.BankBagSlotFlags[i] = packet.ReadUInt32("BankBagSlotFlags", indexes, i);
                     }
                 }
             }
-            if (changesMask[636])
+            if (changesMask[637])
             {
                 for (var i = 0; i < 875; ++i)
                 {
-                    if (changesMask[637 + i])
+                    if (changesMask[638 + i])
                     {
                         data.QuestCompleted[i] = packet.ReadUInt64("QuestCompleted", indexes, i);
                     }
                 }
             }
-            if (changesMask[1512])
+            if (changesMask[1513])
             {
                 for (var i = 0; i < 6; ++i)
                 {
-                    if (changesMask[1513 + i])
+                    if (changesMask[1514 + i])
                     {
                         data.GlyphSlots[i] = packet.ReadUInt32("GlyphSlots", indexes, i);
                     }
-                    if (changesMask[1519 + i])
+                    if (changesMask[1520 + i])
                     {
                         data.Glyphs[i] = packet.ReadUInt32("Glyphs", indexes, i);
                     }
@@ -3647,7 +3704,7 @@ namespace WowPacketParserModule.V3_4_0_45166.UpdateFields.V1_15_0_52146
             }
             if (changesMask[607])
             {
-                for (var i = 0; i < 7; ++i)
+                for (var i = 0; i < 9; ++i)
                 {
                     if (changesMask[608 + i])
                     {

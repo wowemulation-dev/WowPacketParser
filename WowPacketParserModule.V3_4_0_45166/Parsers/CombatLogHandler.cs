@@ -26,7 +26,8 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
 
             packet.ReadUInt16("PlayerItemLevel", idx);
             packet.ReadInt16("PlayerLevelDelta", idx);
-            if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_4_59817))
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_4_59817) ||
+                ClientVersion.InVersion(ClientBranch.Classic, ClientVersionBuild.V1_14_4_51001, ClientVersionBuild.V1_15_0_52146))
                 packet.ReadUInt32("ItemLevelScalingCurveID", idx);
             else
                 packet.ReadUInt16("TargetItemLevel", idx);
@@ -435,6 +436,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_SPELL_INSTAKILL_LOG, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_SPELL_INSTAKILL_LOG, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleSpellInstakillLog(Packet packet)
         {
             packet.ReadPackedGuid128("Target");
@@ -443,6 +445,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_SPELL_INTERRUPT_LOG, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_SPELL_INTERRUPT_LOG, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleSpellInterruptLog(Packet packet)
         {
             packet.ReadPackedGuid128("Caster");
@@ -502,6 +505,61 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadInt32("Size");
 
             ReadAttackRoundInfo(packet, "AttackRoundInfo");
+        }
+
+        [Parser(Opcode.SMSG_DAMAGE_CALC_LOG, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleDamageCalcLog(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid_1");
+            packet.ReadPackedGuid128("Guid_2");
+            packet.ReadUInt32("UnkUInt32_1");
+            packet.ReadUInt32("UnkUInt32_2");
+            var count = packet.ReadUInt32("EntryCount");
+
+            if (!ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_3_51666))
+            {
+                for (var i = 0u; i < count; ++i)
+                {
+                    var nameLength = packet.ReadByte("NameLengthByte", i) >> 3;
+                    packet.ReadUInt32("UnkUInt32_3", i);
+                    packet.ReadSingle("UnkFloat_1", i);
+                    packet.ReadSingle("UnkFloat_2", i);
+                    packet.ReadWoWString("Name", nameLength, i);
+                }
+                return;
+            }
+
+            for (var i = 0u; i < count; ++i)
+            {
+                var b0 = packet.ReadByte("TypeAndLengthByte", i);
+                var stringLength1 = b0 >> 3;
+                var type = (b0 >> 2) & 1;
+                if (type == 1)
+                {
+                    var b1 = packet.ReadByte("StringLength2Byte1", i);
+                    var b2 = packet.ReadByte("StringLength2Byte2", i);
+                    var stringLength2 = ((uint)b1 << 1) | (uint)(b2 >> 7);
+                    packet.ReadWoWString("String_2", (int)stringLength2, i);
+                }
+
+                packet.ReadUInt32("UnkUInt32_3", i);
+                packet.ReadWoWString("String_1", stringLength1, i);
+
+                if (type == 0)
+                {
+                    packet.ReadSingle("UnkFloat_1", i);
+                    packet.ReadSingle("UnkFloat_2", i);
+                    packet.ReadSingle("UnkFloat_3", i);
+                    var entryCount = packet.ReadUInt32("SubEntryCount", i);
+                    for (var j = 0u; j < entryCount; ++j)
+                    {
+                        packet.ReadPackedGuid128("Guid", i, j);
+                        packet.ReadUInt32("UnkUInt32_4", i, j);
+                        packet.ReadUInt32("UnkUInt32_5", i, j);
+                        packet.ReadSingle("UnkFloat", i, j);
+                    }
+                }
+            }
         }
     }
 }

@@ -77,7 +77,18 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadInt32("InteractionType");
         }
 
+        [Parser(Opcode.SMSG_GAME_OBJECT_PLAY_SPELL_VISUAL_KIT, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_GAME_OBJECT_PLAY_SPELL_VISUAL_KIT, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleGameObjectPlaySpellVisualKit(Packet packet)
+        {
+            packet.ReadPackedGuid128("ObjectGUID");
+            packet.ReadInt32("KitRecID");
+            packet.ReadInt32("KitType");
+            packet.ReadUInt32("Duration");
+        }
+
         [Parser(Opcode.SMSG_GAME_OBJECT_PLAY_SPELL_VISUAL, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_GAME_OBJECT_PLAY_SPELL_VISUAL, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleGameObjectPlaySpellVisual(Packet packet)
         {
             packet.ReadPackedGuid128("ObjectGUID");
@@ -96,6 +107,44 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         public static void HandleGoPageText(Packet packet)
         {
             packet.ReadPackedGuid128("GameObjectGUID");
+        }
+
+        [Parser(Opcode.SMSG_GAME_OBJECT_BASE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleGameObjectBase(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+            packet.ResetBitReader();
+            var hasUnk1 = packet.ReadBit("UnkBool_1");
+            if (!hasUnk1)
+                return;
+
+            packet.ResetBitReader();
+            var hasUnk2 = packet.ReadBit("UnkBool_2");
+            if (!hasUnk2)
+                return;
+
+            packet.ResetBitReader();
+            packet.ReadBits("UnkBits", 2);
+            packet.ReadUInt32("UnkUInt32");
+        }
+
+        [Parser(Opcode.SMSG_FORCE_OBJECT_RELINK, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleForceObjectRelink(Packet packet)
+        {
+            packet.ReadPackedGuid128("ObjectGUID");
+        }
+
+        [Parser(Opcode.SMSG_GAME_OBJECT_RESET_STATE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleGameObjectResetState(Packet packet)
+        {
+            packet.ReadPackedGuid128("ObjectGUID");
+        }
+
+        [Parser(Opcode.SMSG_GAME_OBJECT_UI_LINK, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleGameObjectUiLink(Packet packet)
+        {
+            packet.ReadPackedGuid128("GUID");
+            packet.ReadUInt32("UILink");
         }
     }
 }

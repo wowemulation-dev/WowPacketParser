@@ -241,7 +241,8 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
             packet.ReadPackedGuid128("OwnerGUID | InvitedByGUID");
 
             var eventNameLength = packet.ReadBits("EventNameLength", 8);
-            if (ClientVersion.AddedInVersion(ClientVersionBuild.V4_4_1_57294))
+            if (ClientVersion.AddedInVersion(ClientBranch.Cata, ClientVersionBuild.V4_4_0_55006) ||
+                ClientVersion.AddedInVersion(ClientVersionBuild.V4_4_1_57294))
                 packet.ReadBit("Unknown_1100");
             packet.ResetBitReader();
 

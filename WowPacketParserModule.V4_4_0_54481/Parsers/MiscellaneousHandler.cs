@@ -510,7 +510,8 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
             packet.ReadBit("IsPremadeGroupEnabled");
             packet.ReadBit("CanShowSetRoleButton");
             packet.ReadBit("PetHappinessEnabled");
-            packet.ReadBit("CanEditGuildEvent");
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V4_4_0_54670))
+                packet.ReadBit("CanEditGuildEvent");
 
             packet.ReadBit("IsGuildTradeSkillsEnabled");
             var unknown1027StrLen = packet.ReadBits(7);
@@ -703,9 +704,180 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
                 V6_0_2_19033.Parsers.MiscellaneousHandler.ReadCliEuropaTicketConfig(packet, "EuropaTicketSystemStatus");
         }
 
+        private static void HandleFeatureSystemStatus1157(Packet packet, bool extendedBits)
+        {
+            packet.ReadByte("ComplaintStatus");
+            packet.ReadUInt32("CfgRealmID");
+            packet.ReadInt32("CfgRealmRecID");
+
+            packet.ReadUInt32("MaxRecruits", "RAFSystem");
+            packet.ReadUInt32("MaxRecruitMonths", "RAFSystem");
+            packet.ReadUInt32("MaxRecruitmentUses", "RAFSystem");
+            packet.ReadUInt32("DaysInCycle", "RAFSystem");
+            packet.ReadUInt32("RewardsVersion", "RAFSystem");
+            packet.ReadUInt32("CommercePricePollTimeSeconds");
+            packet.ReadUInt32("KioskSessionDurationMinutes");
+            packet.ReadInt64("RedeemForBalanceAmount");
+            packet.ReadUInt32("BpayStorePurchaseTimeout");
+            packet.ReadUInt32("ClubsPresenceDelay");
+            packet.ReadUInt32("ClubPresenceUnsubscribeDelay");
+            packet.ReadInt32("ContentSetID");
+
+            var gameRuleValuesCount = packet.ReadUInt32("GameRuleValuesCount");
+
+            packet.ReadInt32("ActiveTimerunningSeasonID");
+            packet.ReadInt32("RemainingTimerunningSeasonSeconds");
+
+            packet.ReadInt16("MaxPlayerGuidLookupsPerRequest");
+            packet.ReadInt16("NameLookupTelemetryInterval");
+            packet.ReadUInt32("NotFoundCacheTimeSeconds");
+            packet.ReadUInt32("RealmPvpTypeOverride");
+            packet.ReadInt32("MaxTries", "AddonChatThrottle");
+            packet.ReadInt32("TriesRestoredPerSecond", "AddonChatThrottle");
+            packet.ReadInt32("UsedTriesPerMessage", "AddonChatThrottle");
+            packet.ReadSingle("AddonPerformanceMsgWarning");
+            packet.ReadSingle("AddonPerformanceMsgError");
+            packet.ReadSingle("AddonPerformanceMsgOverall");
+
+            for (var i = 0; i < gameRuleValuesCount; ++i)
+                ReadGameRuleValuePair(packet, "GameRuleValues", i);
+
+            packet.ResetBitReader();
+            packet.ReadBit("VoiceEnabled");
+            var hasEuropaTicketSystemStatus = packet.ReadBit("HasEuropaTicketSystemStatus");
+            packet.ReadBit("StoreEnabled", "BattlePay");
+            packet.ReadBit("StoreAvailable", "BattlePay");
+            packet.ReadBit("StoreDisabledByParentalControls", "BattlePay");
+            packet.ReadBit("ItemRestorationButtonEnabled");
+            packet.ReadBit("BrowserEnabled");
+            var hasSessionAlert = packet.ReadBit("HasSessionAlert");
+
+            packet.ReadBit("Enabled", "RAFSystem");
+            packet.ReadBit("RecruitingEnabled", "RAFSystem");
+            packet.ReadBit("CharUndeleteEnabled");
+            packet.ReadBit("RestrictedAccount");
+            packet.ReadBit("CommerceSystemEnabled");
+            packet.ReadBit("TutorialsEnabled");
+            packet.ReadBit("VeteranTokenRedeemWillKick");
+            packet.ReadBit("WorldTokenRedeemWillKick");
+
+            packet.ReadBit("KioskModeEnabled");
+            packet.ReadBit("CompetitiveModeEnabled");
+            packet.ReadBit("RedeemForBalanceAvailable");
+            packet.ReadBit("WarModeEnabled");
+            packet.ReadBit("CommunitiesEnabled");
+            packet.ReadBit("BnetGroupsEnabled");
+            packet.ReadBit("CharacterCommunitiesEnabled");
+            packet.ReadBit("ClubPresenceAllowSubscribeAll");
+
+            packet.ReadBit("VoiceChatParentalDisabled");
+            packet.ReadBit("VoiceChatParentalMuted");
+            packet.ReadBit("QuestSessionEnabled");
+            packet.ReadBit("IsChatMuted");
+            packet.ReadBit("ClubFinderEnabled");
+            packet.ReadBit("CommunityFinderEnabled");
+            packet.ReadBit("BrowserCrashReporterEnabled");
+            packet.ReadBit("SpeakForMeAllowed");
+
+            packet.ReadBit("DoesAccountNeedAADCPrompt");
+            packet.ReadBit("IsAccountOptedInToAADC");
+            packet.ReadBit("LfgRequireAuthenticatorEnabled");
+            packet.ReadBit("ScriptsDisallowedForBeta");
+            packet.ReadBit("WarGamesEnabled");
+            var hasRaceClassExpansionLevels = packet.ReadBit("RaceClassExpansionLevels");
+            packet.ReadBit("Unk441_0");
+            packet.ReadBit("Unk441_1");
+
+            packet.ReadBit("GroupFinderEnabled");
+            packet.ReadBit("PremadeGroupEnabled");
+            packet.ReadBit("LFDEnabled");
+            packet.ReadBit("LFREnabled");
+            packet.ReadBit("UseActivePlayerDataQuestCompleted");
+            packet.ReadBit("PetHappinessEnabled");
+            packet.ReadBit("GuildEventsEditsEnabled");
+            packet.ReadBit("GuildTradeSkillsEnabled");
+
+            var unknown1027StrLen = packet.ReadBits(7);
+            packet.ReadBit("BNSendWhisperUseV2Services");
+            packet.ReadBit("BNSendGameDataUseV2Services");
+            packet.ReadBit("IsAccountCurrencyTransferEnabled");
+            packet.ReadBit("Unused_1107");
+            packet.ReadBit("LobbyMatchmakerQueueFromMainlineEnabled");
+            packet.ReadBit("CanSendLobbyMatchmakerPartyCustomizations");
+            packet.ReadBit("AddonProfilerEnabled");
+            if (extendedBits)
+            {
+                packet.ReadBit("Unused_11_1_7_1");
+                packet.ReadBit("Unused_11_1_7_2");
+            }
+
+            {
+                packet.ResetBitReader();
+                packet.ReadBit("ToastsDisabled", "QuickJoinConfig");
+                packet.ReadSingle("ToastDuration", "QuickJoinConfig");
+                packet.ReadSingle("DelayDuration", "QuickJoinConfig");
+                packet.ReadSingle("QueueMultiplier", "QuickJoinConfig");
+                packet.ReadSingle("PlayerMultiplier", "QuickJoinConfig");
+                packet.ReadSingle("PlayerFriendValue", "QuickJoinConfig");
+                packet.ReadSingle("PlayerGuildValue", "QuickJoinConfig");
+                packet.ReadSingle("ThrottleInitialThreshold", "QuickJoinConfig");
+                packet.ReadSingle("ThrottleDecayTime", "QuickJoinConfig");
+                packet.ReadSingle("ThrottlePrioritySpike", "QuickJoinConfig");
+                packet.ReadSingle("ThrottleMinThreshold", "QuickJoinConfig");
+                packet.ReadSingle("ThrottlePvPPriorityNormal", "QuickJoinConfig");
+                packet.ReadSingle("ThrottlePvPPriorityLow", "QuickJoinConfig");
+                packet.ReadSingle("ThrottlePvPHonorThreshold", "QuickJoinConfig");
+                packet.ReadSingle("ThrottleLfgListPriorityDefault", "QuickJoinConfig");
+                packet.ReadSingle("ThrottleLfgListPriorityAbove", "QuickJoinConfig");
+                packet.ReadSingle("ThrottleLfgListPriorityBelow", "QuickJoinConfig");
+                packet.ReadSingle("ThrottleLfgListIlvlScalingAbove", "QuickJoinConfig");
+                packet.ReadSingle("ThrottleLfgListIlvlScalingBelow", "QuickJoinConfig");
+                packet.ReadSingle("ThrottleRfPriorityAbove", "QuickJoinConfig");
+                packet.ReadSingle("ThrottleRfIlvlScalingAbove", "QuickJoinConfig");
+                packet.ReadSingle("ThrottleDfMaxItemLevel", "QuickJoinConfig");
+                packet.ReadSingle("ThrottleDfBestPriority", "QuickJoinConfig");
+            }
+
+            if (hasSessionAlert)
+                V6_0_2_19033.Parsers.MiscellaneousHandler.ReadClientSessionAlertConfig(packet, "SessionAlert");
+
+            if (hasRaceClassExpansionLevels)
+            {
+                var count = packet.ReadUInt32();
+
+                for (var i = 0; i < count; ++i)
+                    packet.ReadByte("RaceClassExpansionLevels", i);
+            }
+
+            packet.ReadWoWString("Unknown1027", unknown1027StrLen);
+
+            V8_0_1_27101.Parsers.MiscellaneousHandler.ReadVoiceChatManagerSettings(packet, "VoiceChatManagerSettings");
+
+            if (hasEuropaTicketSystemStatus)
+                V6_0_2_19033.Parsers.MiscellaneousHandler.ReadCliEuropaTicketConfig(packet, "EuropaTicketSystemStatus");
+        }
+
         [Parser(Opcode.SMSG_FEATURE_SYSTEM_STATUS, ClientVersionBuild.V4_4_2_59185)]
         public static void HandleFeatureSystemStatus442(Packet packet)
         {
+            switch ((int)ClientVersion.Build)
+            {
+                case 60141:
+                case 60191:
+                case 60249:
+                case 60277:
+                case 60663:
+                case 60932:
+                    HandleFeatureSystemStatus1157(packet, false);
+                    return;
+                case 61124:
+                case 61186:
+                case 61257:
+                case 61582:
+                    HandleFeatureSystemStatus1157(packet, true);
+                    return;
+            }
+
             packet.ReadByte("ComplaintStatus");
             packet.ReadUInt32("CfgRealmID");
             packet.ReadInt32("CfgRealmRecID");
@@ -1413,5 +1585,33 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
         public static void HandleZeroLengthPackets(Packet packet)
         {
         }
+        [Parser(Opcode.SMSG_ADDON_LIST_REQUEST, ClientBranch.Classic, ClientVersionBuild.V1_15_7_60000, ClientVersionBuild.V1_15_8_63829)]
+        public static void HandleAddonListRequestClassic1157(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+            packet.ReadUInt32("UnkUInt32_1");
+            packet.ReadUInt16("UnkUInt16_2");
+            packet.ReadByte("UnkByte");
+        }
+
+        [Parser(Opcode.SMSG_CONSOLE_WRITE, ClientBranch.Classic, ClientVersionBuild.V1_15_7_60000, ClientVersionBuild.V1_15_8_63829)]
+        public static void HandleConsoleWriteClassic1157(Packet packet)
+        {
+            var stringLength = packet.ReadBits("StringLength", 14);
+            packet.ReadUInt32("UnkUInt32");
+            if (stringLength > 1)
+                packet.ReadBytes("String", (int)stringLength);
+        }
+
+        [Parser(Opcode.SMSG_ADD_BATTLENET_FRIEND_RESPONSE, ClientBranch.Classic, ClientVersionBuild.V1_15_7_60000, ClientVersionBuild.V1_15_8_63829)]
+        public static void HandleAddBattlenetFriendResponseClassic1157(Packet packet)
+        {
+            packet.ReadUInt64("UnkUInt64");
+            packet.ReadBits("UnkBits", 4);
+            var hasExtra = packet.ReadBit("UnkBool");
+            if (hasExtra)
+                packet.ReadUInt32("UnkUInt32");
+        }
+
     }
 }

@@ -299,6 +299,11 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
 
             packet.ReadInt32<SpellId>("InterruptedSpellID");
             packet.ReadInt32<SpellId>("SpellID");
+
+            if (ClientVersion.AddedInVersion(ClientBranch.Classic, ClientVersionBuild.V1_15_9_69722) ||
+                ClientVersion.AddedInVersion(ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502) ||
+                ClientVersion.AddedInVersion(ClientBranch.MoP, ClientVersionBuild.V5_5_4_70032))
+                packet.ReadBit("UnkBit");
         }
 
         [Parser(Opcode.SMSG_ENVIRONMENTAL_DAMAGE_LOG)]
@@ -327,6 +332,10 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             packet.ReadInt32<SpellId>("SpellID");
 
             packet.ReadBit("IsPeriodic");
+            if (ClientVersion.AddedInVersion(ClientBranch.Classic, ClientVersionBuild.V1_15_9_69722) ||
+                ClientVersion.AddedInVersion(ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502) ||
+                ClientVersion.AddedInVersion(ClientBranch.MoP, ClientVersionBuild.V5_5_4_70032))
+                packet.ReadBit("UnkBit");
         }
 
         [Parser(Opcode.SMSG_SPELL_DAMAGE_SHIELD)]
@@ -366,12 +375,14 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             packet.ReadInt32("Absorbed");
             packet.ReadInt32("Resisted");
             packet.ReadInt32("ShieldBlock");
+            if (ClientVersion.AddedInVersion(ClientBranch.MoP, ClientVersionBuild.V5_5_4_70032))
+                packet.ReadInt32<SpellId>("ReflectingSpellID");
+            packet.ReadInt32E<AttackerStateFlags>("Flags");
 
             packet.ResetBitReader();
 
             packet.ReadBit("Periodic");
 
-            packet.ReadBitsE<AttackerStateFlags>("Flags", 7);
             var hasDebugData = packet.ReadBit("HasDebugData");
             var hasLogData = packet.ReadBit("HasLogData");
             var hasContentTuning = packet.ReadBit("HasContentTuning");

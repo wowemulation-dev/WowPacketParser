@@ -40,6 +40,15 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
 
         public static void ReadCalendarSendCalendarRaidLockoutInfo(Packet packet, params object[] indexes)
         {
+            if (ProtocolStateChecks.IsTargetStateBuild())
+            {
+                packet.ReadInt32<MapId>("MapID", indexes);
+                packet.ReadInt16<DifficultyId>("DifficultyID", indexes);
+                packet.ReadInt32("ExpireTime", indexes);
+                packet.ReadInt64("InstanceID", indexes);
+                return;
+            }
+
             packet.ReadInt64("InstanceID", indexes);
 
             packet.ReadInt32("MapID", indexes);
@@ -53,7 +62,10 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             packet.ReadUInt32("Unk340_1", indexes);
             packet.ReadInt32("IntervalSeconds", indexes);
             packet.ReadInt32("OffsetSeconds", indexes);
-            packet.ReadInt32<DifficultyId>("Difficulty", indexes);
+            if (ProtocolStateChecks.IsTargetStateBuild())
+                packet.ReadInt16<DifficultyId>("Difficulty", indexes);
+            else
+                packet.ReadInt32<DifficultyId>("Difficulty", indexes);
         }
 
         public static void ReadCalendarEventInviteInfo(Packet packet, params object[] indexes)
@@ -216,7 +228,10 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         {
             packet.ReadPackedGuid128("InviteGUID");
             packet.ReadUInt64("EventID");
-            packet.ReadUInt32E<CalendarFlag>("Flags");
+            if (ProtocolStateChecks.UsesPost553PacketSchemas())
+                packet.ReadUInt16E<CalendarFlag>("Flags");
+            else
+                packet.ReadUInt32E<CalendarFlag>("Flags");
             packet.ReadBit("ClearPending");
         }
 
@@ -226,7 +241,10 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             packet.ReadPackedGuid128("InviteGUID");
             packet.ReadUInt64("EventID");
             packet.ReadPackedTime("Date");
-            packet.ReadUInt32E<CalendarFlag>("Flags");
+            if (ProtocolStateChecks.UsesPost553PacketSchemas())
+                packet.ReadUInt16E<CalendarFlag>("Flags");
+            else
+                packet.ReadUInt32E<CalendarFlag>("Flags");
             packet.ReadByteE<CalendarEventStatus>("Status");
             packet.ReadPackedTime("ResponseTime");
             packet.ReadBit("ClearPending");
@@ -270,7 +288,10 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         {
             packet.ReadInt64("EventID");
             packet.ReadPackedTime("Date");
-            packet.ReadUInt32E<CalendarFlag>("Flags");
+            if (ProtocolStateChecks.UsesPost553PacketSchemas())
+                packet.ReadUInt16E<CalendarFlag>("Flags");
+            else
+                packet.ReadUInt32E<CalendarFlag>("Flags");
             packet.ReadByteE<CalendarEventStatus>("Status");
         }
 
@@ -279,7 +300,10 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         {
             packet.ReadInt64("EventID");
             packet.ReadPackedTime("Date");
-            packet.ReadUInt32E<CalendarFlag>("Flags");
+            if (ProtocolStateChecks.UsesPost553PacketSchemas())
+                packet.ReadUInt16E<CalendarFlag>("Flags");
+            else
+                packet.ReadUInt32E<CalendarFlag>("Flags");
             packet.ReadByteE<CalendarEventStatus>("Status");
         }
 
@@ -336,9 +360,26 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             packet.ReadWoWString("Notes", notesLength);
         }
 
+        private static bool UsesModernRaidLockoutLayout()
+        {
+            return ClientVersion.AddedInVersion(ClientBranch.Classic, ClientVersionBuild.V1_15_9_69722) ||
+                   ClientVersion.AddedInVersion(ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502) ||
+                   ClientVersion.AddedInVersion(ClientBranch.MoP, ClientVersionBuild.V5_5_4_70032);
+        }
+
         [Parser(Opcode.SMSG_CALENDAR_RAID_LOCKOUT_ADDED)]
         public static void HandleRaidLockoutAdded(Packet packet)
         {
+            if (UsesModernRaidLockoutLayout())
+            {
+                packet.ReadPackedTime("ServerTime");
+                packet.ReadInt32<MapId>("MapID");
+                packet.ReadInt16<DifficultyId>("DifficultyID");
+                packet.ReadInt32("TimeRemaining");
+                packet.ReadUInt64("InstanceID");
+                return;
+            }
+
             packet.ReadUInt64("InstanceID");
             packet.ReadUInt32("ServerTime");
             packet.ReadInt32("MapID");
@@ -349,6 +390,14 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         [Parser(Opcode.SMSG_CALENDAR_RAID_LOCKOUT_REMOVED)]
         public static void HandleRaidLockoutRemoved(Packet packet)
         {
+            if (UsesModernRaidLockoutLayout())
+            {
+                packet.ReadInt32<MapId>("MapID");
+                packet.ReadInt16<DifficultyId>("DifficultyID");
+                packet.ReadUInt64("InstanceID");
+                return;
+            }
+
             packet.ReadUInt64("InstanceID");
             packet.ReadInt32("MapID");
             packet.ReadUInt32("DifficultyID");
@@ -357,6 +406,16 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         [Parser(Opcode.SMSG_CALENDAR_RAID_LOCKOUT_UPDATED)]
         public static void HandleCalendarRaidLockoutUpdated(Packet packet)
         {
+            if (UsesModernRaidLockoutLayout())
+            {
+                packet.ReadPackedTime("ServerTime");
+                packet.ReadInt32<MapId>("MapID");
+                packet.ReadInt16<DifficultyId>("DifficultyID");
+                packet.ReadInt32("NewTimeRemaining");
+                packet.ReadInt32("OldTimeRemaining");
+                return;
+            }
+
             packet.ReadUInt32("ServerTime");
             packet.ReadInt32("MapID");
             packet.ReadUInt32("DifficultyID");

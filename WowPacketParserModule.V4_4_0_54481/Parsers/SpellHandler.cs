@@ -1126,6 +1126,17 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
             packet.ReadBit("IsPet");
         }
 
+        [Parser(Opcode.SMSG_SPELL_CATEGORY_COOLDOWN)]
+        public static void HandleSpellCategoryCooldown(Packet packet)
+        {
+            packet.ReadInt32("Category");
+            packet.ReadInt32("Unk1");
+            packet.ReadSingle("Unk2");
+
+            packet.ResetBitReader();
+            packet.ReadBit("Unk3");
+        }
+
         [Parser(Opcode.SMSG_SPELL_COOLDOWN)]
         public static void HandleSpellCooldown(Packet packet)
         {
@@ -1140,6 +1151,17 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
                 packet.ReadSingle("ModRate", i);
                 WowPacketParser.Parsing.Parsers.SpellHandler.FillSpellListCooldown((uint)spellId, time, guid.GetEntry());
             }
+        }
+
+        [Parser(Opcode.SMSG_AURA_POINTS_DEPLETED)]
+        public static void HandleAuraPointsDepleted(Packet packet)
+        {
+            packet.ReadPackedGuid128("Unit");
+            if (ClientVersion.AddedInVersion(ClientBranch.Classic, ClientVersionBuild.V1_15_7_60000))
+                packet.ReadUInt16("Slot");
+            else
+                packet.ReadByte("Slot");
+            packet.ReadByte("EffectIndex");
         }
 
         [Parser(Opcode.SMSG_SPELL_VISUAL_LOAD_SCREEN)]

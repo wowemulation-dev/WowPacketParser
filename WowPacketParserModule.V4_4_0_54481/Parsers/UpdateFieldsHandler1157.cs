@@ -2038,12 +2038,12 @@ namespace WowPacketParserModule.V4_4_0_54481.UpdateFields.V1_15_7_60000
         public override IPlayerData ReadUpdatePlayerData(Packet packet, params object[] indexes)
         {
             var data = new PlayerData();
-            /*packet.ResetBitReader();
-            var rawChangesMask = new int[11];
+            packet.ResetBitReader();
+            var rawChangesMask = new int[5];
             var rawMaskMask = new int[1];
-            rawMaskMask[0] = (int)packet.ReadBits(11);
+            rawMaskMask[0] = (int)packet.ReadBits(5);
             var maskMask = new BitArray(rawMaskMask);
-            for (var i = 0; i < 11; ++i)
+            for (var i = 0; i < 5; ++i)
                 if (maskMask[i])
                     rawChangesMask[i] = (int)packet.ReadBits(32);
             var changesMask = new BitArray(rawChangesMask);
@@ -2054,33 +2054,13 @@ namespace WowPacketParserModule.V4_4_0_54481.UpdateFields.V1_15_7_60000
             {
                 if (changesMask[1])
                 {
-                    data.HasQuestSession = packet.ReadBit("HasQuestSession", indexes);
+                    data.Customizations.ReadUpdateMask(packet);
                 }
                 if (changesMask[2])
                 {
-                    data.HasLevelLink = packet.ReadBit("HasLevelLink", indexes);
-                }
-                if (changesMask[3])
-                {
-                    data.Customizations.ReadUpdateMask(packet);
-                }
-                if (changesMask[4])
-                {
-                    data.QaCustomizations.ReadUpdateMask(packet);
-                }
-                if (changesMask[5])
-                {
-                    data.QuestSessionQuestLog.ReadUpdateMask(packet);
-                }
-                if (changesMask[6])
-                {
                     data.ArenaCooldowns.ReadUpdateMask(packet);
                 }
-                if (changesMask[7])
-                {
-                    data.PetNames.ReadUpdateMask(packet);
-                }
-                if (changesMask[8])
+                if (changesMask[3])
                 {
                     data.VisualItemReplacements.ReadUpdateMask(packet);
                 }
@@ -2088,7 +2068,7 @@ namespace WowPacketParserModule.V4_4_0_54481.UpdateFields.V1_15_7_60000
             packet.ResetBitReader();
             if (changesMask[0])
             {
-                if (changesMask[3])
+                if (changesMask[1])
                 {
                     for (var i = 0; i < data.Customizations.Count; ++i)
                     {
@@ -2098,30 +2078,7 @@ namespace WowPacketParserModule.V4_4_0_54481.UpdateFields.V1_15_7_60000
                         }
                     }
                 }
-                if (changesMask[4])
-                {
-                    for (var i = 0; i < data.QaCustomizations.Count; ++i)
-                    {
-                        if (data.QaCustomizations.UpdateMask[i])
-                        {
-                            data.QaCustomizations[i] = ReadUpdateChrCustomizationChoice(packet, indexes, "QaCustomizations", i);
-                        }
-                    }
-                }
-                if (changesMask[5])
-                {
-                    for (var i = 0; i < data.QuestSessionQuestLog.Count; ++i)
-                    {
-                        if (data.QuestSessionQuestLog.UpdateMask[i])
-                        {
-                            if (noQuestLogChangesMask)
-                                data.QuestSessionQuestLog[i] = ReadCreateQuestLog(packet, indexes, "QuestSessionQuestLog", i);
-                            else
-                                data.QuestSessionQuestLog[i] = ReadUpdateQuestLog(packet, indexes, "QuestSessionQuestLog", i);
-                        }
-                    }
-                }
-                if (changesMask[6])
+                if (changesMask[2])
                 {
                     for (var i = 0; i < data.ArenaCooldowns.Count; ++i)
                     {
@@ -2131,7 +2088,7 @@ namespace WowPacketParserModule.V4_4_0_54481.UpdateFields.V1_15_7_60000
                         }
                     }
                 }
-                if (changesMask[8])
+                if (changesMask[3])
                 {
                     for (var i = 0; i < data.VisualItemReplacements.Count; ++i)
                     {
@@ -2141,166 +2098,160 @@ namespace WowPacketParserModule.V4_4_0_54481.UpdateFields.V1_15_7_60000
                         }
                     }
                 }
-                if (changesMask[7])
-                {
-                    for (var i = 0; i < data.PetNames.Count; ++i)
-                    {
-                        if (data.PetNames.UpdateMask[i])
-                        {
-                            data.PetNames[i] = ReadUpdatePetCreatureName(packet, indexes, "PetNames", i);
-                        }
-                    }
-                }
-                if (changesMask[9])
+                if (changesMask[4])
                 {
                     data.DuelArbiter = packet.ReadPackedGuid128("DuelArbiter", indexes);
                 }
-                if (changesMask[10])
+                if (changesMask[5])
                 {
                     data.WowAccount = packet.ReadPackedGuid128("WowAccount", indexes);
                 }
-                if (changesMask[11])
+                if (changesMask[6])
                 {
                     data.BnetAccount = packet.ReadPackedGuid128("BnetAccount", indexes);
                 }
-                if (changesMask[12])
+                if (changesMask[7])
                 {
                     data.GuildClubMemberID = packet.ReadUInt64("GuildClubMemberID", indexes);
                 }
-                if (changesMask[13])
+                if (changesMask[8])
                 {
                     data.LootTargetGUID = packet.ReadPackedGuid128("LootTargetGUID", indexes);
                 }
-                if (changesMask[14])
+                if (changesMask[9])
                 {
                     data.PlayerFlags = packet.ReadUInt32("PlayerFlags", indexes);
                 }
-                if (changesMask[15])
+                if (changesMask[10])
                 {
                     data.PlayerFlagsEx = packet.ReadUInt32("PlayerFlagsEx", indexes);
                 }
-                if (changesMask[16])
+                if (changesMask[11])
                 {
                     data.GuildRankID = packet.ReadUInt32("GuildRankID", indexes);
                 }
-                if (changesMask[17])
+                if (changesMask[12])
                 {
                     data.GuildDeleteDate = packet.ReadUInt32("GuildDeleteDate", indexes);
                 }
-                if (changesMask[18])
+                if (changesMask[13])
                 {
                     data.GuildLevel = packet.ReadInt32("GuildLevel", indexes);
                 }
-                if (changesMask[19])
+                if (changesMask[14])
+                {
+                    data.NumBankSlots = packet.ReadByte("NumBankSlots", indexes);
+                }
+                if (changesMask[15])
                 {
                     data.NativeSex = packet.ReadByte("NativeSex", indexes);
                 }
-                if (changesMask[20])
+                if (changesMask[16])
                 {
                     data.Inebriation = packet.ReadByte("Inebriation", indexes);
                 }
-                if (changesMask[21])
+                if (changesMask[17])
                 {
                     data.PvpTitle = packet.ReadByte("PvpTitle", indexes);
                 }
-                if (changesMask[22])
+                if (changesMask[18])
                 {
                     data.ArenaFaction = packet.ReadByte("ArenaFaction", indexes);
                 }
-                if (changesMask[23])
+                if (changesMask[19])
+                {
+                    data.PvpRank = packet.ReadByte("PvpRank", indexes);
+                }
+                if (changesMask[20])
+                {
+                    data.Field_88 = packet.ReadInt32("Field_88", indexes);
+                }
+                if (changesMask[21])
                 {
                     data.DuelTeam = packet.ReadUInt32("DuelTeam", indexes);
                 }
-                if (changesMask[24])
+                if (changesMask[22])
                 {
                     data.GuildTimeStamp = packet.ReadInt32("GuildTimeStamp", indexes);
                 }
-                if (changesMask[25])
+                if (changesMask[23])
                 {
                     data.PlayerTitle = packet.ReadInt32("PlayerTitle", indexes);
                 }
-                if (changesMask[26])
+                if (changesMask[24])
                 {
                     data.FakeInebriation = packet.ReadInt32("FakeInebriation", indexes);
                 }
-                if (changesMask[27])
+                if (changesMask[25])
                 {
                     data.VirtualPlayerRealm = packet.ReadUInt32("VirtualPlayerRealm", indexes);
                 }
-                if (changesMask[28])
+                if (changesMask[26])
                 {
                     data.CurrentSpecID = packet.ReadUInt32("CurrentSpecID", indexes);
                 }
-                if (changesMask[29])
+                if (changesMask[27])
                 {
                     data.TaxiMountAnimKitID = packet.ReadInt32("TaxiMountAnimKitID", indexes);
                 }
-                if (changesMask[30])
+                if (changesMask[28])
                 {
                     data.CurrentBattlePetBreedQuality = packet.ReadByte("CurrentBattlePetBreedQuality", indexes);
                 }
-                if (changesMask[31])
+                if (changesMask[29])
                 {
                     data.HonorLevel = packet.ReadInt32("HonorLevel", indexes);
+                }
+                if (changesMask[30])
+                {
+                    data.LogoutTime = packet.ReadInt64("LogoutTime", indexes);
                 }
             }
             if (changesMask[32])
             {
                 if (changesMask[33])
                 {
-                    data.LogoutTime = packet.ReadInt64("LogoutTime", indexes);
+                    data.Field_13C = packet.ReadInt32("Field_13C", indexes);
                 }
-                //if (changesMask[35])
-                //{
-                //    data.Field_1AC = packet.ReadInt32("Field_1AC", indexes);
-                //}
-                //if (changesMask[36])
-                //{
-                //    data.Field_1B0 = packet.ReadInt32("Field_1B0", indexes);
-                //}
-                if (changesMask[37])
+                if (changesMask[34])
+                {
+                    data.Field_140 = packet.ReadInt32("Field_140", indexes);
+                }
+                if (changesMask[35])
                 {
                     data.CurrentBattlePetSpeciesID = packet.ReadInt32("CurrentBattlePetSpeciesID", indexes);
                 }
                 if (changesMask[38])
                 {
-                    data.CtrOptions = ReadUpdateCTROptions(packet, indexes, "CtrOptions");
-                }
-                if (changesMask[39])
-                {
-                    data.CovenantID = packet.ReadInt32("CovenantID", indexes);
-                }
-                if (changesMask[40])
-                {
-                    data.SoulbindID = packet.ReadInt32("SoulbindID", indexes);
-                }
-                if (changesMask[42])
-                {
-                    data.SpectateTarget = packet.ReadPackedGuid128("SpectateTarget", indexes);
-                }
-                if (changesMask[43])
-                {
-                    data.Field_200 = packet.ReadInt32("Field_200", indexes);
-                }
-                if (changesMask[45])
-                {
                     data.PersonalTabard = ReadUpdateCustomTabardInfo(packet, indexes, "PersonalTabard");
                 }
-                packet.ResetBitReader();
-                if (changesMask[34])
+            }
+            packet.ResetBitReader();
+            if (changesMask[0])
+            {
+                if (changesMask[31])
                 {
                     data.Name = new string('*', (int)packet.ReadBits(6));
                 }
+            }
+            if (changesMask[32])
+            {
                 hasDeclinedNames = packet.ReadBit("HasDeclinedNames", indexes);
-                if (changesMask[41])
+                if (changesMask[36])
                 {
                     Substructures.MythicPlusHandler.ReadDungeonScoreSummary(packet, indexes, "DungeonScore");
                 }
-                if (changesMask[34])
+            }
+            if (changesMask[0])
+            {
+                if (changesMask[31])
                 {
                     data.Name = packet.ReadWoWString("Name", data.Name.Length, indexes);
                 }
-                if (changesMask[44])
+            }
+            if (changesMask[32])
+            {
+                if (changesMask[37])
                 {
                     if (hasDeclinedNames)
                     {
@@ -2308,21 +2259,21 @@ namespace WowPacketParserModule.V4_4_0_54481.UpdateFields.V1_15_7_60000
                     }
                 }
             }
-            if (changesMask[46])
+            if (changesMask[39])
             {
                 for (var i = 0; i < 2; ++i)
                 {
-                    if (changesMask[47 + i])
+                    if (changesMask[40 + i])
                     {
                         data.PartyType[i] = packet.ReadByte("PartyType", indexes, i);
                     }
                 }
             }
-            if (changesMask[49])
+            if (changesMask[42])
             {
-                for (var i = 0; i < 175; ++i)
+                for (var i = 0; i < 25; ++i)
                 {
-                    if (changesMask[50 + i])
+                    if (changesMask[43 + i])
                     {
                         if (noQuestLogChangesMask)
                             data.QuestLog[i] = ReadCreateQuestLog(packet, indexes, "QuestLog", i);
@@ -2331,56 +2282,46 @@ namespace WowPacketParserModule.V4_4_0_54481.UpdateFields.V1_15_7_60000
                     }
                 }
             }
-            if (changesMask[225])
+            if (changesMask[68])
             {
                 for (var i = 0; i < 19; ++i)
                 {
-                    if (changesMask[226 + i])
+                    if (changesMask[69 + i])
                     {
                         data.VisibleItems[i] = ReadUpdateVisibleItem(packet, indexes, "VisibleItems", i);
                     }
                 }
             }
-            if (changesMask[245])
+            if (changesMask[88])
             {
                 for (var i = 0; i < 6; ++i)
                 {
-                    if (changesMask[246 + i])
+                    if (changesMask[89 + i])
                     {
                         data.AvgItemLevel[i] = packet.ReadSingle("AvgItemLevel", indexes, i);
                     }
                 }
             }
-            if (changesMask[252])
+            if (changesMask[95])
             {
                 for (var i = 0; i < 32; ++i)
                 {
-                    if (changesMask[253 + i])
+                    if (changesMask[96 + i])
                     {
                         data.ForcedReactions[i] = ReadUpdateZonePlayerForcedReaction(packet, indexes, "ForcedReactions", i);
                     }
                 }
             }
-            if (changesMask[302])
+            if (changesMask[128])
             {
                 for (var i = 0; i < 19; ++i)
                 {
-                    if (changesMask[303 + i])
+                    if (changesMask[129 + i])
                     {
                         data.Field_3120[i] = packet.ReadUInt32("Field_3120", indexes, i);
                     }
                 }
             }
-            if (changesMask[285])
-            {
-                for (var i = 0; i < 16; ++i)
-                {
-                    if (changesMask[286 + i])
-                    {
-                        Substructures.ItemHandler.ReadItemInstance(packet, indexes, i, "VisibleEquipableSpells");
-                    }
-                }
-            }*/
             return data;
         }
 

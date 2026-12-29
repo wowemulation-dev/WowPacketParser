@@ -667,6 +667,15 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         [Parser(Opcode.SMSG_MOVE_SET_PITCH_RATE, ClientVersionBuild.V3_4_4_59817)]
         [Parser(Opcode.SMSG_MOVE_SET_SWIM_BACK_SPEED, ClientVersionBuild.V3_4_4_59817)]
         [Parser(Opcode.SMSG_MOVE_SET_TURN_RATE, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_MOVE_SET_ADV_FLYING_AIR_FRICTION, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_MOVE_SET_ADV_FLYING_MAX_VEL, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_MOVE_SET_ADV_FLYING_LIFT_COEFFICIENT, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_MOVE_SET_ADV_FLYING_DOUBLE_JUMP_VEL_MOD, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_MOVE_SET_ADV_FLYING_GLIDE_START_MIN_HEIGHT, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_MOVE_SET_ADV_FLYING_ADD_IMPULSE_MAX_SPEED, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_MOVE_SET_ADV_FLYING_SURFACE_FRICTION, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_MOVE_SET_ADV_FLYING_OVER_MAX_DECELERATION, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_MOVE_SET_ADV_FLYING_LAUNCH_SPEED_COEFFICIENT, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleMovementIndexSpeed(Packet packet)
         {
             packet.ReadPackedGuid128("MoverGUID");
@@ -699,10 +708,45 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         [Parser(Opcode.SMSG_MOVE_ENABLE_INERTIA, ClientVersionBuild.V3_4_4_59817)]
         [Parser(Opcode.SMSG_MOVE_SET_CAN_TURN_WHILE_FALLING, ClientVersionBuild.V3_4_4_59817)]
         [Parser(Opcode.SMSG_MOVE_UNSET_CAN_TURN_WHILE_FALLING, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_MOVE_SET_CANNOT_SWIM, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_MOVE_UNSET_CANNOT_SWIM, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_MOVE_SET_CAN_ADV_FLY, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_MOVE_UNSET_CAN_ADV_FLY, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_MOVE_ENABLE_FULL_SPEED_TURNING, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_MOVE_DISABLE_FULL_SPEED_TURNING, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_MOVE_UNSET_CAN_DRIVE, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleMovementIndex(Packet packet)
         {
             packet.ReadPackedGuid128("MoverGUID");
             packet.ReadInt32("SequenceIndex");
+        }
+
+        [Parser(Opcode.SMSG_MOVE_SET_ADV_FLYING_BANKING_RATE, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_MOVE_SET_ADV_FLYING_PITCHING_RATE_DOWN, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_MOVE_SET_ADV_FLYING_PITCHING_RATE_UP, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_MOVE_SET_ADV_FLYING_TURN_VELOCITY_THRESHOLD, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleMovementIndexSpeedRange(Packet packet)
+        {
+            // Names follow the V5_5 module's HandleMovementIndexSpeedRange;
+            // 3.4.4 wire proven by disassembly (BANKING_RATE case [addr]:
+            // PackedGuid128 + Int32 + 2x Single, both movss-verified;
+            // PITCHING_RATE_UP case [addr] same shape).
+            packet.ReadPackedGuid128("MoverGUID");
+            packet.ReadInt32("SequenceIndex");
+            packet.ReadSingle("SpeedMin");
+            packet.ReadSingle("SpeedMax");
+        }
+
+        [Parser(Opcode.SMSG_MOVE_SET_CAN_DRIVE, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleMoveSetCanDrive(Packet packet)
+        {
+            // Name follows the V5_5/V11 modules' HandleMoveSetCanDrive for the
+            // same opcode; 3.4.4 wire proven by disassembly (case [addr]:
+            // PackedGuid128 + Int32 + Int32, no movss). UNSET_CAN_DRIVE reads
+            // only PackedGuid128 + Int32 and lives on HandleMovementIndex.
+            packet.ReadPackedGuid128("MoverGUID");
+            packet.ReadInt32("SequenceIndex");
+            packet.ReadInt32("DriveCapabilityID");
         }
 
         [Parser(Opcode.SMSG_CONTROL_UPDATE, ClientVersionBuild.V3_4_4_59817)]
@@ -993,21 +1037,68 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadBit("Accept");
         }
 
-        [Parser(Opcode.SMSG_MOVE_APPLY_INERTIA, ClientVersionBuild.V3_4_4_59817)]
+        private static bool IsBefore341Inertia()
+        {
+            // 3.4.0.47168 and 3.4.0.47659 shipped after 3.4.1.47014 numerically
+            // while keeping the older 3.4.0 inertia GUID layout.
+            return ClientVersion.Build == ClientVersionBuild.V3_4_0_47168 ||
+                   (int)ClientVersion.Build == 47659 ||
+                   ClientVersion.RemovedInVersion(ClientVersionBuild.V3_4_1_47014);
+        }
+
+        private static void ReadInertiaId(Packet packet)
+        {
+            if (IsBefore341Inertia())
+                packet.ReadPackedGuid128("InertiaGUID");
+            else
+                packet.ReadUInt32("IntertiaID");
+        }
+
+        [Parser(Opcode.SMSG_MOVE_APPLY_INERTIA, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
         public static void HandleMoveApplyMovementInertia(Packet packet)
         {
             packet.ReadPackedGuid128("MoverGUID");
             packet.ReadUInt32("SequenceIndex");
-            packet.ReadUInt32("IntertiaID");
+            ReadInertiaId(packet);
             packet.ReadUInt32("InertiaLifetimeMs");
         }
 
-        [Parser(Opcode.SMSG_MOVE_REMOVE_INERTIA, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_MOVE_REMOVE_INERTIA, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
         public static void HandleMoveRemoveMovementInertia(Packet packet)
         {
             packet.ReadPackedGuid128("MoverGUID");
             packet.ReadUInt32("SequenceIndex");
-            packet.ReadUInt32("IntertiaID");
+            ReadInertiaId(packet);
+        }
+
+        [Parser(Opcode.SMSG_MOVE_UPDATE_APPLY_INERTIA, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleMoveUpdateApplyMovementInertia(Packet packet)
+        {
+            ReadMovementStats(packet, "MovementStats");
+            ReadInertiaId(packet);
+            packet.ReadUInt32("InertiaInitialLifetimeMs");
+        }
+
+        [Parser(Opcode.SMSG_MOVE_UPDATE_REMOVE_INERTIA, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleMoveUpdateRemoveMovementInertia(Packet packet)
+        {
+            ReadMovementStats(packet, "MovementStats");
+            ReadInertiaId(packet);
+        }
+
+        [Parser(Opcode.SMSG_MOVE_ADD_IMPULSE, ClientBranch.WotLK, ClientVersionBuild.V3_4_1_47014)]
+        public static void HandleMoveAddImpulse(Packet packet)
+        {
+            // Packet is absent from the 3.4.0 binaries (no 0x2E32 case) and from
+            // the V3_4_0_45166 opcode table, so registration on the numerically
+            // late 3.4.0 builds (47168/47659) is inert. Field roles beyond the
+            // binary widths are unproven; no TrinityCore/WPP struct exists for
+            // this opcode, so generic names are used.
+            packet.ReadPackedGuid128("Guid");
+            packet.ReadUInt32("UnkUInt32");
+            packet.ReadSingle("UnkSingle");
+            packet.ReadSingle("UnkSingle_1");
+            packet.ReadSingle("UnkSingle_2");
         }
 
         [Parser(Opcode.CMSG_DISCARDED_TIME_SYNC_ACKS)]
@@ -1028,6 +1119,31 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         [Parser(Opcode.CMSG_WORLD_PORT_RESPONSE)]
         public static void HandleAbortNewWorld(Packet packet)
         {
+        }
+
+        [Parser(Opcode.SMSG_MOVEMENT_ENFORCEMENT_ALERT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleMovementEnforcementAlert(Packet packet)
+        {
+            var messageLength = packet.ReadBits("MessageLength", 12);
+            packet.ReadWoWString("Message", messageLength);
+        }
+
+        [Parser(Opcode.SMSG_GAME_TIME_SET, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleGameTimeSet(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_GAME_TIME_UPDATE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleGameTimeUpdate(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_GAME_SPEED_SET, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleGameSpeedSet(Packet packet)
+        {
+            packet.ReadToEnd();
         }
     }
 }

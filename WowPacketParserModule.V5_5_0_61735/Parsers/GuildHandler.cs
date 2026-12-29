@@ -32,6 +32,10 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             packet.ReadByteE<Gender>("Gender", idx);
             packet.ReadUInt64("GuildClubMemberID", idx);
             packet.ReadByte("RaceID", idx);
+            if ((ClientVersion.Branch == ClientBranch.Classic && ClientVersion.BuildInt >= 63829) ||
+                (ClientVersion.Branch == ClientBranch.TBC && ClientVersion.BuildInt >= 65340) ||
+                (ClientVersion.Branch == ClientBranch.MoP && ClientVersion.BuildInt >= 67849))
+                packet.ReadUInt32("UnkUInt32", idx);
 
             packet.ResetBitReader();
 
@@ -406,12 +410,18 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         public static void HandleGuildNews(Packet packet)
         {
             var count = packet.ReadInt32("NewsCount");
+            var typeIsByte = (ClientVersion.Branch == ClientBranch.Classic && ClientVersion.BuildInt >= 63829) ||
+                             (ClientVersion.Branch == ClientBranch.TBC && ClientVersion.BuildInt >= 65340) ||
+                             (ClientVersion.Branch == ClientBranch.MoP && ClientVersion.BuildInt >= 67849);
 
             for (var i = 0; i < count; ++i)
             {
                 packet.ReadInt32("Id", i);
                 packet.ReadPackedTime("CompletedDate", i);
-                packet.ReadInt32("Type", i);
+                if (typeIsByte)
+                    packet.ReadByte("Type", i);
+                else
+                    packet.ReadInt32("Type", i);
                 packet.ReadInt32("Flags", i);
 
                 for (var j = 0; j < 2; ++j)
@@ -462,6 +472,10 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         public static void HandleGuildRanks(Packet packet)
         {
             var count = packet.ReadUInt32("Count");
+            var tabCount = (ClientVersion.Branch == ClientBranch.Classic && ClientVersion.BuildInt >= 62797) ||
+                           (ClientVersion.Branch == ClientBranch.TBC && ClientVersion.BuildInt >= 65340)
+                ? 6
+                : 8;
 
             for (var i = 0; i < count; ++i)
             {
@@ -470,7 +484,7 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
                 packet.ReadInt32("Flags", i);
                 packet.ReadInt32("WithdrawGoldLimit", i);
 
-                for (var j = 0; j < 8; ++j)
+                for (var j = 0; j < tabCount; ++j)
                 {
                     packet.ReadInt32E<GuildBankRightsFlag>("TabFlags", i, j);
                     packet.ReadInt32("TabWithdrawItemLimit", i, j);
@@ -493,7 +507,15 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
                 packet.ReadUInt32<ItemId>("ItemID", i);
                 packet.ReadUInt32("AchievementLogic", i);
                 var achievementReqCount = packet.ReadInt32("AchievementsRequiredCount", i);
-                packet.ReadUInt64("RaceMask", i);
+                if ((ClientVersion.Branch == ClientBranch.Classic && ClientVersion.BuildInt >= 68808) ||
+                    (ClientVersion.Branch == ClientBranch.TBC && ClientVersion.BuildInt >= 68502) ||
+                    (ClientVersion.Branch == ClientBranch.MoP && ClientVersion.BuildInt >= 67849))
+                {
+                    packet.ReadUInt32("RaceMask", i, 0);
+                    packet.ReadUInt32("RaceMask", i, 1);
+                }
+                else
+                    packet.ReadUInt64("RaceMask", i);
                 packet.ReadInt32("MinGuildLevel", i);
                 packet.ReadInt32("MinGuildRep", i);
                 packet.ReadInt64("Cost", i);
@@ -627,6 +649,48 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
 
                 packet.ReadWoWString("Guild Name", nameLen);
             }
+        }
+
+        [Parser(Opcode.SMSG_QUERY_REALM_GUILD_MASTER_INFO_RESPONSE)]
+        public static void HandleRealmGuildMasterInfoResponse(Packet packet)
+        {
+            packet.ReadUInt32("UnkUInt32");
+            var count = packet.ReadUInt32("Count");
+
+            for (var i = 0; i < count; ++i)
+            {
+                packet.ReadPackedGuid128("UnkGuid", i);
+                var innerCount = packet.ReadUInt32("InnerCount", i);
+
+                packet.ResetBitReader();
+                var unkStringLength = (int)packet.ReadBits("UnkStringLength", 7);
+
+                for (var j = 0; j < innerCount; ++j)
+                {
+                    packet.ReadPackedGuid128("UnkInnerGuid", i, j);
+
+                    packet.ResetBitReader();
+                    var innerStringLength = (int)packet.ReadBits("UnkInnerStringLength", 6);
+                    packet.ReadWoWString("UnkInnerString", innerStringLength, i, j);
+                }
+
+                packet.ReadWoWString("UnkString", unkStringLength, i);
+            }
+        }
+
+        [Parser(Opcode.SMSG_QUERY_GUILD_FOLLOW_INFO_RESPONSE)]
+        public static void HandleGuildFollowInfoResponse(Packet packet)
+        {
+            packet.ReadPackedGuid128("GuildGuid");
+
+            var hasData = packet.ReadBit("HasData");
+            if (!hasData)
+                return;
+
+            var unkStringLength = packet.ReadBits("UnkStringLength", 9);
+            packet.ReadBit("UnkBit");
+            packet.ReadUInt32("UnkUInt32");
+            packet.ReadWoWString("UnkString", unkStringLength);
         }
 
         [Parser(Opcode.SMSG_TURN_IN_PETITION_RESULT)]
@@ -1036,6 +1100,14 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             packet.ReadPackedGuid128("PetitionGuid");
             var length = packet.ReadBits(7);
             packet.ReadWoWString("Name", length);
+        }
+
+        [Parser(Opcode.SMSG_GUILD_CHANGE_NAME_RESULT, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_GUILD_CHANGE_NAME_RESULT, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_GUILD_CHANGE_NAME_RESULT, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleGuildChangeNameResponse(Packet packet)
+        {
+            packet.ReadBit("UnkBool");
         }
 
         [Parser(Opcode.SMSG_GUILD_EVENT_BANK_CONTENTS_CHANGED)]

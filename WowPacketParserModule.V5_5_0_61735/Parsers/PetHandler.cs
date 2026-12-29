@@ -81,13 +81,22 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         [Parser(Opcode.SMSG_PET_TAME_FAILURE)]
         public static void HandlePetTameFailure(Packet packet)
         {
-            packet.ReadByteE<PetTameFailureReason>("Reason");
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V5_5_3_64802) ||
+                ClientVersion.AddedInVersion(ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829))
+                packet.ReadUInt32E<PetTameFailureReason>("Reason");
+            else
+                packet.ReadByteE<PetTameFailureReason>("Reason");
         }
 
         [Parser(Opcode.SMSG_PET_NAME_INVALID)]
         public static void HandlePetNameInvalid(Packet packet)
         {
-            packet.ReadByte("Result");
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V5_5_3_64802) ||
+                ClientVersion.AddedInVersion(ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829))
+                packet.ReadUInt32("Result");
+            else
+                packet.ReadByte("Result");
+
             ReadPetRenameData(packet);
         }
 
@@ -103,7 +112,11 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         public static void HandlePetActionFeedback(Packet packet)
         {
             packet.ReadInt32<SpellId>("SpellID");
-            packet.ReadByteE<PetFeedback>("Response");
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V5_5_3_64802) ||
+                ClientVersion.AddedInVersion(ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829))
+                packet.ReadUInt32E<PetFeedback>("Response");
+            else
+                packet.ReadByteE<PetFeedback>("Response");
         }
 
         [Parser(Opcode.CMSG_SET_PET_SPECIALIZATION)]

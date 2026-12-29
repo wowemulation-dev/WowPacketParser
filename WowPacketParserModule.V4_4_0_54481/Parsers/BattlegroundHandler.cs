@@ -159,6 +159,13 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
             packet.ReadBit("SuspendedQueue");
         }
 
+        [Parser(Opcode.SMSG_BATTLEGROUND_POINTS, ClientBranch.Classic, ClientVersionBuild.V1_15_3_55515, ClientVersionBuild.V1_15_9_69722)]
+        public static void HandleBattlegroundPoints(Packet packet)
+        {
+            packet.ReadInt16("Points");
+            packet.ReadBit("Team");
+        }
+
         [Parser(Opcode.SMSG_BATTLEGROUND_PLAYER_JOINED)]
         [Parser(Opcode.SMSG_BATTLEGROUND_PLAYER_LEFT)]
         public static void HandleBattlegroundPlayerJoined(Packet packet)
@@ -194,10 +201,14 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
             LfgHandler.ReadLfgPlayerQuestReward(packet, "FirstRandomBGLossRewards");
             LfgHandler.ReadLfgPlayerQuestReward(packet, "NthRandomBGWinRewards");
             LfgHandler.ReadLfgPlayerQuestReward(packet, "NthRandomBGLossRewards");
-            LfgHandler.ReadLfgPlayerQuestReward(packet, "RatedBGRewards");
-            LfgHandler.ReadLfgPlayerQuestReward(packet, "Arena2v2Rewards");
-            LfgHandler.ReadLfgPlayerQuestReward(packet, "Arena3v3Rewards");
-            LfgHandler.ReadLfgPlayerQuestReward(packet, "Arena5v5Rewards");
+
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V4_4_0_54558))
+            {
+                LfgHandler.ReadLfgPlayerQuestReward(packet, "RatedBGRewards");
+                LfgHandler.ReadLfgPlayerQuestReward(packet, "Arena2v2Rewards");
+                LfgHandler.ReadLfgPlayerQuestReward(packet, "Arena3v3Rewards");
+                LfgHandler.ReadLfgPlayerQuestReward(packet, "Arena5v5Rewards");
+            }
         }
 
         [Parser(Opcode.SMSG_PVP_MATCH_INITIALIZE)]

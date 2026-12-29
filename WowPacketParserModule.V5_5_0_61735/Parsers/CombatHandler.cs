@@ -54,7 +54,7 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         [Parser(Opcode.SMSG_DUEL_COMPLETE)]
         public static void HandleDuelComplete(Packet packet)
         {
-            packet.ReadBool("Started");
+            packet.ReadBit("Started");
         }
 
         [Parser(Opcode.SMSG_DUEL_WINNER)]
@@ -79,6 +79,7 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         {
             packet.ReadPackedGuid128("TargetGUID");
             packet.ReadBit("Result");
+            packet.ReadBit("UnkBit");
         }
 
         [Parser(Opcode.SMSG_RESET_RANGED_COMBAT_TIMER)]
@@ -187,6 +188,14 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         {
             packet.ReadPackedGuid128("TargetGUID");
             packet.ReadBit("ToTheDeath");
+        }
+
+        [Parser(Opcode.SMSG_CHEAT_IGNORE_DIMISHING_RETURNS, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_CHEAT_IGNORE_DIMISHING_RETURNS, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_CHEAT_IGNORE_DIMISHING_RETURNS, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleCheatIgnoreDiminishingReturns(Packet packet)
+        {
+            packet.ReadBit("UnkBool");
         }
 
         [Parser(Opcode.SMSG_DUEL_OUT_OF_BOUNDS)]

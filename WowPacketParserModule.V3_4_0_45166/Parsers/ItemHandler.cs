@@ -221,7 +221,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadUInt32("DurationLeft");
         }
 
-        [Parser(Opcode.SMSG_QUERY_ITEM_TEXT_RESPONSE, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_QUERY_ITEM_TEXT_RESPONSE)]
         public static void HandleQueryItemTextResponse(Packet packet)
         {
             packet.ReadBit("Valid");
@@ -540,6 +540,36 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         [Parser(Opcode.SMSG_INVENTORY_FULL_OVERFLOW, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleItemZero(Packet packet)
         {
+        }
+
+        [Parser(Opcode.SMSG_SOCKET_GEMS_FAILURE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleSocketGemsFailure(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+        }
+
+        [Parser(Opcode.SMSG_INVENTORY_FIXUP_COMPLETE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleInventoryFixupComplete(Packet packet)
+        {
+            packet.ReadBit("UnkBool_1");
+            packet.ReadBit("UnkBool_2");
+        }
+
+        [Parser(Opcode.SMSG_ADD_ITEM_PASSIVE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleAddItemPassive(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_ITEM_INTERACTION_COMPLETE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleItemInteractionComplete(Packet packet)
+        {
+            // Opcode shifts per patch (0x2873 in 3.4.0, 0x2879 in 3.4.1,
+            // 0x2877 in 3.4.2, 0x2871 in 3.4.3); absent from the 3.4.4/3.4.5
+            // tables and binaries. The client reads one full byte and stores
+            // the top three bits (byte >> 5; 3.4.0 parser [addr]). No
+            // TrinityCore/WPP struct exists (TC master: UNKNOWN_OPCODE).
+            packet.ReadByte("UnkByte");
         }
     }
 }

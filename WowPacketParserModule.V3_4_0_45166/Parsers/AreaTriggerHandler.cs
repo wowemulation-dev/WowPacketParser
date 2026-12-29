@@ -147,5 +147,78 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         public static void HandleCorpseNull(Packet packet)
         {
         }
+
+        public static void ReadAreaTriggerUnattachData(Packet packet, params object[] indexes)
+        {
+            packet.ReadUInt32("UnkUInt32_1", indexes);
+            packet.ReadUInt32("UnkUInt32_2", indexes);
+            var first = packet.ReadByte("UnkByte_1", indexes);
+            var second = packet.ReadByte("UnkByte_2", indexes);
+            var count = ((uint)first << 8) | second;
+            for (var i = 0u; i < count; ++i)
+                packet.ReadVector3("Points", indexes, i);
+        }
+
+        [Parser(Opcode.SMSG_AREA_TRIGGER_RE_SHAPE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleAreaTriggerShape(Packet packet)
+        {
+            packet.ReadPackedGuid128("TriggerGUID");
+            var count1 = packet.ReadUInt32("Count1");
+            var count2 = packet.ReadUInt32("Count2");
+            packet.ReadVector2("UnkVector2");
+            for (var i = 0u; i < count1; ++i)
+                packet.ReadVector2("Vertices1", i);
+            for (var i = 0u; i < count2; ++i)
+                packet.ReadVector2("Vertices2", i);
+        }
+
+        [Parser(Opcode.SMSG_AREA_TRIGGER_UNATTACH, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleAreaTriggerUnattach(Packet packet)
+        {
+            packet.ReadPackedGuid128("TriggerGUID");
+            ReadAreaTriggerUnattachData(packet);
+        }
+
+        [Parser(Opcode.SMSG_AREA_TRIGGER_FORCE_SET_POSITION_AND_FACING, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleAreaTriggerForceSetPositionAndFacingLegacy(Packet packet)
+        {
+            packet.ReadPackedGuid128("TriggerGUID");
+            packet.ReadVector3("Position");
+            packet.ReadSingle("Facing");
+            ReadAreaTriggerUnattachData(packet);
+        }
+
+        [Parser(Opcode.SMSG_AREA_TRIGGER_FORCE_SET_POSITION_AND_FACING, ClientBranch.WotLK, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleAreaTriggerForceSetPositionAndFacing(Packet packet)
+        {
+            packet.ReadPackedGuid128("TriggerGUID");
+            packet.ReadPackedGuid128("Unused_1100");
+            packet.ReadVector3("Position");
+            packet.ReadSingle("Facing");
+            ReadAreaTriggerUnattachData(packet);
+        }
+
+        [Parser(Opcode.SMSG_AREA_TRIGGER_PLAY_SPELL_VISUAL, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleAreaTriggerPlaySpellVisual(Packet packet)
+        {
+            // Field names from the TrinityCore AreaTriggerPlaySpellVisual packet
+            // (AreaTriggerGUID + SpellVisualID); wire shape proven by binary
+            // disassembly at all 12 bounds (0x28FE in 3.4.0-3.4.3, 0x3D0004 in
+            // 3.4.4-3.4.5).
+            packet.ReadPackedGuid128("AreaTriggerGUID");
+            packet.ReadUInt32("SpellVisualID");
+        }
+
+        [Parser(Opcode.SMSG_AREA_TRIGGER_UPDATE_DECAL_PROPERTIES, ClientBranch.WotLK, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleAreaTriggerUpdateDecalProperties(Packet packet)
+        {
+            // Binary case at 0x3D0005 in 3.4.4/3.4.5 reads a single
+            // PackedGuid128 (3.4.4 case [addr]; identical reads at both
+            // bounds of each patch). No TrinityCore/WPP struct exists (TC
+            // master: UNKNOWN_OPCODE); the field name follows the module's
+            // area trigger family convention (TriggerGUID) and the role is
+            // unproven.
+            packet.ReadPackedGuid128("TriggerGUID");
+        }
     }
 }

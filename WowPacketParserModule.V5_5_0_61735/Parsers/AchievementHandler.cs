@@ -121,5 +121,20 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         {
             packet.ReadPackedGuid128("Player");
         }
+
+        [Parser(Opcode.SMSG_SERVER_FIRST_ACHIEVEMENTS, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_SERVER_FIRST_ACHIEVEMENTS, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_SERVER_FIRST_ACHIEVEMENTS, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleServerFirstAchievements(Packet packet)
+        {
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0u; i < count; ++i)
+            {
+                packet.ReadPackedGuid128("Guid", i);
+                packet.ReadUInt32("UnkUInt32", i);
+            }
+            packet.ReadBit("UnkBool_1");
+            packet.ReadBit("UnkBool_2");
+        }
     }
 }

@@ -15,5 +15,6 @@
 
     <ItemGroup>
         <Protobuf Include="PacketStructures\structures.proto" GrpcServices="None" />
+        <Protobuf Include="Protos\bgs.proto" GrpcServices="None" />
     </ItemGroup>
 </Project>

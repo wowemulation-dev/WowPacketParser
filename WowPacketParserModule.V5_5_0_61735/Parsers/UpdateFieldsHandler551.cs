@@ -1834,6 +1834,23 @@ namespace WowPacketParserModule.V5_5_0_61735.UpdateFields.V5_5_1_63311
             return data;
         }
 
+        // Bounded mask extraction across all 5.5.1 builds (63311-63698) proved the five
+        // Player loop-section masks shift by +1 bit starting at build 63449: section gates
+        // 46/72/92/99/132 and entries from 47/73/93/100/133. Builds 63311/63364/63393/63421
+        // keep the original 45/71/91/98/131 layout. Bits 0-44 are unshifted in every build.
+        private static bool UsesShiftedPlayerLoopMasks551()
+        {
+            switch ((int)ClientVersion.Build)
+            {
+                case 63449:
+                case 63538:
+                case 63698:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
         public override IPlayerData ReadUpdatePlayerData(Packet packet, params object[] indexes)
         {
             var data = new PlayerData();
@@ -1993,7 +2010,7 @@ namespace WowPacketParserModule.V5_5_0_61735.UpdateFields.V5_5_1_63311
                 {
                     data.CurrentSpecID = packet.ReadUInt32("CurrentSpecID", indexes);
                 }
-                if (changesMask[27])
+                if (changesMask[28])
                 {
                     data.CurrentCombatTraitConfigSubTreeID = packet.ReadInt32("CurrentCombatTraitConfigSubTreeID", indexes);
                 }
@@ -2068,11 +2085,14 @@ namespace WowPacketParserModule.V5_5_0_61735.UpdateFields.V5_5_1_63311
                     }
                 }
             }
-            if (changesMask[45])
+            // 5.5.1 >= 63449 shifts these five section masks by +1 bit (verified per build:
+            // 63449/63538/63698 gates 46/72/92/99/132, entries from 47/73/93/100/133).
+            var playerLoopMaskShift = UsesShiftedPlayerLoopMasks551() ? 1 : 0;
+            if (changesMask[45 + playerLoopMaskShift])
             {
                 for (var i = 0; i < 25; ++i)
                 {
-                    if (changesMask[46 + i])
+                    if (changesMask[46 + playerLoopMaskShift + i])
                     {
                         if (noQuestLogChangesMask)
                             data.QuestLog[i] = ReadCreateQuestLog(packet, indexes, "QuestLog", i);
@@ -2081,41 +2101,41 @@ namespace WowPacketParserModule.V5_5_0_61735.UpdateFields.V5_5_1_63311
                     }
                 }
             }
-            if (changesMask[71])
+            if (changesMask[71 + playerLoopMaskShift])
             {
                 for (var i = 0; i < 19; ++i)
                 {
-                    if (changesMask[72 + i])
+                    if (changesMask[72 + playerLoopMaskShift + i])
                     {
                         data.VisibleItems[i] = ReadUpdateVisibleItem(packet, indexes, "VisibleItems", i);
                     }
                 }
             }
-            if (changesMask[91])
+            if (changesMask[91 + playerLoopMaskShift])
             {
                 for (var i = 0; i < 6; ++i)
                 {
-                    if (changesMask[92 + i])
+                    if (changesMask[92 + playerLoopMaskShift + i])
                     {
                         data.AvgItemLevel[i] = packet.ReadSingle("AvgItemLevel", indexes, i);
                     }
                 }
             }
-            if (changesMask[98])
+            if (changesMask[98 + playerLoopMaskShift])
             {
                 for (var i = 0; i < 32; ++i)
                 {
-                    if (changesMask[99 + i])
+                    if (changesMask[99 + playerLoopMaskShift + i])
                     {
                         data.ForcedReactions[i] = ReadUpdateZonePlayerForcedReaction(packet, indexes, "ForcedReactions", i);
                     }
                 }
             }
-            if (changesMask[131])
+            if (changesMask[131 + playerLoopMaskShift])
             {
                 for (var i = 0; i < 19; ++i)
                 {
-                    if (changesMask[132 + i])
+                    if (changesMask[132 + playerLoopMaskShift + i])
                     {
                         data.Field_3120[i] = packet.ReadUInt32("Field_3120", indexes, i);
                     }
@@ -5219,10 +5239,13 @@ namespace WowPacketParserModule.V5_5_0_61735.UpdateFields.V5_5_1_63311
         {
             var data = new AreaTriggerData();
             packet.ResetBitReader();
-            var rawChangesMask = new int[1];
-            rawChangesMask[0] = (int)packet.ReadBits(20);
+            var rawChangesMask = new int[2];
+            rawChangesMask[0] = packet.ReadInt32();
+            rawChangesMask[1] = (int)packet.ReadBits(3);
             var changesMask = new BitArray(rawChangesMask);
 
+            var hasTargetRollPitchYaw = false;
+            var hasForcedPositionAndRotation = false;
             packet.ResetBitReader();
             if (changesMask[0])
             {
@@ -5282,14 +5305,111 @@ namespace WowPacketParserModule.V5_5_0_61735.UpdateFields.V5_5_1_63311
                 {
                     data.OrbitPathTarget = packet.ReadPackedGuid128("OrbitPathTarget", indexes);
                 }
+                if (changesMask[19])
+                {
+                    data.RollPitchYaw = packet.ReadVector3("RollPitchYaw", indexes);
+                }
+                if (changesMask[20])
+                {
+                    data.MovementStartTime = packet.ReadUInt32("MovementStartTime", indexes);
+                }
+                if (changesMask[21])
+                {
+                    data.CreationTime = packet.ReadUInt32("CreationTime", indexes);
+                }
+                if (changesMask[22])
+                {
+                    data.ZOffset = packet.ReadSingle("ZOffset", indexes);
+                }
+                if (changesMask[24])
+                {
+                    data.Flags = packet.ReadUInt32("Flags", indexes);
+                }
+                if (changesMask[26])
+                {
+                    data.ScaleCurveId = packet.ReadUInt32("ScaleCurveId", indexes);
+                }
+                if (changesMask[27])
+                {
+                    data.FacingCurveId = packet.ReadUInt32("FacingCurveId", indexes);
+                }
+                if (changesMask[28])
+                {
+                    data.MorphCurveId = packet.ReadUInt32("MorphCurveId", indexes);
+                }
+                if (changesMask[29])
+                {
+                    data.MoveCurveId = packet.ReadUInt32("MoveCurveId", indexes);
+                }
+                if (changesMask[30])
+                {
+                    data.Facing = packet.ReadSingle("Facing", indexes);
+                }
+            }
+            if (changesMask[32])
+            {
+                if (changesMask[33])
+                {
+                    data.PathType = packet.ReadInt32("PathType", indexes);
+                }
+                if (changesMask[34])
+                {
+                    data.ShapeType = packet.ReadByte("ShapeType", indexes);
+                    if (data.ShapeType == 0)
+                    {
+                        data.Sphere = ReadUpdateAreaTriggerSphere(packet, indexes, "Sphere");
+                    }
+                    if (data.ShapeType == 1)
+                    {
+                        data.Box = ReadUpdateAreaTriggerBox(packet, indexes, "Box");
+                    }
+                    if (data.ShapeType == 2 || data.ShapeType == 3 || data.ShapeType == 5 || data.ShapeType == 6)
+                    {
+                        data.Polygon = ReadUpdateAreaTriggerPolygon(packet, indexes, "Polygon");
+                    }
+                    if (data.ShapeType == 4)
+                    {
+                        data.Cylinder = ReadUpdateAreaTriggerCylinder(packet, indexes, "Cylinder");
+                    }
+                }
+            }
+            if (changesMask[0])
+            {
                 if (changesMask[2])
                 {
                     data.ExtraScaleCurve = ReadUpdateScaleCurve(packet, indexes, "ExtraScaleCurve");
                 }
+            }
+            packet.ResetBitReader();
+            if (changesMask[0])
+            {
+                hasTargetRollPitchYaw = packet.ReadBit("HasTargetRollPitchYaw", indexes);
+                hasForcedPositionAndRotation = packet.ReadBit("HasForcedPositionAndRotation", indexes);
+            }
+            packet.ResetBitReader();
+            if (changesMask[0])
+            {
                 if (changesMask[3])
                 {
                     data.OverrideMoveCurveX = ReadUpdateScaleCurve(packet, indexes, "OverrideMoveCurveX");
                 }
+                if (changesMask[23])
+                {
+                    if (hasTargetRollPitchYaw)
+                    {
+                        data.TargetRollPitchYaw = packet.ReadVector3("TargetRollPitchYaw", indexes);
+                    }
+                }
+                if (changesMask[31])
+                {
+                    if (hasForcedPositionAndRotation)
+                    {
+                        data.ForcedPositionAndRotation = ReadUpdateForceSetAreaTriggerPositionAndRotation(packet, indexes, "ForcedPositionAndRotation");
+                    }
+                }
+            }
+            if (changesMask[0])
+            {
                 if (changesMask[4])
                 {
                     data.OverrideMoveCurveY = ReadUpdateScaleCurve(packet, indexes, "OverrideMoveCurveY");
@@ -5298,9 +5418,23 @@ namespace WowPacketParserModule.V5_5_0_61735.UpdateFields.V5_5_1_63311
                 {
                     data.OverrideMoveCurveZ = ReadUpdateScaleCurve(packet, indexes, "OverrideMoveCurveZ");
                 }
-                if (changesMask[19])
+                if (changesMask[25])
                 {
                     data.VisualAnim = ReadUpdateVisualAnim(packet, indexes, "VisualAnim");
+                }
+            }
+            if (changesMask[32])
+            {
+                if (changesMask[33])
+                {
+                    if (data.PathType == 0)
+                    {
+                        data.Spline = ReadUpdateAreaTriggerSplineCalculator(packet, indexes, "Spline");
+                    }
+                    if (data.PathType == 1)
+                    {
+                        data.Orbit = ReadUpdateAreaTriggerOrbit(packet, indexes, "Orbit");
+                    }
                 }
             }
             return data;

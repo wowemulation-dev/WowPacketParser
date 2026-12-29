@@ -185,7 +185,8 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         public static void ReadSpellHealPrediction(Packet packet, params object[] idx)
         {
             packet.ReadInt32("Points", idx);
-            if (ClientVersion.AddedInVersion(ClientVersionBuild.V5_5_3_64802))
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V5_5_3_64802) ||
+                ClientVersion.AddedInVersion(ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829))
                 packet.ReadInt32("Type", idx);
             else
                 packet.ReadByte("Type", idx);
@@ -727,6 +728,57 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             packet.ReadBit("IsPetTalents");
         }
 
+        [Parser(Opcode.SMSG_TALENT_GROUP_ROLE_CHANGED, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_TALENT_GROUP_ROLE_CHANGED, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_TALENT_GROUP_ROLE_CHANGED, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleTalentGroupRoleChanged(Packet packet)
+        {
+            packet.ReadByte("UnkByte_1");
+            packet.ReadByte("UnkByte_2");
+        }
+
+        [Parser(Opcode.SMSG_SPEC_INVOLUNTARILY_CHANGED, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_SPEC_INVOLUNTARILY_CHANGED, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_SPEC_INVOLUNTARILY_CHANGED, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleSpecInvoluntarilyChanged(Packet packet)
+        {
+            packet.ReadBit("UnkBool");
+        }
+
+        [Parser(Opcode.SMSG_ACTIVATE_SOULBIND_FAILED, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_ACTIVATE_SOULBIND_FAILED, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_ACTIVATE_SOULBIND_FAILED, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleActivateSoulbindFailed(Packet packet)
+        {
+            packet.ReadBits("UnkBits", 4);
+            packet.ReadUInt32("UnkUInt32");
+        }
+
+        [Parser(Opcode.SMSG_RESTART_GLOBAL_COOLDOWN, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_RESTART_GLOBAL_COOLDOWN, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_RESTART_GLOBAL_COOLDOWN, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleRestartGlobalCooldown(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+            packet.ReadUInt32("UnkUInt32");
+        }
+
+        [Parser(Opcode.SMSG_RUNE_REGEN_DEBUG, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_RUNE_REGEN_DEBUG, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_RUNE_REGEN_DEBUG, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleRuneRegenDebug(Packet packet)
+        {
+            packet.ReadUInt32("UnkUInt32_1");
+            packet.ReadUInt32("UnkUInt32_2");
+            packet.ReadUInt32("UnkUInt32_3");
+            var count1 = packet.ReadUInt32("Count1");
+            var count2 = packet.ReadUInt32("Count2");
+            for (var i = 0u; i < count1; ++i)
+                packet.ReadUInt32("UnkUInt32_4", i);
+            for (var i = 0u; i < count2; ++i)
+                packet.ReadUInt32("UnkUInt32_5", i);
+        }
+
         [Parser(Opcode.SMSG_COOLDOWN_CHEAT)]
         public static void HandleCooldownCheat(Packet packet)
         {
@@ -757,6 +809,40 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             packet.ReadPackedGuid128("PlayerGUID");
 
             packet.ReadInt32<SpellId>("SpellID");
+
+            if (ProtocolStateChecks.UsesExpandedTradeSkillSchema())
+            {
+                var skillLineCount = packet.ReadInt32("SkillLineCount");
+                var skillRankCount = packet.ReadInt32("SkillRankCount");
+                var skillMaxRankCount = packet.ReadInt32("SkillMaxRankCount");
+                var knownAbilitySpellCount = packet.ReadInt32("KnownAbilitySpellCount");
+                var unkUInt32ArrayCount = packet.ReadInt32("UnkUInt32ArrayCount");
+                var unkUInt16ArrayCount1 = packet.ReadInt32("UnkUInt16ArrayCount1");
+                var unkUInt16ArrayCount2 = packet.ReadInt32("UnkUInt16ArrayCount2");
+
+                for (int i = 0; i < skillLineCount; i++)
+                    packet.ReadInt32("SkillLineIDs", i);
+
+                for (int i = 0; i < skillRankCount; i++)
+                    packet.ReadInt32("SkillRanks", i);
+
+                for (int i = 0; i < skillMaxRankCount; i++)
+                    packet.ReadInt32("SkillMaxRanks", i);
+
+                for (int i = 0; i < knownAbilitySpellCount; i++)
+                    packet.ReadInt32("KnownAbilitySpellIDs", i);
+
+                for (int i = 0; i < unkUInt32ArrayCount; i++)
+                    packet.ReadUInt32("UnkUInt32Array", i);
+
+                for (int i = 0; i < unkUInt16ArrayCount1; i++)
+                    packet.ReadUInt16("UnkUInt16Array1", i);
+
+                for (int i = 0; i < unkUInt16ArrayCount2; i++)
+                    packet.ReadUInt16("UnkUInt16Array2", i);
+
+                return;
+            }
 
             var int4 = packet.ReadInt32("SkillLineCount");
             var int20 = packet.ReadInt32("SkillRankCount");
@@ -811,6 +897,17 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
                 packet.ReadInt32("ItemDisplayID", i);
         }
 
+        [Parser(Opcode.SMSG_SPELL_CATEGORY_COOLDOWN)]
+        public static void HandleSpellCategoryCooldown(Packet packet)
+        {
+            packet.ReadInt32("Category");
+            packet.ReadInt32("Unk1");
+            packet.ReadSingle("Unk2");
+
+            packet.ResetBitReader();
+            packet.ReadBit("Unk3");
+        }
+
         [Parser(Opcode.SMSG_SPELL_COOLDOWN)]
         public static void HandleSpellCooldown(Packet packet)
         {
@@ -832,6 +929,8 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         {
             packet.ReadBit("IsSteal");
             packet.ReadBit("IsBreak");
+            if (ClientVersion.BuildInt >= 67849 && ClientVersion.BuildInt <= 70531)
+                packet.ReadBit("UnkBit");
             packet.ReadPackedGuid128("TargetGUID");
             packet.ReadPackedGuid128("CasterGUID");
             packet.ReadUInt32<SpellId>("DispelledBySpellID");
@@ -1284,9 +1383,18 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
 
             packet.ReadInt32("SpellVisualID");
             packet.ReadSingle("TravelSpeed");
-            packet.ReadUInt16("HitReason");
-            packet.ReadUInt16("MissReason");
-            packet.ReadUInt16("ReflectStatus");
+            if (ProtocolStateChecks.UsesPost553PacketSchemas())
+            {
+                packet.ReadByte("HitReason");
+                packet.ReadByte("MissReason");
+                packet.ReadByte("ReflectStatus");
+            }
+            else
+            {
+                packet.ReadUInt16("HitReason");
+                packet.ReadUInt16("MissReason");
+                packet.ReadUInt16("ReflectStatus");
+            }
 
             packet.ReadSingle("LaunchDelay");
             packet.ReadSingle("MinDuration");
@@ -1343,12 +1451,30 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
                 ReadLearnedSpellInfo(packet, "ClientLearnedSpellData", i);
         }
 
+        private static bool HasTraitGrantedByAuraBit()
+        {
+            return ClientVersion.AddedInVersion(ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829) ||
+                   ClientVersion.AddedInVersion(ClientBranch.TBC, ClientVersionBuild.V2_5_5_65417) ||
+                   ClientVersion.AddedInVersion(ClientBranch.MoP, ClientVersionBuild.V5_5_1_63311);
+        }
+
+        private static bool HasMinActionBarSlot()
+        {
+            return ClientVersion.AddedInVersion(ClientBranch.Classic, ClientVersionBuild.V1_15_9_69722) ||
+                   ClientVersion.AddedInVersion(ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502) ||
+                   ClientVersion.AddedInVersion(ClientBranch.MoP, ClientVersionBuild.V5_5_4_70032);
+        }
+
         [Parser(Opcode.SMSG_LEARNED_SPELLS)]
         public static void HandleLearnedSpells(Packet packet)
         {
             var spellCount = packet.ReadUInt32();
             packet.ReadUInt32("SpecializationID");
+            if (HasMinActionBarSlot())
+                packet.ReadInt32("MinActionBarSlot");
             packet.ReadBit("SuppressMessaging");
+            if (HasTraitGrantedByAuraBit())
+                packet.ReadBit("TraitGrantedByAura");
             packet.ResetBitReader();
 
             for (var i = 0; i < spellCount; ++i)
@@ -1363,6 +1489,8 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
                 packet.ReadUInt32<SpellId>("SpellID");
 
             packet.ReadBit("SuppressMessaging");
+            if (HasTraitGrantedByAuraBit())
+                packet.ReadBit("TraitGrantedByAura");
         }
 
         [Parser(Opcode.SMSG_PET_LEARNED_SPELLS)]
@@ -1376,7 +1504,6 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         }
 
         [Parser(Opcode.SMSG_SPELL_FAILURE)]
-        [Parser(Opcode.SMSG_SPELL_FAILED_OTHER)]
         public static void HandleSpellFailure(Packet packet)
         {
             var spellFail = packet.Holder.SpellFailure = new();
@@ -1385,6 +1512,17 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             spellFail.Spell = (uint)packet.ReadInt32<SpellId>("SpellID");
             packet.ReadInt32("SpellXSpellVisual");
             spellFail.Success = packet.ReadInt16("Reason") == 0;
+        }
+
+        [Parser(Opcode.SMSG_SPELL_FAILED_OTHER)]
+        public static void HandleSpellFailedOther(Packet packet)
+        {
+            var spellFail = packet.Holder.SpellFailure = new();
+            spellFail.Caster = packet.ReadPackedGuid128("CasterUnit");
+            spellFail.CastGuid = packet.ReadPackedGuid128("CastID");
+            spellFail.Spell = packet.ReadUInt32<SpellId>("SpellID");
+            packet.ReadInt32("SpellXSpellVisual");
+            spellFail.Success = packet.ReadByte("Reason") == 0;
         }
 
         [Parser(Opcode.SMSG_ACTIVE_GLYPHS)]

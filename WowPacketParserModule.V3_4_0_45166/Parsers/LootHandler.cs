@@ -245,5 +245,11 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         public static void HandleLootZero(Packet packet)
         {
         }
+
+        [Parser(Opcode.SMSG_BONUS_ROLL_EMPTY, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleBonusRollEmpty(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
     }
 }

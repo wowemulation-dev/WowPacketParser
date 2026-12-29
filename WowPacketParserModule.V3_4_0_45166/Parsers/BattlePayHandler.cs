@@ -56,5 +56,37 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             // No BattlePay support, do not ask
             packet.ReadToEnd();
         }
+
+        [Parser(Opcode.SMSG_CHARACTER_UPGRADE_ABORTED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        [Parser(Opcode.SMSG_CHARACTER_UPGRADE_STARTED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleCharacterUpgradeAbortedStarted(Packet packet)
+        {
+            packet.ReadPackedGuid128("CharacterGUID");
+        }
+
+        [Parser(Opcode.SMSG_CHARACTER_UPGRADE_COMPLETE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_3_51666)]
+        public static void HandleCharacterUpgradeCompleteLegacy(Packet packet)
+        {
+            packet.ReadPackedGuid128("CharacterGUID");
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0u; i < count; ++i)
+                packet.ReadUInt32("Value", i);
+        }
+
+        [Parser(Opcode.SMSG_CHARACTER_UPGRADE_COMPLETE, ClientBranch.WotLK, ClientVersionBuild.V3_4_3_51666, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleCharacterUpgradeComplete343(Packet packet)
+        {
+            packet.ReadPackedGuid128("CharacterGUID");
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0u; i < count; ++i)
+                packet.ReadUInt32("Value", i);
+            packet.ReadBit("UnkBool");
+        }
+
+        [Parser(Opcode.SMSG_CHARACTER_UPGRADE_COMPLETE, ClientBranch.WotLK, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleCharacterUpgradeComplete(Packet packet)
+        {
+            packet.ReadPackedGuid128("CharacterGUID");
+        }
     }
 }

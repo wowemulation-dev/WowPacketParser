@@ -649,9 +649,134 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
 
         [Parser(Opcode.CMSG_REQUEST_RAID_INFO, ClientVersionBuild.V3_4_4_59817)]
         [Parser(Opcode.SMSG_GROUP_DESTROYED, ClientVersionBuild.V3_4_4_59817)]
-        [Parser(Opcode.SMSG_GROUP_UNINVITE, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleGroupNull(Packet packet)
         {
+        }
+
+        [Parser(Opcode.SMSG_GROUP_UNINVITE, ClientBranch.WotLK, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleGroupUninvite(Packet packet)
+        {
+            packet.ReadByte("Reason");
+        }
+
+        [Parser(Opcode.SMSG_SUGGEST_INVITE_INFORM, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleSuggestInviteInform(Packet packet)
+        {
+            var stringLength1 = packet.ReadBits("StringLength_1", 9);
+            var stringLength2 = packet.ReadBits("StringLength_2", 9);
+            packet.ReadWoWString("String_1", stringLength1);
+            packet.ReadWoWString("String_2", stringLength2);
+        }
+
+        [Parser(Opcode.SMSG_GROUP_REQUEST_DECLINE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleGroupRequestDecline(Packet packet)
+        {
+            var nameLength = packet.ReadBits("NameLength", 9);
+            packet.ReadWoWString("Name", nameLength);
+        }
+
+        [Parser(Opcode.SMSG_SUMMON_RAID_MEMBER_VALIDATE_FAILED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleSummonRaidMemberValidateFailed(Packet packet)
+        {
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0u; i < count; ++i)
+            {
+                packet.ReadPackedGuid128("Guid", i);
+                packet.ReadUInt32("UnkUInt32", i);
+            }
+        }
+
+        [Parser(Opcode.SMSG_GROUP_ACTION_THROTTLED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleGroupActionThrottled(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_CHANGE_PLAYER_DIFFICULTY_RESULT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleChangePlayerDifficultyResult(Packet packet)
+        {
+            var result = packet.ReadBits("Result", 4);
+            if (result == 0 || result == 5)
+            {
+                packet.ReadBit("UnkBool");
+                packet.ReadUInt64("UnkUInt64");
+            }
+            else if (result == 11)
+            {
+                packet.ReadUInt32("UnkUInt32_1");
+                packet.ReadUInt32("UnkUInt32_2");
+            }
+            else if (result == 7)
+            {
+                packet.ReadUInt32("UnkUInt32_3");
+            }
+            else if (result == 8)
+            {
+                packet.ReadPackedGuid128("Guid");
+            }
+        }
+
+        [Parser(Opcode.SMSG_CONFIRM_PARTY_INVITE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleConfirmPartyInvite(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid_1");
+            packet.ReadPackedGuid128("Guid_2");
+
+            var count1 = packet.ReadUInt32("Count_1");
+            var count2 = packet.ReadUInt32("Count_2");
+            var count3 = packet.ReadUInt32("Count_3");
+            for (var i = 0u; i < count1; ++i)
+                packet.ReadUInt32("Value_1", i);
+            for (var i = 0u; i < count2; ++i)
+                packet.ReadUInt32("Value_2", i);
+            for (var i = 0u; i < count3; ++i)
+                packet.ReadUInt64("Value_3", i);
+
+            packet.ReadUInt64("UnkUInt64");
+            packet.ReadByte("UnkByte");
+            packet.ReadUInt32("UnkUInt32_1");
+            packet.ReadUInt32("UnkUInt32_2");
+            var modern = ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_4_59817);
+            if (modern)
+            {
+                packet.ReadByte("UnkByte_2");
+                packet.ReadByte("UnkByte_3");
+            }
+            else
+            {
+                packet.ReadUInt32("UnkUInt32_3");
+                packet.ReadByte("UnkByte_2");
+            }
+
+            packet.ResetBitReader();
+            var nameLength = packet.ReadBits("NameLength", 9);
+            packet.ReadBit("Flag_1");
+            packet.ReadBit("Flag_2");
+            packet.ReadBit("Flag_3");
+            packet.ResetBitReader();
+
+            packet.ResetBitReader();
+            var subNameLength = packet.ReadBits("SubNameLength", 9);
+            packet.ReadBit("SubFlag_1");
+            packet.ReadBit("SubFlag_2");
+            packet.ResetBitReader();
+
+            packet.ReadPackedGuid128("Guid_3");
+            packet.ReadUInt32("UnkUInt32_4");
+            packet.ReadUInt64("UnkUInt64_2");
+            if (modern)
+            {
+                packet.ReadByte("UnkByte_4");
+                packet.ReadByte("UnkByte_5");
+            }
+            else
+            {
+                packet.ReadUInt32("UnkUInt32_5");
+                packet.ReadByte("UnkByte_4");
+            }
+
+            packet.ReadWoWString("Name_2", (int)subNameLength);
+            packet.ReadWoWString("Name_1", (int)nameLength);
         }
     }
 }

@@ -35,6 +35,19 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             packet.ReadInt32("Flags", idx);
         }
 
+        [Parser(Opcode.SMSG_ACCOUNT_NOTIFICATIONS_RESPONSE, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_ACCOUNT_NOTIFICATIONS_RESPONSE, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_ACCOUNT_NOTIFICATIONS_RESPONSE, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleAccountNotificationsResponse(Packet packet)
+        {
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0u; i < count; ++i)
+            {
+                packet.ReadUInt64("UnkUInt64_1", i);
+                packet.ReadUInt64("UnkUInt64_2", i);
+            }
+        }
+
         [Parser(Opcode.SMSG_CACHE_INFO)]
         public static void HandleCacheInfo(Packet packet)
         {
@@ -152,6 +165,98 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         [Parser(Opcode.SMSG_LOGOUT_CANCEL_ACK)]
         public static void HandleAccountNull(Packet packet)
         {
+        }
+
+        [Parser(Opcode.SMSG_GET_REMAINING_GAME_TIME_RESPONSE, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_GET_REMAINING_GAME_TIME_RESPONSE, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_GET_REMAINING_GAME_TIME_RESPONSE, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleGetRemainingGameTimeResponse(Packet packet)
+        {
+            packet.ReadUInt32("UnkUInt32_1");
+            packet.ReadUInt32("UnkUInt32_2");
+            packet.ReadBit("UnkBool");
+        }
+
+        [Parser(Opcode.SMSG_GENERATE_SSO_TOKEN_RESPONSE, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_GENERATE_SSO_TOKEN_RESPONSE, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_GENERATE_SSO_TOKEN_RESPONSE, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleGenerateSsoTokenResponse(Packet packet)
+        {
+            packet.ReadUInt32("UnkUInt32_1");
+            packet.ReadUInt32("UnkUInt32_2");
+            packet.ReadUInt64("UnkUInt64_1");
+            packet.ReadUInt64("UnkUInt64_2");
+            var stringLength = packet.ReadBits("StringLength", 7);
+            packet.ReadWoWString("String", stringLength);
+        }
+
+        [Parser(Opcode.SMSG_PLAYER_OPEN_SUBSCRIPTION_INTERSTITIAL, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_PLAYER_OPEN_SUBSCRIPTION_INTERSTITIAL, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_PLAYER_OPEN_SUBSCRIPTION_INTERSTITIAL, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandlePlayerOpenSubscriptionInterstitial(Packet packet)
+        {
+            packet.ReadBits("UnkBits", 2);
+        }
+
+        [Parser(Opcode.SMSG_LIVE_REGION_GET_ACCOUNT_CHARACTER_LIST_RESULT, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_LIVE_REGION_GET_ACCOUNT_CHARACTER_LIST_RESULT, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_LIVE_REGION_GET_ACCOUNT_CHARACTER_LIST_RESULT, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleLiveRegionGetAccountCharacterListResult(Packet packet)
+        {
+            packet.ReadUInt32("UnkUInt32_1");
+            var count = packet.ReadUInt32("Count");
+            packet.ReadBit("UnkBool_1");
+            for (var i = 0u; i < count; ++i)
+            {
+                packet.ReadPackedGuid128("Guid_1", i);
+                packet.ReadPackedGuid128("Guid_2", i);
+                packet.ReadUInt32("UnkUInt32_2", i);
+                packet.ReadByte("UnkByte_1", i);
+                packet.ReadByte("UnkByte_2", i);
+                packet.ReadByte("UnkByte_3", i);
+                packet.ReadByte("UnkByte_4", i);
+                packet.ReadUInt64("UnkUInt64", i);
+                packet.ReadUInt32("UnkUInt32_3", i);
+                packet.ResetBitReader();
+                var stringLength1 = packet.ReadBits("StringLength_1", 6);
+                var stringLength2 = packet.ReadBits("StringLength_2", 9);
+                packet.ReadWoWString("String_1", stringLength1);
+                packet.ReadWoWString("String_2", stringLength2);
+            }
+        }
+
+        [Parser(Opcode.SMSG_ACCOUNT_CONVERSION_STATE_UPDATE, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_ACCOUNT_CONVERSION_STATE_UPDATE, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_ACCOUNT_CONVERSION_STATE_UPDATE, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleAccountConversionStateUpdate(Packet packet)
+        {
+            packet.ReadUInt32("UnkUInt32");
+            packet.ReadBit("UnkBool");
+        }
+
+        [Parser(Opcode.SMSG_UPDATE_GAME_TIME_STATE, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_UPDATE_GAME_TIME_STATE, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_UPDATE_GAME_TIME_STATE, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleUpdateGameTimeState(Packet packet)
+        {
+            packet.ReadUInt32("UnkUInt32_1");
+            packet.ReadUInt32("UnkUInt32_2");
+            packet.ReadUInt32("UnkUInt32_3");
+            packet.ReadBit("UnkBool_1");
+            packet.ReadBit("UnkBool_2");
+            packet.ReadBit("UnkBool_3");
+        }
+
+        [Parser(Opcode.SMSG_ACCOUNT_EXPORT_RESPONSE, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_ACCOUNT_EXPORT_RESPONSE, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_ACCOUNT_EXPORT_RESPONSE, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleAccountExportResponse(Packet packet)
+        {
+            packet.ReadUInt32("UnkUInt32_1");
+            packet.ReadUInt32("UnkUInt32_2");
+            packet.ReadByte("UnkByte");
+            var length = packet.ReadUInt32("DataLength");
+            packet.ReadBytes("Data", (int)length);
         }
     }
 }

@@ -93,9 +93,18 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
             response.TypeFlags = (uint?)creature.TypeFlags ?? 0;
             creature.TypeFlags2 = response.TypeFlags2 = packet.ReadUInt32("Creature Type Flags 2");
 
-            creature.Type = packet.ReadInt32E<CreatureType>("CreatureType");
-            creature.Family = packet.ReadInt32E<CreatureFamily>("CreatureFamily");
-            creature.Rank = packet.ReadInt32E<CreatureRank>("Classification");
+            if (ClientVersion.AddedInVersion(ClientBranch.Classic, ClientVersionBuild.V1_15_7_60000))
+            {
+                creature.Type = packet.ReadByteE<CreatureType>("CreatureType");
+                creature.Family = packet.ReadInt32E<CreatureFamily>("CreatureFamily");
+                creature.Rank = packet.ReadByteE<CreatureRank>("Classification");
+            }
+            else
+            {
+                creature.Type = packet.ReadInt32E<CreatureType>("CreatureType");
+                creature.Family = packet.ReadInt32E<CreatureFamily>("CreatureFamily");
+                creature.Rank = packet.ReadInt32E<CreatureRank>("Classification");
+            }
             creature.PetSpellDataID = packet.ReadUInt32("PetSpellDataId");
             response.Type = (int?)creature.Type ?? 0;
             response.Family = (int?)creature.Family ?? 0;
@@ -359,6 +368,49 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
             var count = packet.ReadUInt32("Count");
             for (var i = 0; i < count; ++i)
                 response.Responses.Add(ReadNameCacheLookupResult(packet, i));
+        }
+
+        [HasSniffData]
+        [Parser(Opcode.SMSG_QUERY_PAGE_TEXT_RESPONSE)]
+        public static void HandlePageTextResponse(Packet packet)
+        {
+            packet.ReadUInt32("PageTextID");
+            packet.ResetBitReader();
+
+            Bit hasData = packet.ReadBit("Allow");
+            if (!hasData)
+                return; // nothing to do
+
+            var pagesCount = packet.ReadInt32("PagesCount");
+
+            for (int i = 0; i < pagesCount; i++)
+            {
+                PageText pageText = new PageText();
+
+                uint entry = packet.ReadUInt32("ID", i);
+                pageText.ID = entry;
+                pageText.NextPageID = packet.ReadUInt32("NextPageID", i);
+
+                pageText.PlayerConditionID = packet.ReadInt32("PlayerConditionID", i);
+                pageText.Flags = packet.ReadByte("Flags", i);
+
+                packet.ResetBitReader();
+                uint textLen = packet.ReadBits(12);
+                pageText.Text = packet.ReadWoWString("Text", textLen, i);
+
+                packet.AddSniffData(StoreNameType.PageText, (int)entry, "QUERY_RESPONSE");
+                Storage.PageTexts.Add(pageText, packet.TimeSpan);
+
+                if (ClientLocale.PacketLocale != LocaleConstant.enUS && pageText.Text != string.Empty)
+                {
+                    PageTextLocale localesPageText = new PageTextLocale
+                    {
+                        ID = pageText.ID,
+                        Text = pageText.Text
+                    };
+                    Storage.LocalesPageText.Add(localesPageText, packet.TimeSpan);
+                }
+            }
         }
 
         [Parser(Opcode.CMSG_QUERY_NPC_TEXT)]

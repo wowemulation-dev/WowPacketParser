@@ -122,5 +122,24 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadInt32("Unk1");
             packet.ReadBits("Unk2", 2);
         }
+
+        [Parser(Opcode.SMSG_SCENARIO_SHOW_CRITERIA, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleScenarioShowCriteria(Packet packet)
+        {
+            packet.ReadBit("ShowCriteria");
+        }
+
+        [Parser(Opcode.SMSG_SCENARIO_UI_UPDATE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleScenarioUiUpdate(Packet packet)
+        {
+            packet.ReadUInt32("UnkUInt32_1");
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0u; i < count; ++i)
+            {
+                packet.ReadUInt32("UnkUInt32_2", i);
+                packet.ResetBitReader();
+                packet.ReadBit("UnkBool", i);
+            }
+        }
     }
 }

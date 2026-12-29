@@ -525,6 +525,35 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             packet.ReadBit("AutoAccept");
         }
 
+        [Parser(Opcode.SMSG_LFG_READY_CHECK_UPDATE, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_LFG_READY_CHECK_UPDATE, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_LFG_READY_CHECK_UPDATE, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleLfgReadyCheckUpdate(Packet packet)
+        {
+            packet.ReadByte("UnkByte_1");
+            packet.ReadByte("UnkByte_2");
+            var count1 = packet.ReadUInt32("Count1");
+            for (var i = 0u; i < count1; ++i)
+                packet.ReadUInt64("UnkUInt64", i);
+            var count2 = packet.ReadUInt32("Count2");
+            packet.ReadBit("UnkBool_1");
+            for (var i = 0u; i < count2; ++i)
+            {
+                packet.ReadPackedGuid128("Guid", i);
+                packet.ResetBitReader();
+                packet.ReadBit("UnkBool_2", i);
+                packet.ReadBit("UnkBool_3", i);
+            }
+        }
+
+        [Parser(Opcode.SMSG_SET_DF_FAST_LAUNCH_RESULT, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_SET_DF_FAST_LAUNCH_RESULT, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_SET_DF_FAST_LAUNCH_RESULT, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleSetDfFastLaunchResult(Packet packet)
+        {
+            packet.ReadBit("UnkBool");
+        }
+
         [Parser(Opcode.SMSG_PARTY_NOTIFY_LFG_LEADER_CHANGE)]
         [Parser(Opcode.SMSG_LFG_DISABLED)]
         [Parser(Opcode.CMSG_REQUEST_LFG_LIST_BLACKLIST)]

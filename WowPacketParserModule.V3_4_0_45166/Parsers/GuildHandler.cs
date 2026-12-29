@@ -116,8 +116,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadPackedGuid128("Player Guid");
         }
 
-        [Parser(Opcode.SMSG_QUERY_GUILD_INFO_RESPONSE, ClientVersionBuild.V3_4_4_59817)]
-        public static void HandleGuildQueryResponse(Packet packet)
+        private static void ReadGuildQueryResponse(Packet packet)
         {
             packet.ReadPackedGuid128("Guild Guid");
 
@@ -148,6 +147,18 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
 
                 packet.ReadWoWString("Guild Name", nameLen);
             }
+        }
+
+        [Parser(Opcode.SMSG_QUERY_GUILD_INFO_RESPONSE, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleGuildQueryResponse(Packet packet)
+        {
+            ReadGuildQueryResponse(packet);
+        }
+
+        [Parser(Opcode.SMSG_QUERY_GUILD_INFO_RESPONSE, ClientVersionBuild.V3_4_0_44832, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleGuildQueryResponseOld(Packet packet)
+        {
+            ReadGuildQueryResponse(packet);
         }
 
         [Parser(Opcode.SMSG_GUILD_ACHIEVEMENT_DELETED, ClientVersionBuild.V3_4_4_59817)]
@@ -683,7 +694,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadInt32E<GuildEmblemError>("Error");
         }
 
-        [Parser(Opcode.SMSG_QUERY_PETITION_RESPONSE, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_QUERY_PETITION_RESPONSE)]
         public static void HandleQueryPetitionResponse(Packet packet)
         {
             packet.ReadInt32("PetitionID");
@@ -1182,6 +1193,180 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         [Parser(Opcode.CMSG_GUILD_REPLACE_GUILD_MASTER, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleGuildZero(Packet packet)
         {
+        }
+
+        [Parser(Opcode.SMSG_GUILD_KNOWN_RECIPES, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleGuildKnownRecipes(Packet packet)
+        {
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0u; i < count; ++i)
+            {
+                packet.ReadUInt32("SkillLineID", i);
+                packet.ReadBytes("SkillBits", 300, i);
+            }
+        }
+
+        [Parser(Opcode.SMSG_GUILD_MOVE_STARTING, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleGuildMoveStarting(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+        }
+
+        [Parser(Opcode.SMSG_GUILD_MOVED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleGuildMoved(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+            var nameLength = packet.ReadByte("NameLength");
+            packet.ReadWoWString("Name", nameLength);
+        }
+
+        [Parser(Opcode.SMSG_GUILD_RESET, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleGuildReset(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+        }
+
+        [Parser(Opcode.SMSG_GUILD_CHANGE_NAME_RESULT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleGuildChangeNameResponse(Packet packet)
+        {
+            packet.ReadBit("UnkBool");
+        }
+
+        [Parser(Opcode.SMSG_GUILD_ITEM_LOOTED_NOTIFY, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleGuildItemLootedNotify(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+            packet.ReadUInt32("UnkUInt32");
+            var stringLength = packet.ReadByte("StringLengthByte") >> 2;
+
+            packet.ReadUInt32("UnkUInt32_1");
+            packet.ReadUInt32("UnkUInt32_2");
+            packet.ReadUInt32("UnkUInt32_3");
+            var hasExtra = (packet.ReadByte("Flags") & 0x80) != 0;
+            var count = packet.ReadByte("ElementCountByte") >> 2;
+            var modernElementOrder = ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_4_59817);
+            for (var i = 0u; i < count; ++i)
+            {
+                if (modernElementOrder)
+                {
+                    packet.ReadByte("UnkByte", i);
+                    packet.ReadUInt32("UnkUInt32_4", i);
+                }
+                else
+                {
+                    packet.ReadUInt32("UnkUInt32_4", i);
+                    packet.ReadByte("UnkByte", i);
+                }
+            }
+
+            if (hasExtra)
+            {
+                packet.ReadByte("ExtraByte");
+                var extraCount = packet.ReadUInt32("ExtraCount");
+                for (var i = 0u; i < extraCount; ++i)
+                    packet.ReadUInt32("ExtraValue", i);
+            }
+
+            packet.ReadWoWString("String", (int)stringLength);
+        }
+
+        [Parser(Opcode.SMSG_LF_GUILD_POST, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleLFGuildPost(Packet packet)
+        {
+            var hasGuildPostData = packet.ReadBit("HasGuildPostData");
+            if (!hasGuildPostData)
+                return;
+
+            packet.ResetBitReader();
+            packet.ReadBit("Active");
+            var commentLength = packet.ReadBits("CommentLength", 10);
+            packet.ResetBitReader();
+
+            packet.ReadInt32("PlayStyle");
+            packet.ReadInt32("Availability");
+            packet.ReadInt32("ClassRoles");
+            packet.ReadInt32("LevelRange");
+            packet.ReadUInt64("SecondsRemaining");
+            packet.ReadWoWString("Comment", (int)commentLength);
+        }
+
+        [Parser(Opcode.SMSG_GUILD_HARDCORE_MEMBER_DEATH, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063)]
+        public static void HandleGuildHardcoreMemberDeath(Packet packet)
+        {
+            // Packet is absent from the 3.4.0/3.4.1 binaries: the 0x29BD slot
+            // there is SMSG_GUILD_MEMBER_RECIPES (moved to 0x29BE in 3.4.2).
+            // 3.4.2 (0x29BD) carries only the GUID; 3.4.3+ (0x29BD in 3.4.3,
+            // 0x480004 in 3.4.4/3.4.5) adds three UInt32 fields and a flag
+            // byte whose bit7 gates a trailing PackedGuid128 and bit6 gates a
+            // trailing Byte (verified by disassembly at [addr] and
+            // [addr]). No TrinityCore/WPP struct exists for the 3.4.x
+            // form (TC master maps the name at 0x470004 with no packet class
+            // in this checkout), so field roles beyond widths are unproven.
+            packet.ReadPackedGuid128("Guid");
+
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_3_51666))
+            {
+                packet.ReadUInt32("UnkUInt32");
+                packet.ReadUInt32("UnkUInt32_1");
+                packet.ReadUInt32("UnkUInt32_2");
+                var flags = packet.ReadByte("Flags");
+
+                if ((flags & 0x80) != 0)
+                    packet.ReadPackedGuid128("UnkGuid");
+                if ((flags & 0x40) != 0)
+                    packet.ReadByte("UnkByte");
+            }
+        }
+
+        [Parser(Opcode.SMSG_GUILD_RENAME_STATUS_UPDATE, ClientVersionBuild.V3_4_5_61815)]
+        public static void HandleGuildRenameStatusUpdate(Packet packet)
+        {
+            // 3.4.5-only: 0x480043 is mapped solely by the V3_4_5_61815 table
+            // (absent from the 3.4.0-3.4.4 tables and from both 3.4.5 binaries'
+            // predecessors). Case [addr] (3.4.5.63697) / [addr]
+            // (3.4.5.61815), binary-verified:
+            // reads two status bytes, then gates the payload on the second
+            // byte's bit 7 (the case initializes its state variable to 0 on
+            // every invocation, so the gate is stateless).
+            //
+            // Payload helper [addr] (63697) / [addr] (61815), both
+            // len 0x14e with identical internal call structure (1x U8 + 2x
+            // BITS + 6x U64 + 2x string reader):
+            //   U8 flags: bit7/bit6 are two boolean fields; the low 6 bits
+            //     seed the bit reader below.
+            //   Two 24-bit length windows from a fixed-offset(2) shift-register
+            // reader (BITS helper [addr] (63697) / [addr]
+            //     (61815)): window1 = prefix(flags.5..flags.0) + 18 stream
+            //     bits, window2 = the next 24 stream bits (the carry continues
+            //     seamlessly). Proven bit-order-identical to Packet.ReadBits
+            //     (100k random comparisons, 0 mismatches).
+            //   6x U64, then two NUL-terminated strings whose lengths are the
+            // two window values (string reader [addr] (63697) /
+            // [addr] (61815): reads len bytes, requires the last byte
+            //     to be NUL, stores len-1 characters).
+            //
+            // Field roles beyond widths are unproven (no struct/name source);
+            // no .pkt capture exists, so this is validated by deterministic
+            // round-trip tests, not wire data.
+            packet.ReadByte("Status1");
+            byte status2 = packet.ReadByte("Status2");
+            if ((status2 & 0x80) == 0)
+                return;
+
+            byte flags = packet.ReadByte("Flags");
+            packet.AddValue("FlagBit7", (byte)(flags >> 7));
+            packet.AddValue("FlagBit6", (byte)((flags >> 6) & 1));
+
+            uint string1Len = (uint)((flags & 0x3F) << 18) | packet.ReadBits(18);
+            uint string2Len = packet.ReadBits(24);
+            packet.AddValue("String1Len", string1Len);
+            packet.AddValue("String2Len", string2Len);
+
+            for (uint i = 0; i < 6; i++)
+                packet.ReadUInt64("UnkUInt64", i);
+
+            packet.ReadBytes("String1", (int)string1Len);
+            packet.ReadBytes("String2", (int)string2Len);
         }
     }
 }

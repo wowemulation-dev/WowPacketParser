@@ -9,6 +9,27 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
 {
     public static class ChatHandler
     {
+        [Parser(Opcode.SMSG_CAUTIONARY_CHANNEL_MESSAGE, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_CAUTIONARY_CHANNEL_MESSAGE, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_CAUTIONARY_CHANNEL_MESSAGE, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleCautionaryChannelMessage(Packet packet)
+        {
+            var stringLength = packet.ReadBits("StringLength", 11);
+            packet.ReadUInt32("UnkUInt32");
+            if (stringLength > 1)
+                packet.ReadBytes("String", (int)stringLength);
+        }
+
+        [Parser(Opcode.SMSG_CHAT_AUTO_RESPONDED, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_CHAT_AUTO_RESPONDED, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_CHAT_AUTO_RESPONDED, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleChatAutoResponded(Packet packet)
+        {
+            packet.ReadBit("UnkBool");
+            var stringLength = packet.ReadBits("StringLength", 11);
+            packet.ReadUInt32("UnkUInt32");
+            packet.ReadWoWString("String", stringLength);
+        }
         public static void ReadChatAddonMessageParams(Packet packet, params object[] indexes)
         {
             packet.ResetBitReader();

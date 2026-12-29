@@ -37,6 +37,16 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             packet.ReadPackedGuid128("SceneObjectGUID");
         }
 
+        [Parser(Opcode.SMSG_SCENE_OBJECT_EVENT, ClientBranch.MoP, ClientVersionBuild.V5_5_0_61735)]
+        [Parser(Opcode.SMSG_SCENE_OBJECT_EVENT, ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829)]
+        [Parser(Opcode.SMSG_SCENE_OBJECT_EVENT, ClientBranch.TBC, ClientVersionBuild.V2_5_6_68502)]
+        public static void HandleSceneObjectEvent(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+            var stringLength = packet.ReadBits("StringLength", 8);
+            packet.ReadWoWString("String", stringLength);
+        }
+
         [Parser(Opcode.SMSG_PLAY_SCENE)]
         public static void HandlePlayScene(Packet packet)
         {

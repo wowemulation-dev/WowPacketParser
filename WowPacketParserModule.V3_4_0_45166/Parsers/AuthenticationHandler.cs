@@ -107,8 +107,13 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             {
                 packet.ReadUInt32("WaitCount");
                 packet.ReadUInt32("WaitTime");
+                var classic = ClientVersion.Branch == ClientBranch.Classic;
+                if (classic && ClientVersion.AddedInVersion(ClientVersionBuild.V1_15_0_52302))
+                    packet.ReadUInt32("AllowedFactionGroupForCharacterCreate");
                 packet.ResetBitReader();
                 packet.ReadBit("HasFCM");
+                if (classic && ClientVersion.AddedInVersion(ClientVersionBuild.V1_15_0_52610))
+                    packet.ReadBit("CanCreateOnlyIfExisting");
             }
         }
 
@@ -130,6 +135,12 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             else
                 packet.ReadBytes("LocalChallenge", 16);
             packet.ReadBytes("Digest", 24);
+        }
+
+        [Parser(Opcode.SMSG_AUTH_FAILED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleAuthFailed(Packet packet)
+        {
+            packet.ReadToEnd();
         }
     }
 }

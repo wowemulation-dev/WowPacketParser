@@ -298,7 +298,8 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             data.Class = packet.ReadByteE<Class>("Class", idx);
             data.Level = packet.ReadByte("Level", idx);
             packet.ReadByte("PvpFaction", idx);
-            packet.ReadInt32("TimerunningSeasonID");
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_4_59817))
+                packet.ReadInt32("TimerunningSeasonID");
 
             data.Name = packet.ReadWoWString("Name", nameLength, idx);
 
@@ -475,7 +476,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadInt32("NumNewPvpTalentSlots");
         }
 
-        [Parser(Opcode.SMSG_BARBER_SHOP_RESULT, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_BARBER_SHOP_RESULT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
         public static void HandleBarberShopResult(Packet packet)
         {
             packet.ReadInt32E<BarberShopResult>("Result");
@@ -867,6 +868,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_INSPECT_HONOR_STATS, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_INSPECT_HONOR_STATS, ClientBranch.Classic)]
         public static void HandleInspectHonorStats(Packet packet)
         {
             packet.ReadPackedGuid128("PlayerGUID");
@@ -931,6 +933,50 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         [Parser(Opcode.CMSG_ENUM_CHARACTERS_DELETED_BY_CLIENT, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleCharNull(Packet packet)
         {
+        }
+
+        [Parser(Opcode.SMSG_UPDATE_CHARACTER_FLAGS, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleUpdateCharacterFlagsLegacy(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+            packet.ResetBitReader();
+            var flags1 = packet.ReadBit("Flags1");
+            var flags2 = packet.ReadBit("Flags2");
+            var flags3 = packet.ReadBit("Flags3");
+            packet.ResetBitReader();
+            if (flags1)
+                packet.ReadUInt32("Flags1Value");
+            if (flags2)
+                packet.ReadUInt32("Flags2Value");
+            if (flags3)
+                packet.ReadUInt32("Flags3Value");
+        }
+
+        [Parser(Opcode.SMSG_UPDATE_CHARACTER_FLAGS, ClientBranch.WotLK, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleUpdateCharacterFlags(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+            packet.ResetBitReader();
+            var flags1 = packet.ReadBit("Flags1");
+            var flags2 = packet.ReadBit("Flags2");
+            var flags3 = packet.ReadBit("Flags3");
+            var flags4 = packet.ReadBit("Flags4");
+            packet.ResetBitReader();
+            if (flags1)
+                packet.ReadUInt32("Flags1Value");
+            if (flags2)
+                packet.ReadUInt32("Flags2Value");
+            if (flags3)
+                packet.ReadUInt32("Flags3Value");
+            if (flags4)
+                packet.ReadUInt32("Flags4Value");
+        }
+
+        [Parser(Opcode.SMSG_PLAYER_CHOICE_CLEAR, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandlePlayerChoiceClear(Packet packet)
+        {
+            packet.ReadUInt32("ChoiceID");
+            packet.ReadBit("UnkBit");
         }
     }
 }

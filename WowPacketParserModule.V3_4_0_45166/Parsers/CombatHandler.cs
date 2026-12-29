@@ -8,6 +8,9 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
     public static class CombatHandler
     {
         [Parser(Opcode.SMSG_ATTACK_START, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_ATTACK_START, ClientBranch.WotLK, ClientVersionBuild.V3_4_3_51666, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_ATTACK_START, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_3_51666)]
+        [Parser(Opcode.SMSG_ATTACK_START, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_2_50063)]
         public static void HandleAttackStartStart(Packet packet)
         {
             packet.ReadPackedGuid128("Attacker Guid");
@@ -23,6 +26,9 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_ATTACK_STOP, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_ATTACK_STOP, ClientBranch.WotLK, ClientVersionBuild.V3_4_3_51666, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_ATTACK_STOP, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_3_51666)]
+        [Parser(Opcode.SMSG_ATTACK_STOP, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_2_50063)]
         public static void HandleAttackStartStop(Packet packet)
         {
             packet.ReadPackedGuid128("Attacker Guid");
@@ -32,22 +38,43 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_ATTACK_SWING_ERROR, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_ATTACK_SWING_ERROR, ClientBranch.WotLK, ClientVersionBuild.V3_4_3_51666, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_ATTACK_SWING_ERROR, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_3_51666)]
+        [Parser(Opcode.SMSG_ATTACK_SWING_ERROR, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_2_50063)]
         public static void HandleAttackSwingError(Packet packet)
         {
             packet.ReadBitsE<AttackSwingErr>("Reason", 3);
         }
 
         [Parser(Opcode.SMSG_BREAK_TARGET, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_BREAK_TARGET, ClientBranch.WotLK, ClientVersionBuild.V3_4_3_51666, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_BREAK_TARGET, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_3_51666)]
+        [Parser(Opcode.SMSG_BREAK_TARGET, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_2_50063)]
         public static void HandleBreakTarget(Packet packet)
         {
             packet.ReadPackedGuid128("UnitGUID");
         }
 
+        [Parser(Opcode.SMSG_COMBAT_EVENT_FAILED, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_COMBAT_EVENT_FAILED, ClientBranch.WotLK, ClientVersionBuild.V3_4_3_51666, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_COMBAT_EVENT_FAILED, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_3_51666)]
+        [Parser(Opcode.SMSG_COMBAT_EVENT_FAILED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_2_50063)]
+        public static void HandleAttackEventFailed(Packet packet)
+        {
+            packet.ReadPackedGuid128("Attacker");
+            packet.ReadPackedGuid128("Victim");
+        }
+
         [Parser(Opcode.SMSG_CAN_DUEL_RESULT, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_CAN_DUEL_RESULT, ClientBranch.WotLK, ClientVersionBuild.V3_4_3_51666, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_CAN_DUEL_RESULT, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_3_51666)]
+        [Parser(Opcode.SMSG_CAN_DUEL_RESULT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_2_50063)]
         public static void HandleCanDuelResult(Packet packet)
         {
             packet.ReadPackedGuid128("TargetGUID");
             packet.ReadBit("Result");
+            if (!ClientVersion.InVersion(ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_2_50063))
+                packet.ReadBit("UnkBit");
         }
 
         [Parser(Opcode.SMSG_CANCEL_AUTO_REPEAT, ClientVersionBuild.V3_4_4_59817)]
@@ -86,9 +113,12 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_DUEL_COMPLETE, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_DUEL_COMPLETE, ClientBranch.WotLK, ClientVersionBuild.V3_4_3_51666, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_DUEL_COMPLETE, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_3_51666)]
+        [Parser(Opcode.SMSG_DUEL_COMPLETE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_2_50063)]
         public static void HandleDuelComplete(Packet packet)
         {
-            packet.ReadBool("Started");
+            packet.ReadBit("Started");
         }
 
         [Parser(Opcode.SMSG_DUEL_COUNTDOWN, ClientVersionBuild.V3_4_4_59817)]
@@ -98,15 +128,22 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_DUEL_REQUESTED, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_DUEL_REQUESTED, ClientBranch.WotLK, ClientVersionBuild.V3_4_3_51666, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_DUEL_REQUESTED, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_3_51666)]
+        [Parser(Opcode.SMSG_DUEL_REQUESTED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_2_50063)]
         public static void HandleDuelRequested(Packet packet)
         {
             packet.ReadPackedGuid128("ArbiterGUID");
             packet.ReadPackedGuid128("RequestedByGUID");
             packet.ReadPackedGuid128("RequestedByWowAccount");
-            packet.ReadBit("ToTheDeath");
+            if (!ClientVersion.InVersion(ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_2_50063))
+                packet.ReadBit("ToTheDeath");
         }
 
         [Parser(Opcode.SMSG_DUEL_WINNER, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_DUEL_WINNER, ClientBranch.WotLK, ClientVersionBuild.V3_4_3_51666, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_DUEL_WINNER, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_3_51666)]
+        [Parser(Opcode.SMSG_DUEL_WINNER, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_2_50063)]
         public static void HandleDuelWinner(Packet packet)
         {
             var beatenNameLength = packet.ReadBits(6);
@@ -124,12 +161,31 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_PVP_CREDIT, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_PVP_CREDIT, ClientBranch.Classic)]
+        [Parser(Opcode.SMSG_PVP_CREDIT, ClientBranch.WotLK, ClientVersionBuild.V3_4_3_51666, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_PVP_CREDIT, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_3_51666)]
+        [Parser(Opcode.SMSG_PVP_CREDIT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_2_50063)]
         public static void HandlePvPCredit(Packet packet)
         {
             packet.ReadInt32("OriginalHonor");
             packet.ReadInt32("Honor");
             packet.ReadPackedGuid128("Target");
-            packet.ReadByte("Rank");
+            if (ClientVersion.Branch == ClientBranch.Classic)
+            {
+                packet.ReadInt32("Rank");
+                packet.ResetBitReader();
+                packet.ReadBit("ForceHonorable");
+                return;
+            }
+            if (ClientVersion.InVersion(ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_3_51666))
+            {
+                packet.ReadInt32("Rank");
+                return;
+            }
+            if (ClientVersion.InVersion(ClientBranch.WotLK, ClientVersionBuild.V3_4_3_51666, ClientVersionBuild.V3_4_4_59817))
+                packet.ReadInt32("Rank");
+            else
+                packet.ReadByte("Rank");
 
             packet.ResetBitReader();
             packet.ReadBit("ForceHonorable");
@@ -175,6 +231,24 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         [Parser(Opcode.CMSG_TOGGLE_PVP, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleCombatNull(Packet packet)
         {
+        }
+
+        [Parser(Opcode.SMSG_CHEAT_IGNORE_DIMISHING_RETURNS, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleCheatIgnoreDiminishingReturns(Packet packet)
+        {
+            packet.ReadBit("UnkBool");
+        }
+
+        [Parser(Opcode.SMSG_FEIGN_DEATH_RESISTED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleFeignDeathResisted(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_FORCED_DEATH_UPDATE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleForcedDeathUpdate(Packet packet)
+        {
+            packet.ReadToEnd();
         }
     }
 }

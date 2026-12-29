@@ -9691,5 +9691,17 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             for (var i = 0u; i < hotfixCount; ++i)
                 packet.ReadInt32("HotfixID", i);
         }
+
+        [Parser(Opcode.SMSG_AVAILABLE_HOTFIXES, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleAvailableHotfixes(Packet packet)
+        {
+            packet.ReadUInt32("VirtualRealmAddress");
+            var hotfixCount = packet.ReadUInt32("HotfixCount");
+            for (var i = 0u; i < hotfixCount; ++i)
+            {
+                packet.ReadUInt32("UniqueID", i);
+                packet.ReadUInt32("PushID", i);
+            }
+        }
     }
 }

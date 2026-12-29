@@ -1,4 +1,4 @@
-using WowPacketParser.Enums;
+﻿using WowPacketParser.Enums;
 using WowPacketParser.Misc;
 using WowPacketParser.Store.Objects;
 
@@ -253,6 +253,42 @@ namespace WowPacketParserModule.Substructures
             return instance;
         }
 
+        private static ItemInstance ReadItemInstance441SevenBit(Packet packet, params object[] indexes)
+        {
+            ItemInstance instance = new ItemInstance();
+            instance.ItemID = packet.ReadInt32<ItemId>("ItemID", indexes);
+            instance.RandomPropertiesSeed = packet.ReadUInt32("RandomPropertiesSeed", indexes);
+            instance.RandomPropertiesID = packet.ReadUInt32("RandomPropertiesID", indexes);
+
+            packet.ResetBitReader();
+            var hasBonuses = packet.ReadBit("HasItemBonus", indexes);
+            packet.ResetBitReader();
+
+            // Modern clients use a 7-bit modification count (byte >> 1) and read modifier before value.
+            var modificationCount = packet.ReadBits(7);
+            packet.ResetBitReader();
+
+            for (var j = 0u; j < modificationCount; ++j)
+            {
+                ItemModifier mod = packet.ReadByteE<ItemModifier>();
+                var value = packet.ReadInt32();
+                packet.AddValue(mod.ToString(), value, indexes);
+                instance.ItemModifier[mod] = value;
+            }
+
+            if (hasBonuses)
+            {
+                instance.Context = packet.ReadByte("Context", indexes);
+
+                var bonusCount = packet.ReadUInt32();
+                instance.BonusListIDs = new uint[bonusCount];
+                for (var j = 0; j < bonusCount; ++j)
+                    instance.BonusListIDs[j] = packet.ReadUInt32("BonusListID", indexes, j);
+            }
+
+            return instance;
+        }
+
         public static ItemInstance ReadItemInstance(Packet packet, params object[] indexes)
         {
             if (ClientVersion.IsWotLKClientVersionBuild(ClientVersion.Build))
@@ -270,11 +306,32 @@ namespace WowPacketParserModule.Substructures
                     return ReadItemInstance251(packet, indexes);
             }
             if (ClientVersion.IsMoPClassicClientVersionBuild(ClientVersion.Build))
-                    return ReadItemInstance441(packet, indexes);
-            if (ClientVersion.AddedInVersion(ClientVersionBuild.V2_5_1_38835) &&
+                return ClientVersion.AddedInVersion(ClientVersionBuild.V5_5_4_70032)
+                    ? ReadItemInstance441SevenBit(packet, indexes)
+                    : ReadItemInstance441(packet, indexes);
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V1_15_0_52146) &&
+                ClientVersion.RemovedInVersion(ClientVersionBuild.V1_15_4_56738))
+                return ReadItemInstance251(packet, indexes);
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V1_15_4_56738) &&
+                ClientVersion.RemovedInVersion(ClientVersionBuild.V1_15_7_60000))
+                return ReadItemInstance441(packet, indexes);
+            if (ClientVersion.Branch == ClientBranch.Classic &&
+                ClientVersion.AddedInVersion(ClientVersionBuild.V1_15_7_60000) &&
+                ClientVersion.RemovedInVersion(ClientVersionBuild.V1_15_9_69722))
+                return ReadItemInstance441(packet, indexes);
+            if (ClientVersion.Branch == ClientBranch.Classic &&
+                ClientVersion.AddedInVersion(ClientVersionBuild.V1_15_9_69722))
+                return ReadItemInstance441SevenBit(packet, indexes);
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V2_5_1_38598) &&
                (ClientVersion.IsBurningCrusadeClassicClientVersionBuild(ClientVersion.Build) ||
                 ClientVersion.IsClassicSeasonOfMasteryClientVersionBuild(ClientVersion.Build)))
+            {
+                if (ClientVersion.AddedInVersion(ClientVersionBuild.V2_5_6_68502))
+                    return ReadItemInstance441SevenBit(packet, indexes);
+                if (ClientVersion.AddedInVersion(ClientVersionBuild.V2_5_5_64796))
+                    return ReadItemInstance441(packet, indexes);
                 return ReadItemInstance251(packet, indexes);
+            }
             if (ClientVersion.RemovedInVersion(ClientVersionBuild.V8_1_5_29683) || ClientVersion.IsClassicVanillaClientVersionBuild(ClientVersion.Build))
                 return ReadItemInstance602(packet, indexes);
             if (ClientVersion.AddedInVersion(ClientVersionBuild.V12_1_0_69214))

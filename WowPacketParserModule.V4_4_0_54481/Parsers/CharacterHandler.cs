@@ -38,7 +38,8 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
             data.Level = packet.ReadByte("Level", idx);
             packet.ReadByte("Unused915", idx);
 
-            if (ClientVersion.AddedInVersion(ClientVersionBuild.V4_4_1_57294))
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V4_4_1_57294) ||
+                ClientVersion.AddedInVersion(ClientBranch.Classic, ClientVersionBuild.V1_15_3_55515))
                 packet.ReadInt32("TimerunningSeasonID");
 
             data.Name = packet.ReadWoWString("Name", nameLength, idx);
@@ -849,6 +850,28 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
 
             for (var i = 0; i < 5; ++i)
                 packet.ReadWoWString("DeclinedName", count[i], i);
+        }
+
+        [Parser(Opcode.SMSG_INSPECT_HONOR_STATS, ClientBranch.Classic, ClientVersionBuild.V1_15_3_55515, ClientVersionBuild.V1_15_9_69722)]
+        public static void HandleInspectHonorStats(Packet packet)
+        {
+            packet.ReadPackedGuid128("PlayerGUID");
+            packet.ReadByte("LifetimeMaxRank");
+            packet.ReadInt16("SessionHK");
+            packet.ReadInt16("SessionDK");
+            packet.ReadInt16("YesterdayHK");
+            packet.ReadInt16("YesterdayDK");
+            packet.ReadInt16("LastWeekHK");
+            packet.ReadInt16("LastWeekDK");
+            packet.ReadInt16("ThisWeekHK");
+            packet.ReadInt16("ThisWeekDK");
+            packet.ReadInt32("LifetimeHK");
+            packet.ReadInt32("LifetimeDK");
+            packet.ReadInt32("YesterdayHonor");
+            packet.ReadInt32("LastWeekHonor");
+            packet.ReadInt32("ThisWeekHonor");
+            packet.ReadInt32("LastweekStanding");
+            packet.ReadByte("RankProgress");
         }
 
         [Parser(Opcode.CMSG_SET_PVP)]

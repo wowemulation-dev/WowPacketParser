@@ -14,6 +14,15 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
 {
     public static class NpcHandler
     {
+        private static bool IsBefore341()
+        {
+            // 3.4.0.47168 and 3.4.0.47659 shipped after 3.4.1.47014 numerically
+            // while keeping the older 3.4.0 gossip layout.
+            return ClientVersion.Build == ClientVersionBuild.V3_4_0_47168 ||
+                   (int)ClientVersion.Build == 47659 ||
+                   ClientVersion.RemovedInVersion(ClientVersionBuild.V3_4_1_47014);
+        }
+
         public static GossipMessageOption ReadGossipOptionsData(uint menuId, WowGuid npcGuid, Packet packet, params object[] idx)
         {
             GossipMessageOption gossipMessageOption = new();
@@ -22,7 +31,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
                 MenuID = menuId
             };
 
-            if (ClientVersion.RemovedInVersion(ClientVersionBuild.V3_4_1_47014))
+            if (IsBefore341())
                 gossipOption.OptionID = gossipMessageOption.OptionIndex = (uint)packet.ReadInt32("OptionID", idx);
             else
                 gossipOption.GossipOptionID = packet.ReadInt32("GossipOptionID", idx);
@@ -34,7 +43,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
                 : packet.ReadUInt32("OptionCost", idx);
             gossipOption.Language = packet.ReadUInt32E<Language>("Language", idx);
 
-            if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_1_47014))
+            if (!IsBefore341())
             {
                 gossipOption.Flags = packet.ReadInt32("Flags", idx);
                 gossipOption.OptionID = gossipMessageOption.OptionIndex = (uint)packet.ReadInt32("OrderIndex", idx);
@@ -47,7 +56,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             bool hasOverrideIconId = false;
             packet.ReadBits("Status", 2, idx);
             hasSpellId = packet.ReadBit();
-            if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_1_47014))
+            if (!IsBefore341())
                 hasOverrideIconId = packet.ReadBit();
 
             uint failureDescriptionLength = 0;
@@ -85,7 +94,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             if (Settings.TargetedDatabase < TargetedDatabase.Shadowlands)
                 gossipOption.FillOptionType(npcGuid);
 
-            if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_1_47014))
+            if (!IsBefore341())
                 Storage.GossipOptionIdToOrderIndexMap.Add((gossipOption.MenuID.GetValueOrDefault(), gossipOption.GossipOptionID.GetValueOrDefault()), gossipOption.OptionID.GetValueOrDefault());
             Storage.GossipMenuOptions.Add((gossipOption.MenuID, gossipOption.OptionID), gossipOption, packet.TimeSpan);
 
@@ -136,7 +145,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             int friendshipFactionID = packet.ReadInt32("FriendshipFactionID");
             CoreParsers.NpcHandler.AddGossipAddon(packetGossip.MenuId, friendshipFactionID, 0, guid, packet.TimeSpan);
 
-            if (ClientVersion.RemovedInVersion(ClientVersionBuild.V3_4_1_47014))
+            if (IsBefore341())
                 gossip.TextID = packetGossip.TextId = (uint)packet.ReadInt32("TextID");
 
             int optionsCount = packet.ReadInt32("GossipOptionsCount");
@@ -144,7 +153,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
 
             bool hasBroadcastTextID = false;
             bool hasBroadcastTextID2 = false;
-            if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_1_47014))
+            if (!IsBefore341())
             {
                 hasBroadcastTextID = packet.ReadBit("HasBroadcastTextID");
                 hasBroadcastTextID2 = packet.ReadBit("HasBroadcastTextID2");
@@ -234,6 +243,8 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadInt32E<QuestFlags>("Flags", idx);
             packet.ReadInt32E<QuestFlagsEx>("FlagsEx", idx);
             packet.ReadInt32E<QuestFlagsEx2>("FlagsEx2", idx);
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_5_61815))
+                packet.ReadInt32E<QuestFlagsEx3>("FlagsEx3", idx);
 
             packet.ResetBitReader();
 
@@ -328,6 +339,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_GOSSIP_COMPLETE, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_GOSSIP_COMPLETE, ClientBranch.Classic, ClientVersionBuild.V1_14_4_51001, ClientVersionBuild.V1_15_0_52146)]
         public static void HandleGossipComplete(Packet packet)
         {
             packet.ReadBit("SuppressSound");
@@ -441,7 +453,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.CMSG_BINDER_ACTIVATE, ClientVersionBuild.V3_4_4_59817)]
-        [Parser(Opcode.SMSG_BINDER_CONFIRM, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_BINDER_CONFIRM, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
         [Parser(Opcode.CMSG_TALK_TO_GOSSIP, ClientVersionBuild.V3_4_4_59817)]
         [Parser(Opcode.CMSG_LIST_INVENTORY, ClientVersionBuild.V3_4_4_59817)]
         [Parser(Opcode.CMSG_TRAINER_LIST, ClientVersionBuild.V3_4_4_59817)]
@@ -480,7 +492,37 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             CoreParsers.NpcHandler.AddGossipNpcOption(gossipNpcOptionID, packet.TimeSpan, true);
         }
 
-        [Parser(Opcode.SMSG_GOSSIP_POI, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_GOSSIP_POI, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_2_50063)]
+        public static void HandleGossipPoiLegacy(Packet packet)
+        {
+            var protoPoi = packet.Holder.GossipPoi = new();
+            PointsOfInterest gossipPOI = new PointsOfInterest();
+
+            gossipPOI.ID = protoPoi.Id = packet.ReadInt32("ID");
+            Vector3 pos = packet.ReadVector3("Coordinates");
+            gossipPOI.PositionX = pos.X;
+            gossipPOI.PositionY = pos.Y;
+            gossipPOI.PositionZ = pos.Z;
+            protoPoi.Coordinates = new Vec2() { X = pos.X, Y = pos.Y };
+            protoPoi.Height = pos.Z;
+
+            gossipPOI.Icon = packet.ReadInt32E<GossipPOIIcon>("Icon");
+            gossipPOI.Importance = protoPoi.Importance = (uint)packet.ReadInt32("Importance");
+            protoPoi.Icon = (uint)gossipPOI.Icon;
+            gossipPOI.WMOGroupID = packet.ReadInt32("WMOGroupID");
+
+            var b0 = packet.ReadByte("FlagsByte0");
+            var b1 = packet.ReadByte("FlagsByte1");
+            var b2 = packet.ReadByte("FlagsByte2");
+            gossipPOI.Flags = protoPoi.Flags = (uint)((b0 << 6) | (b1 >> 2));
+            var nameLength = ((b1 & 0x3) << 4) | (b2 >> 4);
+            gossipPOI.Name = protoPoi.Name = packet.ReadWoWString("Name", nameLength);
+
+            Storage.GossipPOIs.Add(gossipPOI, packet.TimeSpan);
+            CoreParsers.NpcHandler.UpdateTempGossipOptionActionPOI(packet.TimeSpan, gossipPOI.ID);
+        }
+
+        [Parser(Opcode.SMSG_GOSSIP_POI, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063)]
         public static void HandleGossipPoi(Packet packet)
         {
             var protoPoi = packet.Holder.GossipPoi = new();
@@ -565,10 +607,84 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_GOSSIP_QUEST_UPDATE, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_GOSSIP_QUEST_UPDATE, ClientBranch.WotLK, ClientVersionBuild.V3_4_3_51505, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_GOSSIP_QUEST_UPDATE, ClientBranch.Classic, ClientVersionBuild.V1_15_0_52146, ClientVersionBuild.V1_15_3_55515)]
         public static void HandleGossipQuestUpdate(Packet packet)
         {
             packet.ReadPackedGuid128("GossipGUID");
-            ReadGossipQuestTextData344(packet);
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_4_59817))
+                ReadGossipQuestTextData344(packet);
+            else
+                ReadGossipQuestTextData(packet);
+        }
+
+        [Parser(Opcode.SMSG_ADVENTURE_MAP_OPEN_NPC, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleAdventureMapOpenNpc(Packet packet)
+        {
+            packet.ReadPackedGuid128("NpcGUID");
+            packet.ReadInt32("UiMapID");
+        }
+
+        [Parser(Opcode.SMSG_WORLD_MAP_OPEN_NPC, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleWorldMapOpenNPC(Packet packet)
+        {
+            packet.ReadPackedGuid128("NpcGUID");
+            packet.ReadInt32("UiMapID");
+        }
+
+        [Parser(Opcode.SMSG_CHROMIE_TIME_OPEN_NPC, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleChromieTimeOpenNpc(Packet packet)
+        {
+            packet.ReadPackedGuid128("GUID");
+        }
+
+        [Parser(Opcode.SMSG_CHROMIE_TIME_SELECT_EXPANSION_SUCCESS, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleChromieTimeSelectExpansionSuccess(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_COVENANT_PREVIEW_OPEN_NPC, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleGarrisonCovenantPreviewOpenNpc(Packet packet)
+        {
+            packet.ReadPackedGuid128("NpcGUID");
+            packet.ReadInt32("CovenantID");
+        }
+
+        [Parser(Opcode.SMSG_ISLANDS_MISSION_NPC, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleIslandsMissionNPC(Packet packet)
+        {
+            packet.ReadPackedGuid128("QueueNPCGuid");
+        }
+
+        [Parser(Opcode.SMSG_RUNEFORGE_LEGENDARY_CRAFTING_OPEN_NPC, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleRuneforgeLegendaryCraftingOpenNpc(Packet packet)
+        {
+            packet.ReadPackedGuid128("GUID");
+            packet.ReadBit("IsUpgrade");
+
+            CoreParsers.NpcHandler.LastGossipOption.Reset();
+            CoreParsers.NpcHandler.TempGossipOptionPOI.Reset();
+        }
+
+        [Parser(Opcode.SMSG_AZERITE_RESPEC_NPC, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleAzeriteRespecNPC(Packet packet)
+        {
+            packet.ReadPackedGuid128("ReforgerGUID");
+        }
+
+        [Parser(Opcode.SMSG_UI_ITEM_INTERACTION_NPC, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleUIItemInteractionNPC(Packet packet)
+        {
+            packet.ReadPackedGuid128("NpcGUID");
+            packet.ReadUInt32("UnkUInt32_1");
+            packet.ReadUInt32("UnkUInt32_2");
+        }
+
+        [Parser(Opcode.SMSG_OPEN_HEART_FORGE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleOpenHeartForge(Packet packet)
+        {
+            packet.ReadPackedGuid128("GUID");
         }
     }
 }

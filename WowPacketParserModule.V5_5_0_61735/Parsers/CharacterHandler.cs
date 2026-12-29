@@ -287,6 +287,32 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
 
         public static void ReadPVPBracketData(Packet packet, params object[] idx)
         {
+            if (ProtocolStateChecks.UsesPre1158ClassicSchemas())
+            {
+                packet.ReadByte("Bracket", idx);
+                packet.ReadInt32("Unused3", idx);
+                packet.ReadInt32("Rating", idx);
+                packet.ReadInt32("Rank", idx);
+                packet.ReadInt32("WeeklyPlayed", idx);
+                packet.ReadInt32("WeeklyWon", idx);
+                packet.ReadInt32("SeasonPlayed", idx);
+                packet.ReadInt32("SeasonWon", idx);
+                packet.ReadInt32("WeeklyBestRating", idx);
+                packet.ReadInt32("SeasonBestRating", idx);
+                packet.ReadInt32("PvpTierID", idx);
+                packet.ReadInt32("WeeklyBestWinPvpTierID", idx);
+                packet.ReadInt32("Unused1", idx);
+                packet.ReadInt32("Unused2", idx);
+                packet.ReadInt32("RoundsSeasonPlayed", idx);
+                packet.ReadInt32("RoundsSeasonWon", idx);
+                packet.ReadInt32("RoundsWeeklyPlayed", idx);
+                packet.ReadInt32("RoundsWeeklyWon", idx);
+
+                packet.ResetBitReader();
+                packet.ReadBit("Disqualified", idx);
+                return;
+            }
+
             packet.ResetBitReader();
             packet.ReadByte("Bracket", idx);
             packet.ReadInt32("RatingID", idx);
@@ -430,9 +456,19 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         public static void HandleInspectResult(Packet packet)
         {
             ReadPlayerModelDisplayInfo(packet, "DisplayInfo");
-            var glyphCount = packet.ReadUInt32("GlyphsCount");
-            var talentCount = packet.ReadUInt32("TalentsCount");
-            var pvpTalentCount = packet.ReadUInt32("PvpTalentsCount");
+            uint glyphCount = 0;
+            uint talentCount = 0;
+            uint pvpTalentCount;
+            if (ProtocolStateChecks.UsesPre1158ClassicSchemas())
+            {
+                pvpTalentCount = packet.ReadUInt32("PvpTalentsCount");
+            }
+            else
+            {
+                glyphCount = packet.ReadUInt32("GlyphsCount");
+                talentCount = packet.ReadUInt32("TalentsCount");
+                pvpTalentCount = packet.ReadUInt32("PvpTalentsCount");
+            }
             packet.ReadInt32("ItemLevel");
             packet.ReadByte("LifetimeMaxRank");
             packet.ReadUInt16("TodayHK");
@@ -511,7 +547,10 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         [Parser(Opcode.SMSG_CHAR_CUSTOMIZE_FAILURE)]
         public static void HandleServerCharCustomizeResult(Packet packet)
         {
-            packet.ReadByte("Result");
+            if (ProtocolStateChecks.UsesPost553PacketSchemas())
+                packet.ReadUInt32("Result");
+            else
+                packet.ReadByte("Result");
             packet.ReadPackedGuid128("Guid");
         }
 
@@ -559,14 +598,20 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         [Parser(Opcode.SMSG_CREATE_CHAR)]
         public static void HandleCreateChar(Packet packet)
         {
-            packet.ReadByteE<ResponseCode>("Response");
+            if (ProtocolStateChecks.UsesPost553PacketSchemas())
+                packet.ReadUInt32E<ResponseCode>("Response");
+            else
+                packet.ReadByteE<ResponseCode>("Response");
             packet.ReadPackedGuid128("GUID");
         }
 
         [Parser(Opcode.SMSG_DELETE_CHAR)]
         public static void HandleDeleteChar(Packet packet)
         {
-            packet.ReadByteE<ResponseCode>("Response");
+            if (ProtocolStateChecks.UsesPost553PacketSchemas())
+                packet.ReadUInt32E<ResponseCode>("Response");
+            else
+                packet.ReadByteE<ResponseCode>("Response");
         }
 
         [Parser(Opcode.SMSG_STAND_STATE_UPDATE)]
@@ -601,7 +646,10 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         [Parser(Opcode.SMSG_CHARACTER_RENAME_RESULT)]
         public static void HandleServerCharRename(Packet packet)
         {
-            packet.ReadByte("Result");
+            if (ProtocolStateChecks.UsesPost553PacketSchemas())
+                packet.ReadUInt32("Result");
+            else
+                packet.ReadByte("Result");
 
             packet.ResetBitReader();
             var hasGuid = packet.ReadBit("HasGuid");
@@ -616,7 +664,12 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         [Parser(Opcode.SMSG_CHAR_FACTION_CHANGE_RESULT)]
         public static void HandleCharFactionChangeResult(Packet packet)
         {
-            packet.ReadByte("Result");
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V5_5_3_64802) ||
+                ClientVersion.AddedInVersion(ClientBranch.Classic, ClientVersionBuild.V1_15_8_63829))
+                packet.ReadUInt32("Result");
+            else
+                packet.ReadByte("Result");
+
             packet.ReadPackedGuid128("Guid");
 
             packet.ResetBitReader();
@@ -640,6 +693,9 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         [Parser(Opcode.SMSG_UPDATE_CHARACTER_FLAGS)]
         public static void HandleUpdateCharacterFlags(Packet packet)
         {
+            if (ProtocolStateChecks.UsesUpdateCharacterFlagsGuid())
+                packet.ReadPackedGuid128("Guid");
+
             var flags1 = packet.ReadBit();
             var flags2 = packet.ReadBit();
             var flags3 = packet.ReadBit();
@@ -895,6 +951,17 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         }
 
         [Parser(Opcode.SMSG_PLAYER_CHOICE_CLEAR)]
+        public static void HandlePlayerChoiceClear(Packet packet)
+        {
+            if (ClientVersion.Branch == ClientBranch.MoP &&
+                ClientVersion.BuildInt >= (int)ClientVersionBuild.V5_5_3_64802 &&
+                ClientVersion.BuildInt <= (int)ClientVersionBuild.V5_5_3_67509)
+            {
+                packet.ReadUInt32("ChoiceID");
+                packet.ReadBit("UnkBit");
+            }
+        }
+
         [Parser(Opcode.SMSG_SHOW_NEUTRAL_PLAYER_FACTION_SELECT_UI)]
         [Parser(Opcode.CMSG_CONFIRM_BARBERS_CHOICE)]
         [Parser(Opcode.CMSG_ENUM_CHARACTERS)]

@@ -8,6 +8,12 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
     {
         public static void ReadMailListEntry(Packet packet, params object[] idx)
         {
+            if (ClientVersion.RemovedInVersion(ClientVersionBuild.V3_4_3_51505))
+            {
+                ReadMailListEntryLegacy(packet, idx);
+                return;
+            }
+
             packet.ReadUInt64("MailID");
             MailType senderType = packet.ReadUInt32E<MailType>("SenderType", idx);
             packet.ReadInt64("Cod", idx);
@@ -47,10 +53,62 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadWoWString("Body", bodyLen, idx);
         }
 
+        public static void ReadMailListEntryLegacy(Packet packet, params object[] idx)
+        {
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_2_50063))
+                packet.ReadUInt64("MailID");
+            else
+                packet.ReadUInt32("MailID");
+
+            packet.ReadByte("SenderType", idx);
+            packet.ReadInt64("Cod", idx);
+            packet.ReadInt32("StationeryID", idx);
+            packet.ReadInt64("SentMoney", idx);
+            packet.ReadInt32("Flags", idx);
+            packet.ReadSingle("DaysLeft", idx);
+            packet.ReadInt32("MailTemplateID", idx);
+            var attachmentsCount = packet.ReadInt32("AttachmentsCount", idx);
+
+            for (var i = 0; i < attachmentsCount; ++i)
+                ReadMailAttachedItemLegacy(packet, idx, i, "MailAttachedItem");
+
+            packet.ResetBitReader();
+            var hasSenderCharacter = packet.ReadBit("HasSenderCharacter", idx);
+            var hasAltSenderID = packet.ReadBit("HasAltSenderID", idx);
+            var subjectLen = packet.ReadBits(8);
+            var bodyLen = packet.ReadBits(13);
+            packet.ResetBitReader();
+
+            if (hasSenderCharacter)
+                packet.ReadPackedGuid128("SenderCharacter", idx);
+
+            if (hasAltSenderID)
+                packet.ReadInt32("AltSenderID", idx);
+
+            packet.ReadWoWString("Subject", subjectLen, idx);
+            packet.ReadWoWString("Body", bodyLen, idx);
+        }
+
+        public static void ReadMailAttachedItemLegacy(Packet packet, params object[] idx)
+        {
+            packet.ReadByte("Position", idx);
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_2_50063))
+                packet.ReadUInt64("AttachID");
+            else
+                packet.ReadUInt32("AttachID");
+
+            ReadMailAttachedItemFields(packet, idx);
+        }
+
         public static void ReadMailAttachedItem(Packet packet, params object[] idx)
         {
             packet.ReadByte("Position", idx);
             packet.ReadUInt64("AttachID");
+            ReadMailAttachedItemFields(packet, idx);
+        }
+
+        private static void ReadMailAttachedItemFields(Packet packet, params object[] idx)
+        {
             packet.ReadInt32("Count", idx);
             packet.ReadInt32("Charges", idx);
             packet.ReadInt32("MaxDurability", idx);
@@ -106,7 +164,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadInt32("QtyInInventory");
         }
 
-        [Parser(Opcode.SMSG_MAIL_LIST_RESULT, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_MAIL_LIST_RESULT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
         public static void HandleMailListResult(Packet packet)
         {
             var mailsCount = packet.ReadInt32("MailsCount");

@@ -123,7 +123,8 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             var hasAmmoDisplayId = packet.ReadBit("HasAmmoDisplayId", idx);
             var hasAmmoInventoryType = packet.ReadBit("HasAmmoInventoryType", idx);
 
-            if (ClientVersion.RemovedInVersion(ClientVersionBuild.V3_4_3_51505))
+            var classic1144 = ClientVersion.InVersion(ClientBranch.Classic, ClientVersionBuild.V1_14_4_51001, ClientVersionBuild.V1_15_0_52146);
+            if (ClientVersion.RemovedInVersion(ClientVersionBuild.V3_4_3_51505) || classic1144)
                 for (var i = 0; i < missStatusCount; ++i)
                     V6_0_2_19033.Parsers.SpellHandler.ReadSpellMissStatus(packet, idx, "MissStatus", i);
 
@@ -135,7 +136,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             for (var i = 0; i < missTargetsCount; ++i)
                 packetSpellData.MissedTargets.Add(packet.ReadPackedGuid128("MissTarget", idx, i));
 
-            if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_3_51505))
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_3_51505) && !classic1144)
                 for (var i = 0; i < missStatusCount; ++i)
                     ReadSpellMissStatus(packet, idx, "MissStatus", i);
 
@@ -550,7 +551,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
                 packet.ReadInt32("TraitDefinitionID", indexes);
         }
 
-        [Parser(Opcode.SMSG_LEARNED_SPELLS, ClientVersionBuild.V3_4_3_51505)]
+        [Parser(Opcode.SMSG_LEARNED_SPELLS, ClientVersionBuild.V3_4_2_50063)]
         public static void HandleLearnedSpells(Packet packet)
         {
             var spellCount = packet.ReadUInt32();
@@ -600,6 +601,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_CANCEL_SPELL_VISUAL, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_CANCEL_SPELL_VISUAL, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleCancelSpellVisual(Packet packet)
         {
             packet.ReadPackedGuid128("Source");
@@ -607,6 +609,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_CANCEL_SPELL_VISUAL_KIT, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_CANCEL_SPELL_VISUAL_KIT, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleCancelSpellVisualKit(Packet packet)
         {
             packet.ReadPackedGuid128("Source");
@@ -615,6 +618,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_SEND_KNOWN_SPELLS, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_SEND_KNOWN_SPELLS, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleSendKnownSpells(Packet packet)
         {
             packet.ReadBit("InitialLogin");
@@ -629,6 +633,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_SEND_UNLEARN_SPELLS, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_SEND_UNLEARN_SPELLS, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleSendUnlearnSpells(Packet packet)
         {
             var unleanrSpells = packet.ReadUInt32("UnlearnSpellsCount");
@@ -639,6 +644,8 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
 
         [Parser(Opcode.SMSG_REFRESH_SPELL_HISTORY, ClientVersionBuild.V3_4_4_59817)]
         [Parser(Opcode.SMSG_SEND_SPELL_HISTORY, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_REFRESH_SPELL_HISTORY, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_SEND_SPELL_HISTORY, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleSendSpellHistory(Packet packet)
         {
             var int4 = packet.ReadInt32("SpellHistoryEntryCount");
@@ -776,6 +783,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_SPELL_CHANNEL_UPDATE, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_SPELL_CHANNEL_UPDATE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleSpellChannelUpdate(Packet packet)
         {
             packet.ReadPackedGuid128("CasterGUID");
@@ -783,6 +791,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_SPELL_DISPELL_LOG, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_SPELL_DISPELL_LOG, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleSpellDispelLog(Packet packet)
         {
             packet.ReadBit("IsSteal");
@@ -806,6 +815,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_PLAY_SPELL_VISUAL_KIT, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_PLAY_SPELL_VISUAL_KIT, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleCastVisualKit(Packet packet)
         {
             var playSpellVisualKit = packet.Holder.PlaySpellVisualKit = new();
@@ -817,6 +827,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_SPELL_DELAYED, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_SPELL_DELAYED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleSpellDelayed(Packet packet)
         {
             packet.ReadPackedGuid128("Caster");
@@ -824,6 +835,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_SPELL_PREPARE, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_SPELL_PREPARE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
         public static void SpellPrepare(Packet packet)
         {
             packet.ReadPackedGuid128("ClientCastID");
@@ -845,12 +857,14 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_RESYNC_RUNES, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_RESYNC_RUNES, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleResyncRunes(Packet packet)
         {
             ReadRuneData(packet, "RuneData");
         }
 
         [Parser(Opcode.SMSG_CONVERT_RUNE, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_CONVERT_RUNE, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleConvertRune(Packet packet)
         {
             ReadRuneData(packet, "RuneData");
@@ -905,12 +919,16 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_CLEAR_TARGET, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_CLEAR_TARGET, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_2_50063)]
+        [Parser(Opcode.SMSG_CLEAR_TARGET, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_3_51666)]
+        [Parser(Opcode.SMSG_CLEAR_TARGET, ClientBranch.WotLK, ClientVersionBuild.V3_4_3_51666, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleClearTarget(Packet packet)
         {
             packet.ReadPackedGuid128("Guid");
         }
 
         [Parser(Opcode.SMSG_DISPEL_FAILED, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_DISPEL_FAILED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleDispelFailed(Packet packet)
         {
             packet.ReadPackedGuid128("CasterGUID");
@@ -997,6 +1015,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_PET_CAST_FAILED, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_PET_CAST_FAILED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
         public static void HandlePetCastFailed(Packet packet)
         {
             var spellFail = packet.Holder.SpellCastFailed = new();
@@ -1015,13 +1034,15 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_PLAY_ORPHAN_SPELL_VISUAL, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_PLAY_ORPHAN_SPELL_VISUAL, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_4_59817)]
         public static void HandlePlayOrphanSpellVisual(Packet packet)
         {
             packet.ReadVector3("SourceLocation");
             packet.ReadVector3("SourceOrientation");
             packet.ReadVector3("TargetLocation");
             packet.ReadPackedGuid128("Target");
-            packet.ReadPackedGuid128("TargetTransport");
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_4_4_59817))
+                packet.ReadPackedGuid128("TargetTransport");
             packet.ReadInt32("SpellVisualID");
             packet.ReadSingle("TravelSpeed");
             packet.ReadSingle("LaunchDelay");
@@ -1030,6 +1051,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_PLAY_SPELL_VISUAL, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_PLAY_SPELL_VISUAL, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleCastVisual(Packet packet)
         {
             packet.ReadPackedGuid128("Source");
@@ -1077,6 +1099,8 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
 
         [Parser(Opcode.SMSG_SET_FLAT_SPELL_MODIFIER, ClientVersionBuild.V3_4_4_59817)]
         [Parser(Opcode.SMSG_SET_PCT_SPELL_MODIFIER, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_SET_FLAT_SPELL_MODIFIER, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_SET_PCT_SPELL_MODIFIER, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleSetSpellModifierFlat(Packet packet)
         {
             var modCount = packet.ReadUInt32("SpellModifierCount");
@@ -1104,7 +1128,31 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadBit("IsPet");
         }
 
+        [Parser(Opcode.SMSG_CATEGORY_COOLDOWN, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_2_50063)]
+        public static void HandleCategoryCooldown(Packet packet)
+        {
+            var count = packet.ReadInt32("CategoryCooldownCount");
+            for (var i = 0; i < count; ++i)
+            {
+                packet.ReadInt32("CategoryCooldown", i);
+                packet.ReadInt32("Cooldown", i);
+            }
+        }
+
+        [Parser(Opcode.SMSG_SPELL_CATEGORY_COOLDOWN, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_SPELL_CATEGORY_COOLDOWN, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleSpellCategoryCooldown(Packet packet)
+        {
+            packet.ReadInt32("Category");
+            packet.ReadInt32("Unk1");
+            packet.ReadSingle("Unk2");
+
+            packet.ResetBitReader();
+            packet.ReadBit("Unk3");
+        }
+
         [Parser(Opcode.SMSG_SPELL_COOLDOWN, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_SPELL_COOLDOWN, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleSpellCooldown(Packet packet)
         {
             var guid = packet.ReadPackedGuid128("Caster");
@@ -1128,6 +1176,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_SUPERCEDED_SPELLS, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_SUPERCEDED_SPELLS, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleSupercededSpells(Packet packet)
         {
             var spellCount = packet.ReadUInt32();
@@ -1158,6 +1207,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_UNLEARNED_SPELLS, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_UNLEARNED_SPELLS, ClientBranch.WotLK, ClientVersionBuild.V3_4_2_50063, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleUnlearnedSpells(Packet packet)
         {
             var count = packet.ReadInt32("UnlearnedSpellCount");
@@ -1273,8 +1323,16 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
                 Substructures.MovementHandler.ReadMovementStats(packet, "Status");
         }
 
+        [Parser(Opcode.SMSG_AURA_POINTS_DEPLETED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleAuraPointsDepleted340(Packet packet)
+        {
+            packet.ReadPackedGuid128("Unit");
+            packet.ReadByte("Slot");
+            packet.ReadByte("EffectIndex");
+        }
+
         [Parser(Opcode.SMSG_AURA_POINTS_DEPLETED, ClientVersionBuild.V3_4_4_59817)]
-        public static void HandleAuraPointsDepleted(Packet packet)
+        public static void HandleAuraPointsDepleted344(Packet packet)
         {
             packet.ReadPackedGuid128("Unit");
             packet.ReadUInt16("Slot");
@@ -1381,6 +1439,108 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         [Parser(Opcode.SMSG_PET_CLEAR_SPELLS)]
         public static void HandleSpellNull(Packet packet)
         {
+        }
+
+        [Parser(Opcode.SMSG_DISMOUNT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleDismount(Packet packet)
+        {
+            packet.ReadPackedGuid128("Guid");
+        }
+
+        [Parser(Opcode.SMSG_DISMOUNT_RESULT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleDismountResult(Packet packet)
+        {
+            packet.ReadToEnd();
+        }
+
+        [Parser(Opcode.SMSG_TALENTS_INVOLUNTARILY_RESET, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleTalentsInvoluntarilyReset(Packet packet)
+        {
+            packet.ReadBit("IsPetTalents");
+        }
+
+        [Parser(Opcode.SMSG_SPEC_INVOLUNTARILY_CHANGED, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleSpecInvoluntarilyChanged(Packet packet)
+        {
+            packet.ReadBit("UnkBool");
+        }
+
+        [Parser(Opcode.SMSG_TALENT_GROUP_ROLE_CHANGED, ClientBranch.WotLK, ClientVersionBuild.V3_4_3_51666)]
+        public static void HandleTalentGroupRoleChanged(Packet packet)
+        {
+            packet.ReadByte("UnkByte_1");
+            packet.ReadByte("UnkByte_2");
+        }
+
+        [Parser(Opcode.SMSG_DISENCHANT_CREDIT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleDisenchantCredit(Packet packet)
+        {
+            packet.ReadPackedGuid128("Disenchanter");
+            Substructures.ItemHandler.ReadItemInstance(packet);
+        }
+
+        [Parser(Opcode.SMSG_COOLDOWN_CHEAT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleCooldownCheat(Packet packet)
+        {
+            packet.ReadBit("PetBar");
+        }
+
+        [Parser(Opcode.SMSG_RUNE_REGEN_DEBUG, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleRuneRegenDebug(Packet packet)
+        {
+            packet.ReadUInt32("UnkUInt32_1");
+            packet.ReadUInt32("UnkUInt32_2");
+            packet.ReadUInt32("UnkUInt32_3");
+            var count1 = packet.ReadUInt32("Count1");
+            var count2 = packet.ReadUInt32("Count2");
+            for (var i = 0u; i < count1; ++i)
+                packet.ReadUInt32("UnkUInt32_4", i);
+            for (var i = 0u; i < count2; ++i)
+                packet.ReadUInt32("UnkUInt32_5", i);
+        }
+
+        [Parser(Opcode.SMSG_SHOW_TRADE_SKILL_RESPONSE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleShowTradeSkillResponse(Packet packet)
+        {
+            packet.ReadPackedGuid128("PlayerGUID");
+            packet.ReadInt32<SpellId>("SpellID");
+
+            var skillLineCount = packet.ReadInt32("SkillLineCount");
+            var skillRankCount = packet.ReadInt32("SkillRankCount");
+            var skillMaxRankCount = packet.ReadInt32("SkillMaxRankCount");
+            var knownAbilitySpellCount = packet.ReadInt32("KnownAbilitySpellCount");
+            var unkUInt32ArrayCount = packet.ReadInt32("UnkUInt32ArrayCount");
+            var unkUInt16ArrayCount1 = packet.ReadInt32("UnkUInt16ArrayCount1");
+            var unkUInt16ArrayCount2 = packet.ReadInt32("UnkUInt16ArrayCount2");
+
+            for (var i = 0; i < skillLineCount; i++)
+                packet.ReadInt32("SkillLineIDs", i);
+            for (var i = 0; i < skillRankCount; i++)
+                packet.ReadInt32("SkillRanks", i);
+            for (var i = 0; i < skillMaxRankCount; i++)
+                packet.ReadInt32("SkillMaxRanks", i);
+            for (var i = 0; i < knownAbilitySpellCount; i++)
+                packet.ReadInt32("KnownAbilitySpellIDs", i);
+            for (var i = 0; i < unkUInt32ArrayCount; i++)
+                packet.ReadUInt32("UnkUInt32Array", i);
+            for (var i = 0; i < unkUInt16ArrayCount1; i++)
+                packet.ReadUInt16("UnkUInt16Array1", i);
+            for (var i = 0; i < unkUInt16ArrayCount2; i++)
+                packet.ReadUInt16("UnkUInt16Array2", i);
+        }
+
+        [Parser(Opcode.SMSG_UPDATE_WEEKLY_SPELL_USAGE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_2_50063)]
+        public static void HandleUpdateWeeklySpellUsage(Packet packet)
+        {
+            // Mapped only in the 3.4.0/3.4.1 tables (0x2C19); parsers
+            // [addr]/[addr]/[addr]/[addr] read a UInt32
+            // then a byte in that order at every bound. In 3.4.2/3.4.3 the
+            // 0x2C19 slot carries a different, unmapped 16-read packet
+            // (PG, PG, 4xU32, U8, U64, 3xU32, U8, U8, 3xU32; no table entry,
+            // name unproven) and no case exists in 3.4.4/3.4.5 binaries.
+            // Not present in TrinityCore.
+            packet.ReadUInt32("UnkUInt32");
+            packet.ReadByte("UnkByte");
         }
     }
 }

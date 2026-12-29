@@ -14,7 +14,10 @@ namespace WowPacketParser.Parsing.Parsers
         public static void HandleTimeQueryResponse(Packet packet)
         {
             packet.ReadTime("Current Time");
-            packet.ReadInt32("Daily Quest Reset");
+
+            // 1.13.x clients read only the single time field.
+            if (!ClientVersion.IsClassicVanillaClientVersionBuild(ClientVersion.Build))
+                packet.ReadInt32("Daily Quest Reset");
         }
 
         [Parser(Opcode.CMSG_NAME_QUERY)]

@@ -201,8 +201,22 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [Parser(Opcode.SMSG_WAIT_QUEUE_UPDATE, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_WAIT_QUEUE_UPDATE, ClientBranch.Classic, ClientVersionBuild.V1_15_0_52146, ClientVersionBuild.V1_15_3_55515)]
         public static void HandleWaitQueueUpdate(Packet packet)
         {
+            if (ClientVersion.Branch == ClientBranch.Classic)
+            {
+                packet.ReadInt32("WaitCount");
+                packet.ReadInt32("WaitTime");
+                if (ClientVersion.AddedInVersion(ClientVersionBuild.V1_15_0_52302))
+                    packet.ReadUInt32("AllowedFactionGroupForCharacterCreate");
+                packet.ResetBitReader();
+                packet.ReadBit("HasFCM");
+                if (ClientVersion.AddedInVersion(ClientVersionBuild.V1_15_0_52610))
+                    packet.ReadBit("CanCreateOnlyIfExisting");
+                return;
+            }
+
             packet.ReadInt32("WaitCount");
             packet.ReadInt32("WaitTime");
             packet.ReadByte("AllowedFactionGroupForCharacterCreate");
@@ -251,13 +265,80 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadWoWString("Error", bits16);
         }
 
+        [Parser(Opcode.SMSG_LOGOUT_COMPLETE, ClientBranch.WotLK, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleLogoutComplete(Packet packet)
+        {
+            var switchGameMode = packet.ReadBit("SwitchGameMode");
+            if (switchGameMode)
+            {
+                packet.ResetBitReader();
+                packet.ReadBit("IsFastLogin");
+                ReadGameModeData(packet, "CurrentGameMode");
+                ReadGameModeData(packet, "NewGameMode");
+            }
+        }
+
+        private static void ReadGameModeData(Packet packet, params object[] indexes)
+        {
+            packet.ReadUInt32("Unknown_1107_0", indexes);
+            packet.ReadPackedGuid128("Guid", indexes);
+            packet.ReadByte("GameMode", indexes);
+            packet.ReadInt32("MapID", indexes);
+            packet.ReadByte("Unknown_1107_1", indexes);
+            packet.ReadByte("Unknown_1107_2", indexes);
+            packet.ReadByte("Unknown_1107_3", indexes);
+            var customizationsCount = packet.ReadUInt32("CustomizationsCount", indexes);
+            var unkCount = packet.ReadUInt32("Unknown_1107_4_Count", indexes);
+
+            for (var i = 0; i < customizationsCount; i++)
+            {
+                packet.ReadUInt32("ChrCustomizationOptionID", indexes, "Customizations", i);
+                packet.ReadUInt32("ChrCustomizationChoiceID", indexes, "Customizations", i);
+            }
+
+            for (var i = 0; i < unkCount; i++)
+            {
+                packet.ReadUInt32("ChrCustomizationOptionID", indexes, "Unknown_1107_4", i);
+                packet.ReadUInt32("ChrCustomizationChoiceID", indexes, "Unknown_1107_4", i);
+            }
+        }
+
         [Parser(Opcode.CMSG_ENTER_ENCRYPTED_MODE_ACK, ClientVersionBuild.V3_4_4_59817)]
-        [Parser(Opcode.SMSG_LOGOUT_COMPLETE, ClientVersionBuild.V3_4_4_59817)]
         [Parser(Opcode.SMSG_WAIT_QUEUE_FINISH, ClientVersionBuild.V3_4_4_59817)]
         [Parser(Opcode.CMSG_KEEP_ALIVE, ClientVersionBuild.V3_4_4_59817)]
         [Parser(Opcode.CMSG_LOGOUT_CANCEL, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleSessionZero(Packet packet)
         {
+        }
+
+        [Parser(Opcode.SMSG_LATENCY_REPORT_PING, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleLatencyReportPing(Packet packet)
+        {
+            packet.ReadUInt32("UnkUInt32_1");
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0u; i < count; ++i)
+            {
+                packet.ReadUInt32("UnkUInt32_2", i);
+                packet.ReadUInt16("UnkUInt16_3", i);
+                packet.ReadByte("UnkByte", i);
+                packet.ReadUInt64("UnkUInt64", i);
+                packet.ReadUInt32("UnkUInt32_4", i);
+            }
+        }
+
+        [Parser(Opcode.SMSG_BATTLENET_CHALLENGE_ABORT, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleBattlenetChallengeAbort(Packet packet)
+        {
+            packet.ReadUInt32("Token");
+            packet.ReadBit("Timeout");
+        }
+
+        [Parser(Opcode.SMSG_BATTLENET_CHALLENGE_START, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166)]
+        public static void HandleBattlenetChallengeStart(Packet packet)
+        {
+            packet.ReadUInt32("Token");
+            var challengeURLLength = packet.ReadBits("ChallengeURLLength", 9);
+            packet.ReadWoWString("ChallengeURL", challengeURLLength);
         }
     }
 }

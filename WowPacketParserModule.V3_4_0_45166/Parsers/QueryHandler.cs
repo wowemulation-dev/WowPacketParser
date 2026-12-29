@@ -524,6 +524,16 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
                 response.Responses.Add(ReadNameCacheLookupResult(packet, i));
         }
 
+        [Parser(Opcode.SMSG_QUERY_PLAYER_NAMES_RESPONSE, ClientVersionBuild.V3_4_0_44832, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandleNameQueryResponseOld(Packet packet)
+        {
+            var response = packet.Holder.QueryPlayerNameResponse = new();
+
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0; i < count; ++i)
+                response.Responses.Add(ReadNameCacheLookupResult(packet, i));
+        }
+
         [Parser(Opcode.CMSG_QUERY_NPC_TEXT, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleNpcTextQuery(Packet packet)
         {
@@ -532,7 +542,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         }
 
         [HasSniffData]
-        [Parser(Opcode.SMSG_QUERY_NPC_TEXT_RESPONSE, ClientVersionBuild.V3_4_4_59817)]
+        [Parser(Opcode.SMSG_QUERY_NPC_TEXT_RESPONSE)]
         public static void HandleNpcTextUpdate(Packet packet)
         {
             var entry = packet.ReadEntry("Entry");
@@ -611,6 +621,55 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
                     Storage.LocalesPageText.Add(localesPageText, packet.TimeSpan);
                 }
             }
+        }
+
+        private static void ReadPrepopulateNameCacheEntry(Packet packet, int index, bool hasTrailingUInt32)
+        {
+            packet.ResetBitReader();
+            packet.ReadBit("UnkBool", index);
+            var stringLength6 = packet.ReadBits("StringLength_6", 6, index);
+            var stringLength1 = packet.ReadBits("StringLength_1", 7, index);
+            var stringLength2 = packet.ReadBits("StringLength_2", 7, index);
+            var stringLength3 = packet.ReadBits("StringLength_3", 7, index);
+            var stringLength4 = packet.ReadBits("StringLength_4", 7, index);
+            var stringLength5 = packet.ReadBits("StringLength_5", 7, index);
+
+            packet.ReadWoWString("String_1", stringLength1, index);
+            packet.ReadWoWString("String_2", stringLength2, index);
+            packet.ReadWoWString("String_3", stringLength3, index);
+            packet.ReadWoWString("String_4", stringLength4, index);
+            packet.ReadWoWString("String_5", stringLength5, index);
+            packet.ReadPackedGuid128("Guid_1", index);
+            packet.ReadPackedGuid128("Guid_2", index);
+            packet.ReadPackedGuid128("Guid_3", index);
+            packet.ReadUInt64("UnkUInt64", index);
+            packet.ReadUInt32("UnkUInt32_1", index);
+            packet.ReadByte("UnkByte_1", index);
+            packet.ReadByte("UnkByte_2", index);
+            packet.ReadByte("UnkByte_3", index);
+            packet.ReadByte("UnkByte_4", index);
+            packet.ReadByte("UnkByte_5", index);
+            if (hasTrailingUInt32)
+                packet.ReadUInt32("UnkUInt32_2", index);
+            packet.ReadWoWString("String_6", stringLength6, index);
+        }
+
+        [Parser(Opcode.SMSG_PREPOPULATE_NAME_CACHE, ClientBranch.WotLK, ClientVersionBuild.V3_4_0_45166, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandlePrepopulateNameCacheLegacy(Packet packet)
+        {
+            packet.ReadUInt64("UnkUInt64");
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0u; i < count; ++i)
+                ReadPrepopulateNameCacheEntry(packet, (int)i, false);
+        }
+
+        [Parser(Opcode.SMSG_PREPOPULATE_NAME_CACHE, ClientBranch.WotLK, ClientVersionBuild.V3_4_4_59817)]
+        public static void HandlePrepopulateNameCache(Packet packet)
+        {
+            packet.ReadUInt64("UnkUInt64");
+            var count = packet.ReadUInt32("Count");
+            for (var i = 0u; i < count; ++i)
+                ReadPrepopulateNameCacheEntry(packet, (int)i, true);
         }
     }
 }
