@@ -1,3 +1,20 @@
+// Opcode table for the 1.60.1 (WoW Forever) cohort, builds 69876-70235.
+//
+// Verification status (2026-12-26 cross-check):
+// - The 0x46 SMSG space (721 entries) is binary-verified: the decoded
+//   1.60.1.70245 dispatch extraction (management
+//   src/reverse-engineering/wow-classic/1.60.1/70245/reference/, 910
+//   cases, 100% handler bindings, Eidolon bypassed with deid_static)
+//   matches every (name, value) pair in this module exactly; the 189
+//   binary cases without a module entry appear nowhere here. Naming is
+//   value-based (tools/opcode-scan/gen_named.py), so the match is an
+//   independent cross-check. V1_60_1_70245 carries the identical set.
+// - The remaining entries (CMSG 0x3E/0x3F/0x42/0x44/0x2D/0x2F, SMSG
+//   0x4C/0x52/0x5F/0x65/0x66/0x68) have no RE coverage and remain a
+//   guess; the channel structure matches the Classic v2 generation
+//   (1.15.9) but only ~19% of values overlap. Parser handlers fall back
+//   to V12_0_0_65390 (FallbackVersionDefiningBuild) — also unverified;
+//   the RE case->builder map is the material for that check.
 using WowPacketParser.Misc;
 
 namespace WowPacketParser.Enums.Version.V1_60_1_69876

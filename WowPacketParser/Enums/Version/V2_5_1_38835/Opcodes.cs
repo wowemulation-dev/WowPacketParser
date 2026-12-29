@@ -1010,7 +1010,8 @@ namespace WowPacketParser.Enums.Version.V2_5_1_38835
             {Opcode.SMSG_GET_REMAINING_GAME_TIME_RESPONSE, 0x27D7},
             {Opcode.SMSG_GET_VAS_ACCOUNT_CHARACTER_LIST_RESULT, 0x27EC},
             {Opcode.SMSG_GET_VAS_TRANSFER_TARGET_REALM_LIST_RESULT, 0x27ED},
-            {Opcode.SMSG_GET_VAS_TRANSFER_TARGET_REALM_LIST_RESULT, 0x287E},
+            // 0x287E is a legacy-schema realm-list handler (Count third u32); the
+            // GET_VAS name belongs to 0x27ED (modern schema, binary-verified 2026-12-28).
             {Opcode.SMSG_GM_PLAYER_INFO, 0x3006},
             {Opcode.SMSG_GM_REQUEST_PLAYER_INFO, 0x2FFB},
             {Opcode.SMSG_GM_TICKET_CASE_STATUS, 0x269E},

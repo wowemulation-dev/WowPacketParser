@@ -1,4 +1,4 @@
-using WowPacketParser.Misc;
+﻿using WowPacketParser.Misc;
 
 namespace WowPacketParser.Enums.Version.V1_15_3_55515
 {
@@ -20,33 +20,33 @@ namespace WowPacketParser.Enums.Version.V1_15_3_55515
         private static readonly BiDictionary<Opcode, int> ClientOpcodes = new()
         {
             { Opcode.CMSG_ACCEPT_GUILD_INVITE, 0x35FD },
-            { Opcode.CMSG_ACCEPT_SOCIAL_CONTRACT, 0x3749 }, // NYI
+            { Opcode.CMSG_ACCEPT_SOCIAL_CONTRACT, 0x3749 },
             { Opcode.CMSG_ACCEPT_TRADE, 0x315B },
-            { Opcode.CMSG_ACCEPT_WARGAME_INVITE, 0x35E0 }, // NYI
-            { Opcode.CMSG_ACCOUNT_NOTIFICATION_ACKNOWLEDGED, 0x3739 }, // NYI
+            { Opcode.CMSG_ACCEPT_WARGAME_INVITE, 0x35E0 },
+            { Opcode.CMSG_ACCOUNT_NOTIFICATION_ACKNOWLEDGED, 0x3739 },
             { Opcode.CMSG_ACTIVATE_TAXI, 0x34AB },
             { Opcode.CMSG_ADDON_LIST, 0x35D8 },
-            { Opcode.CMSG_ADD_BATTLENET_FRIEND, 0x3658 }, // NYI
+            { Opcode.CMSG_ADD_BATTLENET_FRIEND, 0x3658 },
             { Opcode.CMSG_ADD_FRIEND, 0x36D4 },
             { Opcode.CMSG_ADD_IGNORE, 0x36D8 },
-            { Opcode.CMSG_ADD_TOY, 0x329B },
-            { Opcode.CMSG_ADVENTURE_MAP_START_QUEST, 0x32DA },
+            { Opcode.CMSG_ADD_TOY, 0x3299 },
+            { Opcode.CMSG_ADVENTURE_MAP_START_QUEST, 0x32D9 },
             { Opcode.CMSG_ALTER_APPEARANCE, 0x34F5 },
             { Opcode.CMSG_AREA_SPIRIT_HEALER_QUERY, 0x34B0 },
             { Opcode.CMSG_AREA_SPIRIT_HEALER_QUEUE, 0x34B1 },
-            { Opcode.CMSG_AREA_TRIGGER, 0x31D8 },
-            { Opcode.CMSG_ARENA_TEAM_ACCEPT, 0x36B5 }, // NYI
-            { Opcode.CMSG_ARENA_TEAM_DECLINE, 0x36B6 }, // NYI
-            { Opcode.CMSG_ARENA_TEAM_DISBAND, 0x36B9 }, // NYI
-            { Opcode.CMSG_ARENA_TEAM_LEADER, 0x36BA }, // NYI
-            { Opcode.CMSG_ARENA_TEAM_LEAVE, 0x36B7 }, // NYI
-            { Opcode.CMSG_ARENA_TEAM_REMOVE, 0x36B8 }, // NYI
+            { Opcode.CMSG_AREA_TRIGGER, 0x31D6 },
+            { Opcode.CMSG_ARENA_TEAM_ACCEPT, 0x36B5 },
+            { Opcode.CMSG_ARENA_TEAM_DECLINE, 0x36B6 },
+            { Opcode.CMSG_ARENA_TEAM_DISBAND, 0x36B9 },
+            { Opcode.CMSG_ARENA_TEAM_LEADER, 0x36BA },
+            { Opcode.CMSG_ARENA_TEAM_LEAVE, 0x36B7 },
+            { Opcode.CMSG_ARENA_TEAM_REMOVE, 0x36B8 },
             { Opcode.CMSG_ARENA_TEAM_ROSTER, 0x36B4 },
-            { Opcode.CMSG_ASSIGN_EQUIPMENT_SET_SPEC, 0x3209 }, // NYI
-            { Opcode.CMSG_ATTACK_STOP, 0x3258 },
-            { Opcode.CMSG_ATTACK_SWING, 0x3257 },
-            { Opcode.CMSG_AUCTIONABLE_TOKEN_SELL, 0x36EA }, // NYI
-            { Opcode.CMSG_AUCTIONABLE_TOKEN_SELL_AT_MARKET_PRICE, 0x36EB }, // NYI
+            { Opcode.CMSG_ASSIGN_EQUIPMENT_SET_SPEC, 0x3207 },
+            { Opcode.CMSG_ATTACK_STOP, 0x3256 },
+            { Opcode.CMSG_ATTACK_SWING, 0x3255 },
+            { Opcode.CMSG_AUCTIONABLE_TOKEN_SELL, 0x36EA },
+            { Opcode.CMSG_AUCTIONABLE_TOKEN_SELL_AT_MARKET_PRICE, 0x36EB },
             { Opcode.CMSG_AUCTION_HELLO_REQUEST, 0x34CA },
             { Opcode.CMSG_AUCTION_LIST_BIDDER_ITEMS, 0x34D0 },
             { Opcode.CMSG_AUCTION_LIST_ITEMS, 0x34CD },
@@ -65,19 +65,19 @@ namespace WowPacketParser.Enums.Version.V1_15_3_55515
             { Opcode.CMSG_AUTO_GUILD_BANK_ITEM, 0x34B6 },
             { Opcode.CMSG_AUTO_STORE_BAG_ITEM, 0x3999 },
             { Opcode.CMSG_AUTO_STORE_GUILD_BANK_ITEM, 0x34BF },
-            { Opcode.CMSG_AZERITE_EMPOWERED_ITEM_SELECT_POWER, 0x32F3 }, // NYI
-            { Opcode.CMSG_AZERITE_EMPOWERED_ITEM_VIEWED, 0x32E1 }, // NYI
-            { Opcode.CMSG_AZERITE_ESSENCE_ACTIVATE_ESSENCE, 0x32F5 }, // NYI
-            { Opcode.CMSG_AZERITE_ESSENCE_UNLOCK_MILESTONE, 0x32F4 }, // NYI
+            { Opcode.CMSG_AZERITE_EMPOWERED_ITEM_SELECT_POWER, 0x32F2 },
+            { Opcode.CMSG_AZERITE_EMPOWERED_ITEM_VIEWED, 0x32E0 },
+            { Opcode.CMSG_AZERITE_ESSENCE_ACTIVATE_ESSENCE, 0x32F4 },
+            { Opcode.CMSG_AZERITE_ESSENCE_UNLOCK_MILESTONE, 0x32F3 },
             { Opcode.CMSG_BANKER_ACTIVATE, 0x34B3 },
-            { Opcode.CMSG_BATTLEFIELD_LEAVE, 0x3177 },
-            { Opcode.CMSG_BATTLEFIELD_LIST, 0x3183 },
+            { Opcode.CMSG_BATTLEFIELD_LEAVE, 0x3174 },
+            { Opcode.CMSG_BATTLEFIELD_LIST, 0x3180 },
             { Opcode.CMSG_BATTLEFIELD_PORT, 0x3527 },
-            { Opcode.CMSG_BATTLEMASTER_HELLO, 0x32B3 },
+            { Opcode.CMSG_BATTLEMASTER_HELLO, 0x32B2 },
             { Opcode.CMSG_BATTLEMASTER_JOIN, 0x3520 },
             { Opcode.CMSG_BATTLEMASTER_JOIN_ARENA, 0x3521 },
             { Opcode.CMSG_BATTLEMASTER_JOIN_SKIRMISH, 0x3522 },
-            { Opcode.CMSG_BATTLENET_CHALLENGE_RESPONSE, 0x36D7 }, // NYI
+            { Opcode.CMSG_BATTLENET_CHALLENGE_RESPONSE, 0x36D7 },
             { Opcode.CMSG_BATTLENET_REQUEST, 0x36F9 },
             { Opcode.CMSG_BATTLE_PAY_ACK_FAILED_RESPONSE, 0x36D1 },
             { Opcode.CMSG_BATTLE_PAY_CANCEL_OPEN_CHECKOUT, 0x3717 },
@@ -96,8 +96,8 @@ namespace WowPacketParser.Enums.Version.V1_15_3_55515
             { Opcode.CMSG_BATTLE_PET_SET_BATTLE_SLOT, 0x362A },
             { Opcode.CMSG_BATTLE_PET_SET_FLAGS, 0x362D },
             { Opcode.CMSG_BATTLE_PET_SUMMON, 0x3626 },
-            { Opcode.CMSG_BATTLE_PET_UPDATE_DISPLAY_NOTIFY, 0x31E2 }, // NYI
-            { Opcode.CMSG_BATTLE_PET_UPDATE_NOTIFY, 0x31E1 },
+            { Opcode.CMSG_BATTLE_PET_UPDATE_DISPLAY_NOTIFY, 0x31E0 },
+            { Opcode.CMSG_BATTLE_PET_UPDATE_NOTIFY, 0x31DF },
             { Opcode.CMSG_BEGIN_TRADE, 0x3158 },
             { Opcode.CMSG_BINDER_ACTIVATE, 0x34B2 },
             { Opcode.CMSG_BLACK_MARKET_OPEN, 0x352D },
@@ -106,7 +106,7 @@ namespace WowPacketParser.Enums.Version.V1_15_3_55515
             { Opcode.CMSG_BUY_BACK_ITEM, 0x34A4 },
             { Opcode.CMSG_BUY_BANK_SLOT, 0x34B4 },
             { Opcode.CMSG_BUY_ITEM, 0x34A3 },
-            { Opcode.CMSG_BUY_STABLE_SLOT, 0x316C }, // NYI
+            { Opcode.CMSG_BUY_STABLE_SLOT, 0x3169 },
             { Opcode.CMSG_CALENDAR_ADD_EVENT, 0x367B },
             { Opcode.CMSG_CALENDAR_COMMUNITY_INVITE, 0x366F },
             { Opcode.CMSG_CALENDAR_COMPLAIN, 0x3677 },
@@ -122,25 +122,24 @@ namespace WowPacketParser.Enums.Version.V1_15_3_55515
             { Opcode.CMSG_CALENDAR_RSVP, 0x3672 },
             { Opcode.CMSG_CALENDAR_STATUS, 0x3673 },
             { Opcode.CMSG_CALENDAR_UPDATE_EVENT, 0x367C },
-            { Opcode.CMSG_CANCEL_AURA, 0x31B1 },
+            { Opcode.CMSG_CANCEL_AURA, 0x31AE },
             { Opcode.CMSG_CANCEL_AUTO_REPEAT_SPELL, 0x34E7 },
-            { Opcode.CMSG_CANCEL_CAST, 0x32A1 },
-            { Opcode.CMSG_CANCEL_CHANNELLING, 0x326C },
-            { Opcode.CMSG_CANCEL_GROWTH_AURA, 0x3271 },
-            { Opcode.CMSG_CANCEL_MOUNT_AURA, 0x3281 },
-            { Opcode.CMSG_CANCEL_QUEUED_SPELL, 0x3184 },
+            { Opcode.CMSG_CANCEL_CAST, 0x329F },
+            { Opcode.CMSG_CANCEL_CHANNELLING, 0x326A },
+            { Opcode.CMSG_CANCEL_GROWTH_AURA, 0x326F },
+            { Opcode.CMSG_CANCEL_MOUNT_AURA, 0x327F },
+            { Opcode.CMSG_CANCEL_QUEUED_SPELL, 0x3181 },
             { Opcode.CMSG_CANCEL_TEMP_ENCHANTMENT, 0x34F2 },
             { Opcode.CMSG_CANCEL_TRADE, 0x315D },
             { Opcode.CMSG_CAN_DUEL, 0x3660 },
-            { Opcode.CMSG_CAN_REDEEM_TOKEN_FOR_BALANCE, 0x370B }, // NYI
-            { Opcode.CMSG_CAST_SPELL, 0x329E },
+            { Opcode.CMSG_CAN_REDEEM_TOKEN_FOR_BALANCE, 0x370B },
+            { Opcode.CMSG_CAST_SPELL, 0x329C },
             { Opcode.CMSG_CHANGE_REALM_TICKET, 0x36FD },
             { Opcode.CMSG_CHANGE_SUB_GROUP, 0x364B },
-            { Opcode.CMSG_CHARACTER_CHECK_UPGRADE, 0x36CA }, // NYI
+            { Opcode.CMSG_CHARACTER_CHECK_UPGRADE, 0x36CA },
             { Opcode.CMSG_CHARACTER_RENAME_REQUEST, 0x36C5 },
-            { Opcode.CMSG_CHARACTER_UPGRADE_MANUAL_UNREVOKE_REQUEST, 0x36C8 }, // NYI
-            { Opcode.CMSG_CHARACTER_UPGRADE_START, 0x36C9 }, // NYI
-            { Opcode.CMSG_CHAR_CREATE_FINALIZE_REINCARNATION, 0x375B }, // NYI
+            { Opcode.CMSG_CHARACTER_UPGRADE_MANUAL_UNREVOKE_REQUEST, 0x36C8 },
+            { Opcode.CMSG_CHARACTER_UPGRADE_START, 0x36C9 },
             { Opcode.CMSG_CHAR_CUSTOMIZE, 0x3688 },
             { Opcode.CMSG_CHAR_DELETE, 0x3699 },
             { Opcode.CMSG_CHAR_RACE_OR_FACTION_CHANGE, 0x368E },
@@ -177,51 +176,50 @@ namespace WowPacketParser.Enums.Version.V1_15_3_55515
             { Opcode.CMSG_CHAT_MESSAGE_WHISPER, 0x37E4 },
             { Opcode.CMSG_CHAT_MESSAGE_YELL, 0x37FD },
             { Opcode.CMSG_CHAT_REGISTER_ADDON_PREFIXES, 0x37E1 },
-            { Opcode.CMSG_CHAT_REPORT_FILTERED, 0x37E0 }, // NYI
+            { Opcode.CMSG_CHAT_REPORT_FILTERED, 0x37E0 },
             { Opcode.CMSG_CHAT_REPORT_IGNORED, 0x37DF },
             { Opcode.CMSG_CHAT_UNREGISTER_ALL_ADDON_PREFIXES, 0x37E2 },
-            { Opcode.CMSG_CHECK_IS_ADVENTURE_MAP_POI_VALID, 0x3249 },
-            { Opcode.CMSG_CLEAR_NEW_APPEARANCE, 0x3129 }, // NYI
-            { Opcode.CMSG_CLEAR_RAID_MARKER, 0x31A9 },
+            { Opcode.CMSG_CHECK_IS_ADVENTURE_MAP_POI_VALID, 0x3247 },
+            { Opcode.CMSG_CLEAR_NEW_APPEARANCE, 0x3129 },
+            { Opcode.CMSG_CLEAR_RAID_MARKER, 0x31A6 },
             { Opcode.CMSG_CLEAR_TRADE_ITEM, 0x315F },
-            { Opcode.CMSG_CLIENT_PORT_GRAVEYARD, 0x3529 },
             { Opcode.CMSG_CLOSE_INTERACTION, 0x3493 },
-            { Opcode.CMSG_CLOSE_QUEST_CHOICE, 0x32A4 }, // NYI
-            { Opcode.CMSG_CLOSE_TRAIT_SYSTEM_INTERACTION, 0x330F }, // NYI
-            { Opcode.CMSG_CLUB_FINDER_APPLICATION_RESPONSE, 0x3722 }, // NYI
-            { Opcode.CMSG_CLUB_FINDER_GET_APPLICANTS_LIST, 0x3720 }, // NYI
-            { Opcode.CMSG_CLUB_FINDER_POST, 0x371D }, // NYI
-            { Opcode.CMSG_CLUB_FINDER_REQUEST_CLUBS_DATA, 0x3724 }, // NYI
-            { Opcode.CMSG_CLUB_FINDER_REQUEST_CLUBS_LIST, 0x371E }, // NYI
-            { Opcode.CMSG_CLUB_FINDER_REQUEST_MEMBERSHIP_TO_CLUB, 0x371F }, // NYI
-            { Opcode.CMSG_CLUB_FINDER_REQUEST_PENDING_CLUBS_LIST, 0x3723 }, // NYI
-            { Opcode.CMSG_CLUB_FINDER_REQUEST_SUBSCRIBED_CLUB_POSTING_IDS, 0x3725 }, // NYI
-            { Opcode.CMSG_CLUB_FINDER_RESPOND_TO_APPLICANT, 0x3721 }, // NYI
-            { Opcode.CMSG_CLUB_FINDER_WHISPER_APPLICANT_REQUEST, 0x3740 }, // NYI
-            { Opcode.CMSG_CLUB_PRESENCE_SUBSCRIBE, 0x36FB }, // NYI
+            { Opcode.CMSG_CLOSE_QUEST_CHOICE, 0x32A3 },
+            { Opcode.CMSG_CLOSE_TRAIT_SYSTEM_INTERACTION, 0x330E },
+            { Opcode.CMSG_CLUB_FINDER_APPLICATION_RESPONSE, 0x3722 },
+            { Opcode.CMSG_CLUB_FINDER_GET_APPLICANTS_LIST, 0x3720 },
+            { Opcode.CMSG_CLUB_FINDER_POST, 0x371D },
+            { Opcode.CMSG_CLUB_FINDER_REQUEST_CLUBS_DATA, 0x3724 },
+            { Opcode.CMSG_CLUB_FINDER_REQUEST_CLUBS_LIST, 0x371E },
+            { Opcode.CMSG_CLUB_FINDER_REQUEST_MEMBERSHIP_TO_CLUB, 0x371F },
+            { Opcode.CMSG_CLUB_FINDER_REQUEST_PENDING_CLUBS_LIST, 0x3723 },
+            { Opcode.CMSG_CLUB_FINDER_REQUEST_SUBSCRIBED_CLUB_POSTING_IDS, 0x3725 },
+            { Opcode.CMSG_CLUB_FINDER_RESPOND_TO_APPLICANT, 0x3721 },
+            { Opcode.CMSG_CLUB_FINDER_WHISPER_APPLICANT_REQUEST, 0x3740 },
+            { Opcode.CMSG_CLUB_PRESENCE_SUBSCRIBE, 0x36FB },
             { Opcode.CMSG_COLLECTION_ITEM_SET_FAVORITE, 0x3630 },
-            { Opcode.CMSG_COMMENTATOR_ENABLE, 0x35F0 }, // NYI
-            { Opcode.CMSG_COMMENTATOR_ENTER_INSTANCE, 0x35F4 }, // NYI
-            { Opcode.CMSG_COMMENTATOR_EXIT_INSTANCE, 0x35F5 }, // NYI
-            { Opcode.CMSG_COMMENTATOR_GET_MAP_INFO, 0x35F1 }, // NYI
-            { Opcode.CMSG_COMMENTATOR_GET_PLAYER_COOLDOWNS, 0x35F3 }, // NYI
-            { Opcode.CMSG_COMMENTATOR_GET_PLAYER_INFO, 0x35F2 }, // NYI
-            { Opcode.CMSG_COMMENTATOR_START_WARGAME, 0x35EF }, // NYI
-            { Opcode.CMSG_COMMERCE_TOKEN_GET_COUNT, 0x36E8 }, // NYI
+            { Opcode.CMSG_COMMENTATOR_ENABLE, 0x35F0 },
+            { Opcode.CMSG_COMMENTATOR_ENTER_INSTANCE, 0x35F4 },
+            { Opcode.CMSG_COMMENTATOR_EXIT_INSTANCE, 0x35F5 },
+            { Opcode.CMSG_COMMENTATOR_GET_MAP_INFO, 0x35F1 },
+            { Opcode.CMSG_COMMENTATOR_GET_PLAYER_COOLDOWNS, 0x35F3 },
+            { Opcode.CMSG_COMMENTATOR_GET_PLAYER_INFO, 0x35F2 },
+            { Opcode.CMSG_COMMENTATOR_START_WARGAME, 0x35EF },
+            { Opcode.CMSG_COMMERCE_TOKEN_GET_COUNT, 0x36E8 },
             { Opcode.CMSG_COMMERCE_TOKEN_GET_LOG, 0x36F2 },
             { Opcode.CMSG_COMMERCE_TOKEN_GET_MARKET_PRICE, 0x36E9 },
             { Opcode.CMSG_COMPLAINT, 0x366A },
             { Opcode.CMSG_COMPLETE_CINEMATIC, 0x3547 },
             { Opcode.CMSG_COMPLETE_MOVIE, 0x34DD },
-            { Opcode.CMSG_CONFIRM_BARBERS_CHOICE, 0x3210 },
-            { Opcode.CMSG_CONFIRM_RESPEC_WIPE, 0x320F },
+            { Opcode.CMSG_CONFIRM_BARBERS_CHOICE, 0x320E },
+            { Opcode.CMSG_CONFIRM_RESPEC_WIPE, 0x320D },
             { Opcode.CMSG_CONNECT_TO_FAILED, 0x35D4 },
-            { Opcode.CMSG_CONSUMABLE_TOKEN_BUY, 0x36ED }, // NYI
-            { Opcode.CMSG_CONSUMABLE_TOKEN_BUY_AT_MARKET_PRICE, 0x36EE }, // NYI
-            { Opcode.CMSG_CONSUMABLE_TOKEN_CAN_VETERAN_BUY, 0x36EC }, // NYI
-            { Opcode.CMSG_CONSUMABLE_TOKEN_REDEEM, 0x36F0 }, // NYI
-            { Opcode.CMSG_CONSUMABLE_TOKEN_REDEEM_CONFIRMATION, 0x36F1 }, // NYI
-            { Opcode.CMSG_CONTRIBUTION_LAST_UPDATE_REQUEST, 0x355E }, // NYI
+            { Opcode.CMSG_CONSUMABLE_TOKEN_BUY, 0x36ED },
+            { Opcode.CMSG_CONSUMABLE_TOKEN_BUY_AT_MARKET_PRICE, 0x36EE },
+            { Opcode.CMSG_CONSUMABLE_TOKEN_CAN_VETERAN_BUY, 0x36EC },
+            { Opcode.CMSG_CONSUMABLE_TOKEN_REDEEM, 0x36F0 },
+            { Opcode.CMSG_CONSUMABLE_TOKEN_REDEEM_CONFIRMATION, 0x36F1 },
+            { Opcode.CMSG_CONTRIBUTION_LAST_UPDATE_REQUEST, 0x355E },
             { Opcode.CMSG_CONVERSATION_LINE_STARTED, 0x3548 },
             { Opcode.CMSG_CONVERT_RAID, 0x364D },
             { Opcode.CMSG_CREATE_CHARACTER, 0x3641 },
@@ -231,41 +229,41 @@ namespace WowPacketParser.Enums.Version.V1_15_3_55515
             { Opcode.CMSG_DELETE_EQUIPMENT_SET, 0x350A },
             { Opcode.CMSG_DEL_FRIEND, 0x36D5 },
             { Opcode.CMSG_DEL_IGNORE, 0x36D9 },
-            { Opcode.CMSG_DESTROY_ITEM, 0x3295 },
+            { Opcode.CMSG_DESTROY_ITEM, 0x3293 },
             { Opcode.CMSG_DF_BOOT_PLAYER_VOTE, 0x3617 },
             { Opcode.CMSG_DF_GET_JOIN_STATUS, 0x3615 },
             { Opcode.CMSG_DF_GET_SYSTEM_INFO, 0x3614 },
             { Opcode.CMSG_DF_JOIN, 0x360A },
             { Opcode.CMSG_DF_LEAVE, 0x3613 },
             { Opcode.CMSG_DF_PROPOSAL_RESPONSE, 0x3608 },
-            { Opcode.CMSG_DF_READY_CHECK_RESPONSE, 0x361B }, // NYI
+            { Opcode.CMSG_DF_READY_CHECK_RESPONSE, 0x361B },
             { Opcode.CMSG_DF_SET_ROLES, 0x3616 },
             { Opcode.CMSG_DF_TELEPORT, 0x3618 },
-            { Opcode.CMSG_DISCARDED_TIME_SYNC_ACKS, 0x3A41 }, // NYI
+            { Opcode.CMSG_DISCARDED_TIME_SYNC_ACKS, 0x3A41 },
             { Opcode.CMSG_DISMISS_CRITTER, 0x34F9 },
-            { Opcode.CMSG_DO_COUNTDOWN, 0x371C }, // NYI
+            { Opcode.CMSG_DO_COUNTDOWN, 0x371C },
             { Opcode.CMSG_DO_READY_CHECK, 0x3631 },
             { Opcode.CMSG_DUEL_RESPONSE, 0x34E2 },
-            { Opcode.CMSG_EJECT_PASSENGER, 0x323E },
+            { Opcode.CMSG_EJECT_PASSENGER, 0x323C },
             { Opcode.CMSG_EMOTE, 0x3543 },
             { Opcode.CMSG_ENABLE_NAGLE, 0x377F },
             { Opcode.CMSG_ENABLE_TAXI_NODE, 0x34A9 },
-            { Opcode.CMSG_ENGINE_SURVEY, 0x36E7 }, // NYI
+            { Opcode.CMSG_ENGINE_SURVEY, 0x36E7 },
             { Opcode.CMSG_ENTER_ENCRYPTED_MODE_ACK, 0x377B },
             { Opcode.CMSG_ENUM_CHARACTERS, 0x35E8 },
             { Opcode.CMSG_ENUM_CHARACTERS_DELETED_BY_CLIENT, 0x36E1 },
             { Opcode.CMSG_FAR_SIGHT, 0x34E8 },
-            { Opcode.CMSG_GAME_EVENT_DEBUG_DISABLE, 0x31B3 }, // NYI
-            { Opcode.CMSG_GAME_EVENT_DEBUG_ENABLE, 0x31B4 }, // NYI
+            { Opcode.CMSG_GAME_EVENT_DEBUG_DISABLE, 0x31B0 },
+            { Opcode.CMSG_GAME_EVENT_DEBUG_ENABLE, 0x31B1 },
             { Opcode.CMSG_GAME_OBJ_REPORT_USE, 0x34EF },
             { Opcode.CMSG_GAME_OBJ_USE, 0x34EE },
             { Opcode.CMSG_GENERATE_RANDOM_CHARACTER_NAME, 0x35E7 },
-            { Opcode.CMSG_GET_ACCOUNT_CHARACTER_LIST, 0x36BB }, // NYI
-            { Opcode.CMSG_GET_ACCOUNT_NOTIFICATIONS, 0x3738 }, // NYI
+            { Opcode.CMSG_GET_ACCOUNT_CHARACTER_LIST, 0x36BB },
+            { Opcode.CMSG_GET_ACCOUNT_NOTIFICATIONS, 0x3738 },
             { Opcode.CMSG_GET_ITEM_PURCHASE_DATA, 0x3531 },
-            { Opcode.CMSG_GET_MIRROR_IMAGE_DATA, 0x3299 },
+            { Opcode.CMSG_GET_MIRROR_IMAGE_DATA, 0x3297 },
             { Opcode.CMSG_GET_PVP_OPTIONS_ENABLED, 0x35EE },
-            { Opcode.CMSG_GET_REMAINING_GAME_TIME, 0x36EF }, // NYI
+            { Opcode.CMSG_GET_REMAINING_GAME_TIME, 0x36EF },
             { Opcode.CMSG_GET_UNDELETE_CHARACTER_COOLDOWN_STATUS, 0x36E3 },
             { Opcode.CMSG_GET_VAS_ACCOUNT_CHARACTER_LIST, 0x36F4 },
             { Opcode.CMSG_GET_VAS_TRANSFER_TARGET_REALM_LIST, 0x36F5 },
@@ -273,10 +271,10 @@ namespace WowPacketParser.Enums.Version.V1_15_3_55515
             { Opcode.CMSG_GM_TICKET_GET_CASE_STATUS, 0x368B },
             { Opcode.CMSG_GM_TICKET_GET_SYSTEM_STATUS, 0x368A },
             { Opcode.CMSG_GOSSIP_SELECT_OPTION, 0x3494 },
-            { Opcode.CMSG_GUILD_ADD_BATTLENET_FRIEND, 0x5036 }, // NYI
+            { Opcode.CMSG_GUILD_ADD_BATTLENET_FRIEND, 0x5036 },
             { Opcode.CMSG_GUILD_ADD_RANK, 0x501B },
             { Opcode.CMSG_GUILD_ASSIGN_MEMBER_RANK, 0x5016 },
-            { Opcode.CMSG_GUILD_AUTO_DECLINE_INVITATION, 0x5018 }, // NYI
+            { Opcode.CMSG_GUILD_AUTO_DECLINE_INVITATION, 0x5018 },
             { Opcode.CMSG_GUILD_BANK_ACTIVATE, 0x34B5 },
             { Opcode.CMSG_GUILD_BANK_BUY_TAB, 0x34C3 },
             { Opcode.CMSG_GUILD_BANK_DEPOSIT_MONEY, 0x34C5 },
@@ -294,7 +292,6 @@ namespace WowPacketParser.Enums.Version.V1_15_3_55515
             { Opcode.CMSG_GUILD_DELETE_RANK, 0x501C },
             { Opcode.CMSG_GUILD_DEMOTE_MEMBER, 0x5015 },
             { Opcode.CMSG_GUILD_EVENT_LOG_QUERY, 0x5032 },
-            { Opcode.CMSG_GUILD_GET_ACHIEVEMENT_MEMBERS, 0x5028 },
             { Opcode.CMSG_GUILD_GET_RANKS, 0x5024 },
             { Opcode.CMSG_GUILD_GET_ROSTER, 0x502A },
             { Opcode.CMSG_GUILD_INVITE_BY_NAME, 0x3607 },
@@ -303,12 +300,11 @@ namespace WowPacketParser.Enums.Version.V1_15_3_55515
             { Opcode.CMSG_GUILD_OFFICER_REMOVE_MEMBER, 0x501A },
             { Opcode.CMSG_GUILD_PERMISSIONS_QUERY, 0x5031 },
             { Opcode.CMSG_GUILD_PROMOTE_MEMBER, 0x5014 },
-            { Opcode.CMSG_GUILD_QUERY_MEMBER_RECIPES, 0x5020 }, // NYI
+            { Opcode.CMSG_GUILD_QUERY_MEMBER_RECIPES, 0x5020 },
             { Opcode.CMSG_GUILD_QUERY_NEWS, 0x5023 },
-            { Opcode.CMSG_GUILD_QUERY_RECIPES, 0x5021 }, // NYI
+            { Opcode.CMSG_GUILD_QUERY_RECIPES, 0x5021 },
             { Opcode.CMSG_GUILD_REPLACE_GUILD_MASTER, 0x5035 },
             { Opcode.CMSG_GUILD_SET_ACHIEVEMENT_TRACKING, 0x5026 },
-            { Opcode.CMSG_GUILD_SET_FOCUSED_ACHIEVEMENT, 0x5027 },
             { Opcode.CMSG_GUILD_SET_GUILD_MASTER, 0x36CC },
             { Opcode.CMSG_GUILD_SET_MEMBER_NOTE, 0x5029 },
             { Opcode.CMSG_GUILD_SET_RANK_PERMISSIONS, 0x501E },
@@ -321,65 +317,65 @@ namespace WowPacketParser.Enums.Version.V1_15_3_55515
             { Opcode.CMSG_INITIATE_ROLE_POLL, 0x35DA },
             { Opcode.CMSG_INITIATE_TRADE, 0x3157 },
             { Opcode.CMSG_INSPECT, 0x352B },
-            { Opcode.CMSG_INSPECT_PVP, 0x369F }, // NYI
+            { Opcode.CMSG_INSPECT_PVP, 0x369F },
             { Opcode.CMSG_INSTANCE_LOCK_RESPONSE, 0x350B },
             { Opcode.CMSG_ITEM_PURCHASE_REFUND, 0x3532 },
-            { Opcode.CMSG_ITEM_TEXT_QUERY, 0x32C6 },
-            { Opcode.CMSG_JOIN_RATED_BATTLEGROUND, 0x317D }, // NYI
+            { Opcode.CMSG_ITEM_TEXT_QUERY, 0x32C5 },
+            { Opcode.CMSG_JOIN_RATED_BATTLEGROUND, 0x317A },
             { Opcode.CMSG_KEEP_ALIVE, 0x367D },
-            { Opcode.CMSG_KEYBOUND_OVERRIDE, 0x3225 },
-            { Opcode.CMSG_LATENCY_REPORT, 0x3785 }, // NYI
+            { Opcode.CMSG_KEYBOUND_OVERRIDE, 0x3223 },
+            { Opcode.CMSG_LATENCY_REPORT, 0x3785 },
             { Opcode.CMSG_LEARN_PREVIEW_TALENTS, 0x3555 },
-            { Opcode.CMSG_LEARN_PREVIEW_TALENTS_PET, 0x3557 }, // NYI
+            { Opcode.CMSG_LEARN_PREVIEW_TALENTS_PET, 0x3557 },
             { Opcode.CMSG_LEARN_TALENT, 0x3554 },
             { Opcode.CMSG_LEAVE_GROUP, 0x3648 },
-            { Opcode.CMSG_LFG_LIST_APPLY_TO_GROUP, 0x360E }, // NYI
-            { Opcode.CMSG_LFG_LIST_CANCEL_APPLICATION, 0x360F }, // NYI
-            { Opcode.CMSG_LFG_LIST_DECLINE_APPLICANT, 0x3610 }, // NYI
+            { Opcode.CMSG_LFG_LIST_APPLY_TO_GROUP, 0x360E },
+            { Opcode.CMSG_LFG_LIST_CANCEL_APPLICATION, 0x360F },
+            { Opcode.CMSG_LFG_LIST_DECLINE_APPLICANT, 0x3610 },
             { Opcode.CMSG_LFG_LIST_GET_STATUS, 0x360C },
-            { Opcode.CMSG_LFG_LIST_INVITE_APPLICANT, 0x3611 }, // NYI
-            { Opcode.CMSG_LFG_LIST_INVITE_RESPONSE, 0x3612 }, // NYI
-            { Opcode.CMSG_LFG_LIST_JOIN, 0x32F1 }, // NYI
-            { Opcode.CMSG_LFG_LIST_LEAVE, 0x360B }, // NYI
-            { Opcode.CMSG_LFG_LIST_SEARCH, 0x360D }, // NYI
-            { Opcode.CMSG_LFG_LIST_SET_ROLES, 0x3303 }, // NYI
-            { Opcode.CMSG_LFG_LIST_UPDATE_REQUEST, 0x32F2 }, // NYI
+            { Opcode.CMSG_LFG_LIST_INVITE_APPLICANT, 0x3611 },
+            { Opcode.CMSG_LFG_LIST_INVITE_RESPONSE, 0x3612 },
+            { Opcode.CMSG_LFG_LIST_JOIN, 0x32F0 },
+            { Opcode.CMSG_LFG_LIST_LEAVE, 0x360B },
+            { Opcode.CMSG_LFG_LIST_SEARCH, 0x360D },
+            { Opcode.CMSG_LFG_LIST_SET_ROLES, 0x3302 },
+            { Opcode.CMSG_LFG_LIST_UPDATE_REQUEST, 0x32F1 },
             { Opcode.CMSG_LIST_INVENTORY, 0x34A1 },
-            { Opcode.CMSG_LIVE_REGION_ACCOUNT_RESTORE, 0x36BE }, // NYI
-            { Opcode.CMSG_LIVE_REGION_CHARACTER_COPY, 0x36BD }, // NYI
-            { Opcode.CMSG_LIVE_REGION_GET_ACCOUNT_CHARACTER_LIST, 0x36BC }, // NYI
+            { Opcode.CMSG_LIVE_REGION_ACCOUNT_RESTORE, 0x36BE },
+            { Opcode.CMSG_LIVE_REGION_CHARACTER_COPY, 0x36BD },
+            { Opcode.CMSG_LIVE_REGION_GET_ACCOUNT_CHARACTER_LIST, 0x36BC },
             { Opcode.CMSG_LOADING_SCREEN_NOTIFY, 0x35F8 },
             { Opcode.CMSG_LOGOUT_CANCEL, 0x34D8 },
-            { Opcode.CMSG_LOGOUT_INSTANT, 0x34D9 }, // NYI
+            { Opcode.CMSG_LOGOUT_INSTANT, 0x34D9 },
             { Opcode.CMSG_LOGOUT_REQUEST, 0x34D6 },
             { Opcode.CMSG_LOG_DISCONNECT, 0x377D },
-            { Opcode.CMSG_LOG_STREAMING_ERROR, 0x3781 }, // NYI
-            { Opcode.CMSG_LOOT_ITEM, 0x3213 },
-            { Opcode.CMSG_LOOT_MONEY, 0x3212 },
-            { Opcode.CMSG_LOOT_RELEASE, 0x3215 },
-            { Opcode.CMSG_LOOT_ROLL, 0x3216 },
-            { Opcode.CMSG_LOOT_UNIT, 0x3211 },
-            { Opcode.CMSG_LOW_LEVEL_RAID1, 0x3512 }, // NYI
-            { Opcode.CMSG_LOW_LEVEL_RAID2, 0x369D }, // NYI
+            { Opcode.CMSG_LOG_STREAMING_ERROR, 0x3781 },
+            { Opcode.CMSG_LOOT_ITEM, 0x3211 },
+            { Opcode.CMSG_LOOT_MONEY, 0x3210 },
+            { Opcode.CMSG_LOOT_RELEASE, 0x3213 },
+            { Opcode.CMSG_LOOT_ROLL, 0x3214 },
+            { Opcode.CMSG_LOOT_UNIT, 0x320F },
+            { Opcode.CMSG_LOW_LEVEL_RAID1, 0x3512 },
+            { Opcode.CMSG_LOW_LEVEL_RAID2, 0x369D },
             { Opcode.CMSG_MAIL_CREATE_TEXT_ITEM, 0x353D },
-            { Opcode.CMSG_MAIL_DELETE, 0x3227 },
+            { Opcode.CMSG_MAIL_DELETE, 0x3225 },
             { Opcode.CMSG_MAIL_GET_LIST, 0x3538 },
             { Opcode.CMSG_MAIL_MARK_AS_READ, 0x353C },
             { Opcode.CMSG_MAIL_RETURN_TO_SENDER, 0x3654 },
             { Opcode.CMSG_MAIL_TAKE_ITEM, 0x353A },
             { Opcode.CMSG_MAIL_TAKE_MONEY, 0x3539 },
-            { Opcode.CMSG_MAKE_CONTITIONAL_APPEARANCE_PERMANENT, 0x322A }, // NYI
-            { Opcode.CMSG_MASTER_LOOT_ITEM, 0x3214 },
+            { Opcode.CMSG_MAKE_CONTITIONAL_APPEARANCE_PERMANENT, 0x3228 },
+            { Opcode.CMSG_MASTER_LOOT_ITEM, 0x3212 },
             { Opcode.CMSG_MERGE_GUILD_BANK_ITEM_WITH_GUILD_BANK_ITEM, 0x34C0 },
             { Opcode.CMSG_MERGE_GUILD_BANK_ITEM_WITH_ITEM, 0x34BD },
             { Opcode.CMSG_MERGE_ITEM_WITH_GUILD_BANK_ITEM, 0x34BB },
             { Opcode.CMSG_MINIMAP_PING, 0x364A },
-            { Opcode.CMSG_MISSILE_TRAJECTORY_COLLISION, 0x318F },
-            { Opcode.CMSG_MOUNT_CLEAR_FANFARE, 0x3127 }, // NYI
+            { Opcode.CMSG_MISSILE_TRAJECTORY_COLLISION, 0x318C },
+            { Opcode.CMSG_MOUNT_CLEAR_FANFARE, 0x3127 },
             { Opcode.CMSG_MOUNT_SET_FAVORITE, 0x362F },
-            { Opcode.CMSG_MOUNT_SPECIAL_ANIM, 0x3282 },
-            { Opcode.CMSG_MOVE_ADD_IMPULSE_ACK, 0x3A50 }, // NYI
-            { Opcode.CMSG_MOVE_APPLY_INERTIA_ACK, 0x3A4E }, // NYI
+            { Opcode.CMSG_MOUNT_SPECIAL_ANIM, 0x3280 },
+            { Opcode.CMSG_MOVE_ADD_IMPULSE_ACK, 0x3A50 },
+            { Opcode.CMSG_MOVE_APPLY_INERTIA_ACK, 0x3A4E },
             { Opcode.CMSG_MOVE_APPLY_MOVEMENT_FORCE_ACK, 0x3A15 },
             { Opcode.CMSG_MOVE_CHANGE_TRANSPORT, 0x3A2F },
             { Opcode.CMSG_MOVE_CHANGE_VEHICLE_SEATS, 0x3A34 },
@@ -413,25 +409,25 @@ namespace WowPacketParser.Enums.Version.V1_15_3_55515
             { Opcode.CMSG_MOVE_INIT_ACTIVE_MOVER_COMPLETE, 0x3A46 },
             { Opcode.CMSG_MOVE_JUMP, 0x39EA },
             { Opcode.CMSG_MOVE_KNOCK_BACK_ACK, 0x3A12 },
-            { Opcode.CMSG_MOVE_REMOVE_INERTIA_ACK, 0x3A4F }, // NYI
+            { Opcode.CMSG_MOVE_REMOVE_INERTIA_ACK, 0x3A4F },
             { Opcode.CMSG_MOVE_REMOVE_MOVEMENT_FORCES, 0x3A17 },
             { Opcode.CMSG_MOVE_REMOVE_MOVEMENT_FORCE_ACK, 0x3A16 },
-            { Opcode.CMSG_MOVE_SEAMLESS_TRANSFER_COMPLETE, 0x3A44 }, // NYI
-            { Opcode.CMSG_MOVE_SET_ADV_FLY, 0x3A52 }, // NYI
-            { Opcode.CMSG_MOVE_SET_ADV_FLYING_ADD_IMPULSE_MAX_SPEED_ACK, 0x3A58 }, // NYI
-            { Opcode.CMSG_MOVE_SET_ADV_FLYING_AIR_FRICTION_ACK, 0x3A53 }, // NYI
-            { Opcode.CMSG_MOVE_SET_ADV_FLYING_BANKING_RATE_ACK, 0x3A59 }, // NYI
-            { Opcode.CMSG_MOVE_SET_ADV_FLYING_DOUBLE_JUMP_VEL_MOD_ACK, 0x3A56 }, // NYI
-            { Opcode.CMSG_MOVE_SET_ADV_FLYING_GLIDE_START_MIN_HEIGHT_ACK, 0x3A57 }, // NYI
-            { Opcode.CMSG_MOVE_SET_ADV_FLYING_LAUNCH_SPEED_COEFFICIENT_ACK, 0x3A60 }, // NYI
-            { Opcode.CMSG_MOVE_SET_ADV_FLYING_LIFT_COEFFICIENT_ACK, 0x3A55 }, // NYI
-            { Opcode.CMSG_MOVE_SET_ADV_FLYING_MAX_VEL_ACK, 0x3A54 }, // NYI
-            { Opcode.CMSG_MOVE_SET_ADV_FLYING_OVER_MAX_DECELERATION_ACK, 0x3A5E }, // NYI
-            { Opcode.CMSG_MOVE_SET_ADV_FLYING_PITCHING_RATE_DOWN_ACK, 0x3A5A }, // NYI
-            { Opcode.CMSG_MOVE_SET_ADV_FLYING_PITCHING_RATE_UP_ACK, 0x3A5B }, // NYI
-            { Opcode.CMSG_MOVE_SET_ADV_FLYING_SURFACE_FRICTION_ACK, 0x3A5D }, // NYI
-            { Opcode.CMSG_MOVE_SET_ADV_FLYING_TURN_VELOCITY_THRESHOLD_ACK, 0x3A5C }, // NYI
-            { Opcode.CMSG_MOVE_SET_CAN_ADV_FLY_ACK, 0x3A51 }, // NYI
+            { Opcode.CMSG_MOVE_SEAMLESS_TRANSFER_COMPLETE, 0x3A44 },
+            { Opcode.CMSG_MOVE_SET_ADV_FLY, 0x3A52 },
+            { Opcode.CMSG_MOVE_SET_ADV_FLYING_ADD_IMPULSE_MAX_SPEED_ACK, 0x3A58 },
+            { Opcode.CMSG_MOVE_SET_ADV_FLYING_AIR_FRICTION_ACK, 0x3A53 },
+            { Opcode.CMSG_MOVE_SET_ADV_FLYING_BANKING_RATE_ACK, 0x3A59 },
+            { Opcode.CMSG_MOVE_SET_ADV_FLYING_DOUBLE_JUMP_VEL_MOD_ACK, 0x3A56 },
+            { Opcode.CMSG_MOVE_SET_ADV_FLYING_GLIDE_START_MIN_HEIGHT_ACK, 0x3A57 },
+            { Opcode.CMSG_MOVE_SET_ADV_FLYING_LAUNCH_SPEED_COEFFICIENT_ACK, 0x3A60 },
+            { Opcode.CMSG_MOVE_SET_ADV_FLYING_LIFT_COEFFICIENT_ACK, 0x3A55 },
+            { Opcode.CMSG_MOVE_SET_ADV_FLYING_MAX_VEL_ACK, 0x3A54 },
+            { Opcode.CMSG_MOVE_SET_ADV_FLYING_OVER_MAX_DECELERATION_ACK, 0x3A5E },
+            { Opcode.CMSG_MOVE_SET_ADV_FLYING_PITCHING_RATE_DOWN_ACK, 0x3A5A },
+            { Opcode.CMSG_MOVE_SET_ADV_FLYING_PITCHING_RATE_UP_ACK, 0x3A5B },
+            { Opcode.CMSG_MOVE_SET_ADV_FLYING_SURFACE_FRICTION_ACK, 0x3A5D },
+            { Opcode.CMSG_MOVE_SET_ADV_FLYING_TURN_VELOCITY_THRESHOLD_ACK, 0x3A5C },
+            { Opcode.CMSG_MOVE_SET_CAN_ADV_FLY_ACK, 0x3A51 },
             { Opcode.CMSG_MOVE_SET_CAN_FLY_ACK, 0x3A27 },
             { Opcode.CMSG_MOVE_SET_CAN_TURN_WHILE_FALLING_ACK, 0x3A25 },
             { Opcode.CMSG_MOVE_SET_COLLISION_HEIGHT_ACK, 0x3A3B },
@@ -467,11 +463,11 @@ namespace WowPacketParser.Enums.Version.V1_15_3_55515
             { Opcode.CMSG_MOVE_UPDATE_FALL_SPEED, 0x3A1A },
             { Opcode.CMSG_MOVE_WATER_WALK_ACK, 0x3A1D },
             { Opcode.CMSG_NEXT_CINEMATIC_CAMERA, 0x3546 },
-            { Opcode.CMSG_OBJECT_UPDATE_FAILED, 0x3185 },
-            { Opcode.CMSG_OBJECT_UPDATE_RESCUED, 0x3186 },
-            { Opcode.CMSG_OFFER_PETITION, 0x32FE },
+            { Opcode.CMSG_OBJECT_UPDATE_FAILED, 0x3182 },
+            { Opcode.CMSG_OBJECT_UPDATE_RESCUED, 0x3183 },
+            { Opcode.CMSG_OFFER_PETITION, 0x32FD },
             { Opcode.CMSG_OPENING_CINEMATIC, 0x3545 },
-            { Opcode.CMSG_OPEN_ITEM, 0x32C7 },
+            { Opcode.CMSG_OPEN_ITEM, 0x32C6 },
             { Opcode.CMSG_OPT_OUT_OF_LOOT, 0x34F6 },
             { Opcode.CMSG_OVERRIDE_SCREEN_FLASH, 0x351E },
             { Opcode.CMSG_PARTY_INVITE, 0x3603 },
@@ -484,8 +480,8 @@ namespace WowPacketParser.Enums.Version.V1_15_3_55515
             { Opcode.CMSG_PET_ABANDON, 0x348D },
             { Opcode.CMSG_PET_ACTION, 0x348B },
             { Opcode.CMSG_PET_CANCEL_AURA, 0x348E },
-            { Opcode.CMSG_PET_CAST_SPELL, 0x329D },
-            { Opcode.CMSG_PET_LEARN_TALENT, 0x3556 }, // NYI
+            { Opcode.CMSG_PET_CAST_SPELL, 0x329B },
+            { Opcode.CMSG_PET_LEARN_TALENT, 0x3556 },
             { Opcode.CMSG_PET_RENAME, 0x3682 },
             { Opcode.CMSG_PET_SET_ACTION, 0x348A },
             { Opcode.CMSG_PET_SPELL_AUTOCAST, 0x348F },
@@ -493,31 +489,31 @@ namespace WowPacketParser.Enums.Version.V1_15_3_55515
             { Opcode.CMSG_PING, 0x377C },
             { Opcode.CMSG_PLAYER_LOGIN, 0x35EA },
             { Opcode.CMSG_PUSH_QUEST_TO_PARTY, 0x349F },
-            { Opcode.CMSG_PVP_LOG_DATA, 0x3181 },
-            { Opcode.CMSG_QUERY_ARENA_TEAM, 0x36A0 }, // NYI
-            { Opcode.CMSG_QUERY_BATTLE_PET_NAME, 0x3278 },
+            { Opcode.CMSG_PVP_LOG_DATA, 0x317E },
+            { Opcode.CMSG_QUERY_ARENA_TEAM, 0x36A0 },
+            { Opcode.CMSG_QUERY_BATTLE_PET_NAME, 0x3276 },
             { Opcode.CMSG_QUERY_CORPSE_LOCATION_FROM_CLIENT, 0x365E },
             { Opcode.CMSG_QUERY_CORPSE_TRANSPORT, 0x365F },
-            { Opcode.CMSG_QUERY_COUNTDOWN_TIMER, 0x31AC },
-            { Opcode.CMSG_QUERY_CREATURE, 0x3272 },
-            { Opcode.CMSG_QUERY_GAME_OBJECT, 0x3273 },
+            { Opcode.CMSG_QUERY_COUNTDOWN_TIMER, 0x31A9 },
+            { Opcode.CMSG_QUERY_CREATURE, 0x3270 },
+            { Opcode.CMSG_QUERY_GAME_OBJECT, 0x3271 },
             { Opcode.CMSG_QUERY_GUILD_INFO, 0x3687 },
             { Opcode.CMSG_QUERY_INSPECT_ACHIEVEMENTS, 0x3500 },
             { Opcode.CMSG_QUERY_NEXT_MAIL_TIME, 0x353B },
-            { Opcode.CMSG_QUERY_NPC_TEXT, 0x3274 },
-            { Opcode.CMSG_QUERY_PAGE_TEXT, 0x3276 },
-            { Opcode.CMSG_QUERY_PETITION, 0x3279 },
-            { Opcode.CMSG_QUERY_PET_NAME, 0x3277 },
+            { Opcode.CMSG_QUERY_NPC_TEXT, 0x3272 },
+            { Opcode.CMSG_QUERY_PAGE_TEXT, 0x3274 },
+            { Opcode.CMSG_QUERY_PETITION, 0x3277 },
+            { Opcode.CMSG_QUERY_PET_NAME, 0x3275 },
             { Opcode.CMSG_QUERY_PLAYER_NAMES, 0x3786 },
-            { Opcode.CMSG_QUERY_PLAYER_NAMES_FOR_COMMUNITY, 0x3784 }, // NYI
-            { Opcode.CMSG_QUERY_PLAYER_NAME_BY_COMMUNITY_ID, 0x3783 }, // NYI
-            { Opcode.CMSG_QUERY_QUEST_COMPLETION_NPCS, 0x3179 },
-            { Opcode.CMSG_QUERY_QUEST_INFO, 0x3275 },
-            { Opcode.CMSG_QUERY_QUEST_ITEM_USABILITY, 0x317A }, // NYI
+            { Opcode.CMSG_QUERY_PLAYER_NAMES_FOR_COMMUNITY, 0x3784 },
+            { Opcode.CMSG_QUERY_PLAYER_NAME_BY_COMMUNITY_ID, 0x3783 },
+            { Opcode.CMSG_QUERY_QUEST_COMPLETION_NPCS, 0x3176 },
+            { Opcode.CMSG_QUERY_QUEST_INFO, 0x3273 },
+            { Opcode.CMSG_QUERY_QUEST_ITEM_USABILITY, 0x3177 },
             { Opcode.CMSG_QUERY_REALM_NAME, 0x3686 },
             { Opcode.CMSG_QUERY_TIME, 0x34D5 },
-            { Opcode.CMSG_QUERY_TREASURE_PICKER, 0x32DD }, // NYI
-            { Opcode.CMSG_QUERY_VOID_STORAGE, 0x31A5 },
+            { Opcode.CMSG_QUERY_TREASURE_PICKER, 0x32DC },
+            { Opcode.CMSG_QUERY_VOID_STORAGE, 0x31A2 },
             { Opcode.CMSG_QUEST_CONFIRM_ACCEPT, 0x349E },
             { Opcode.CMSG_QUEST_GIVER_ACCEPT_QUEST, 0x3498 },
             { Opcode.CMSG_QUEST_GIVER_CHOOSE_REWARD, 0x349A },
@@ -533,59 +529,58 @@ namespace WowPacketParser.Enums.Version.V1_15_3_55515
             { Opcode.CMSG_QUEST_POI_QUERY, 0x36AE },
             { Opcode.CMSG_QUEST_PUSH_RESULT, 0x34A0 },
             { Opcode.CMSG_QUEUED_MESSAGES_END, 0x3780 },
-            { Opcode.CMSG_QUICK_JOIN_AUTO_ACCEPT_REQUESTS, 0x3709 }, // NYI
-            { Opcode.CMSG_QUICK_JOIN_REQUEST_INVITE, 0x3708 }, // NYI
-            { Opcode.CMSG_QUICK_JOIN_RESPOND_TO_INVITE, 0x3707 }, // NYI
+            { Opcode.CMSG_QUICK_JOIN_AUTO_ACCEPT_REQUESTS, 0x3709 },
+            { Opcode.CMSG_QUICK_JOIN_REQUEST_INVITE, 0x3708 },
+            { Opcode.CMSG_QUICK_JOIN_RESPOND_TO_INVITE, 0x3707 },
             { Opcode.CMSG_RANDOM_ROLL, 0x3653 },
             { Opcode.CMSG_READY_CHECK_RESPONSE, 0x3632 },
-            { Opcode.CMSG_READ_ITEM, 0x32C8 },
+            { Opcode.CMSG_READ_ITEM, 0x32C7 },
             { Opcode.CMSG_RECLAIM_CORPSE, 0x34DB },
             { Opcode.CMSG_REFORGE_ITEM, 0x3156 },
-            { Opcode.CMSG_REMOVE_GLYPH, 0x3301 }, // NYI
-            { Opcode.CMSG_REMOVE_NEW_ITEM, 0x32E0 },
+            { Opcode.CMSG_REMOVE_NEW_ITEM, 0x32DF },
             { Opcode.CMSG_REORDER_CHARACTERS, 0x35E9 },
             { Opcode.CMSG_REPAIR_ITEM, 0x34EC },
             { Opcode.CMSG_REPOP_REQUEST, 0x3528 },
-            { Opcode.CMSG_REPORT_CLIENT_VARIABLES, 0x3703 }, // NYI
-            { Opcode.CMSG_REPORT_ENABLED_ADDONS, 0x3702 }, // NYI
-            { Opcode.CMSG_REPORT_FROZEN_WHILE_LOADING_MAP, 0x36A6 }, // NYI
-            { Opcode.CMSG_REPORT_KEYBINDING_EXECUTION_COUNTS, 0x3704 }, // NYI
+            { Opcode.CMSG_REPORT_CLIENT_VARIABLES, 0x3703 },
+            { Opcode.CMSG_REPORT_ENABLED_ADDONS, 0x3702 },
+            { Opcode.CMSG_REPORT_FROZEN_WHILE_LOADING_MAP, 0x36A6 },
+            { Opcode.CMSG_REPORT_KEYBINDING_EXECUTION_COUNTS, 0x3704 },
             { Opcode.CMSG_REPORT_PVP_PLAYER_AFK, 0x34F4 },
-            { Opcode.CMSG_REPORT_SERVER_LAG, 0x32FC }, // NYI
+            { Opcode.CMSG_REPORT_SERVER_LAG, 0x32FB },
             { Opcode.CMSG_REQUEST_ACCOUNT_DATA, 0x3690 },
-            { Opcode.CMSG_REQUEST_AREA_POI_UPDATE, 0x32DF }, // NYI
+            { Opcode.CMSG_REQUEST_AREA_POI_UPDATE, 0x32DE },
             { Opcode.CMSG_REQUEST_BATTLEFIELD_STATUS, 0x35DC },
-            { Opcode.CMSG_REQUEST_CEMETERY_LIST, 0x317B },
-            { Opcode.CMSG_REQUEST_CROWD_CONTROL_SPELL, 0x352C }, // NYI
-            { Opcode.CMSG_REQUEST_FORCED_REACTIONS, 0x3207 },
-            { Opcode.CMSG_REQUEST_GUILD_PARTY_STATE, 0x31AB },
-            { Opcode.CMSG_REQUEST_GUILD_REWARDS_LIST, 0x31AA },
-            { Opcode.CMSG_REQUEST_HONOR_STATS, 0x3180 }, // NYI
-            { Opcode.CMSG_REQUEST_LFG_LIST_BLACKLIST, 0x32A6 },
+            { Opcode.CMSG_REQUEST_CEMETERY_LIST, 0x3178 },
+            { Opcode.CMSG_REQUEST_CROWD_CONTROL_SPELL, 0x352C },
+            { Opcode.CMSG_REQUEST_FORCED_REACTIONS, 0x3205 },
+            { Opcode.CMSG_REQUEST_GUILD_PARTY_STATE, 0x31A8 },
+            { Opcode.CMSG_REQUEST_GUILD_REWARDS_LIST, 0x31A7 },
+            { Opcode.CMSG_REQUEST_HONOR_STATS, 0x317D },
+            { Opcode.CMSG_REQUEST_LFG_LIST_BLACKLIST, 0x32A5 },
             { Opcode.CMSG_REQUEST_PARTY_JOIN_UPDATES, 0x35F7 },
             { Opcode.CMSG_REQUEST_PARTY_MEMBER_STATS, 0x3652 },
             { Opcode.CMSG_REQUEST_PET_INFO, 0x3490 },
-            { Opcode.CMSG_REQUEST_PLAYED_TIME, 0x327C },
-            { Opcode.CMSG_REQUEST_PVP_REWARDS, 0x3198 },
+            { Opcode.CMSG_REQUEST_PLAYED_TIME, 0x327A },
+            { Opcode.CMSG_REQUEST_PVP_REWARDS, 0x3195 },
             { Opcode.CMSG_REQUEST_RAID_INFO, 0x36CE },
             { Opcode.CMSG_REQUEST_RATED_PVP_INFO, 0x35E3 },
-            { Opcode.CMSG_REQUEST_SCHEDULED_PVP_INFO, 0x3199 }, // NYI
+            { Opcode.CMSG_REQUEST_SCHEDULED_PVP_INFO, 0x3196 },
             { Opcode.CMSG_REQUEST_STABLED_PETS, 0x3491 },
-            { Opcode.CMSG_REQUEST_VEHICLE_EXIT, 0x3239 },
-            { Opcode.CMSG_REQUEST_VEHICLE_NEXT_SEAT, 0x323B },
-            { Opcode.CMSG_REQUEST_VEHICLE_PREV_SEAT, 0x323A },
-            { Opcode.CMSG_REQUEST_VEHICLE_SWITCH_SEAT, 0x323C },
-            { Opcode.CMSG_REQUEST_WORLD_QUEST_UPDATE, 0x32DE },
+            { Opcode.CMSG_REQUEST_VEHICLE_EXIT, 0x3237 },
+            { Opcode.CMSG_REQUEST_VEHICLE_NEXT_SEAT, 0x3239 },
+            { Opcode.CMSG_REQUEST_VEHICLE_PREV_SEAT, 0x3238 },
+            { Opcode.CMSG_REQUEST_VEHICLE_SWITCH_SEAT, 0x323A },
+            { Opcode.CMSG_REQUEST_WORLD_QUEST_UPDATE, 0x32DD },
             { Opcode.CMSG_RESET_INSTANCES, 0x3666 },
             { Opcode.CMSG_RESURRECT_RESPONSE, 0x3681 },
-            { Opcode.CMSG_RIDE_VEHICLE_INTERACT, 0x323D },
-            { Opcode.CMSG_SAVE_ACCOUNT_DATA_EXPORT, 0x374D }, // NYI
-            { Opcode.CMSG_SAVE_CUF_PROFILES, 0x3190 },
+            { Opcode.CMSG_RIDE_VEHICLE_INTERACT, 0x323B },
+            { Opcode.CMSG_SAVE_ACCOUNT_DATA_EXPORT, 0x374D },
+            { Opcode.CMSG_SAVE_CUF_PROFILES, 0x318D },
             { Opcode.CMSG_SAVE_EQUIPMENT_SET, 0x3509 },
-            { Opcode.CMSG_SAVE_GUILD_EMBLEM, 0x32AA },
-            { Opcode.CMSG_SCENE_PLAYBACK_CANCELED, 0x3222 },
-            { Opcode.CMSG_SCENE_PLAYBACK_COMPLETE, 0x3221 },
-            { Opcode.CMSG_SCENE_TRIGGER_EVENT, 0x3223 },
+            { Opcode.CMSG_SAVE_GUILD_EMBLEM, 0x32A9 },
+            { Opcode.CMSG_SCENE_PLAYBACK_CANCELED, 0x3220 },
+            { Opcode.CMSG_SCENE_PLAYBACK_COMPLETE, 0x321F },
+            { Opcode.CMSG_SCENE_TRIGGER_EVENT, 0x3221 },
             { Opcode.CMSG_SELF_RES, 0x3533 },
             { Opcode.CMSG_SELL_ITEM, 0x34A2 },
             { Opcode.CMSG_SEND_CONTACT_LIST, 0x36D3 },
@@ -595,61 +590,59 @@ namespace WowPacketParser.Enums.Version.V1_15_3_55515
             { Opcode.CMSG_SET_ACTION_BAR_TOGGLES, 0x3534 },
             { Opcode.CMSG_SET_ACTION_BUTTON, 0x3560 },
             { Opcode.CMSG_SET_ACTIVE_MOVER, 0x3A3C },
-            { Opcode.CMSG_SET_ADVANCED_COMBAT_LOGGING, 0x32B6 },
-            { Opcode.CMSG_SET_AMMO, 0x3561 }, // NYI
+            { Opcode.CMSG_SET_ADVANCED_COMBAT_LOGGING, 0x32B5 },
+            { Opcode.CMSG_SET_AMMO, 0x3561 },
             { Opcode.CMSG_SET_ASSISTANT_LEADER, 0x364E },
             { Opcode.CMSG_SET_CONTACT_NOTES, 0x36D6 },
-            { Opcode.CMSG_SET_CURRENCY_FLAGS, 0x316E }, // NYI
-            { Opcode.CMSG_SET_DIFFICULTY_ID, 0x3224 }, // NYI
+            { Opcode.CMSG_SET_CURRENCY_FLAGS, 0x316B },
+            { Opcode.CMSG_SET_DIFFICULTY_ID, 0x3222 },
             { Opcode.CMSG_SET_DUNGEON_DIFFICULTY, 0x3680 },
             { Opcode.CMSG_SET_EVERYONE_IS_ASSISTANT, 0x3619 },
             { Opcode.CMSG_SET_FACTION_AT_WAR, 0x34DE },
             { Opcode.CMSG_SET_FACTION_INACTIVE, 0x34E0 },
             { Opcode.CMSG_SET_FACTION_NOT_AT_WAR, 0x34DF },
-            { Opcode.CMSG_SET_GAME_EVENT_DEBUG_VIEW_STATE, 0x31BB }, // NYI
-            { Opcode.CMSG_SET_INSERT_ITEMS_LEFT_TO_RIGHT, 0x32CB }, // NYI
+            { Opcode.CMSG_SET_GAME_EVENT_DEBUG_VIEW_STATE, 0x31B8 },
+            { Opcode.CMSG_SET_INSERT_ITEMS_LEFT_TO_RIGHT, 0x32CA },
             { Opcode.CMSG_SET_LOOT_METHOD, 0x3647 },
             { Opcode.CMSG_SET_PARTY_ASSIGNMENT, 0x3650 },
             { Opcode.CMSG_SET_PARTY_LEADER, 0x3649 },
-            { Opcode.CMSG_SET_PET_SLOT, 0x316D },
+            { Opcode.CMSG_SET_PET_SLOT, 0x316A },
             { Opcode.CMSG_SET_PLAYER_DECLINED_NAMES, 0x3685 },
-            { Opcode.CMSG_SET_PREFERRED_CEMETERY, 0x317C }, // NYI
+            { Opcode.CMSG_SET_PREFERRED_CEMETERY, 0x3179 },
             { Opcode.CMSG_SET_PRIMARY_TALENT_TREE, 0x3559 },
-            { Opcode.CMSG_SET_PVP, 0x32AE },
+            { Opcode.CMSG_SET_PVP, 0x32AD },
             { Opcode.CMSG_SET_RAID_DIFFICULTY, 0x36DF },
             { Opcode.CMSG_SET_ROLE, 0x35D9 },
             { Opcode.CMSG_SET_SELECTION, 0x352A },
             { Opcode.CMSG_SET_SHEATHED, 0x3489 },
             { Opcode.CMSG_SET_TAXI_BENCHMARK_MODE, 0x34F3 },
-            { Opcode.CMSG_SET_TITLE, 0x3280 },
+            { Opcode.CMSG_SET_TITLE, 0x327E },
             { Opcode.CMSG_SET_TRADE_GOLD, 0x3160 },
             { Opcode.CMSG_SET_TRADE_ITEM, 0x315E },
             { Opcode.CMSG_SET_WATCHED_FACTION, 0x34E1 },
-            { Opcode.CMSG_SHOWING_CLOAK, 0x356C }, // NYI
-            { Opcode.CMSG_SHOWING_HELM, 0x356B }, // NYI
-            { Opcode.CMSG_SHOW_TRADE_SKILL, 0x36C6 }, // NYI
+            { Opcode.CMSG_SHOWING_CLOAK, 0x356C },
+            { Opcode.CMSG_SHOWING_HELM, 0x356B },
+            { Opcode.CMSG_SHOW_TRADE_SKILL, 0x36C6 },
             { Opcode.CMSG_SIGN_PETITION, 0x3535 },
-            { Opcode.CMSG_SILENCE_PARTY_TALKER, 0x3651 }, // NYI
+            { Opcode.CMSG_SILENCE_PARTY_TALKER, 0x3651 },
             { Opcode.CMSG_SOCIAL_CONTRACT_REQUEST, 0x3748 },
             { Opcode.CMSG_SOCKET_GEMS, 0x34EB },
-            { Opcode.CMSG_SPAWN_TRACKING_UPDATE, 0x3294 }, // NYI
+            { Opcode.CMSG_SPAWN_TRACKING_UPDATE, 0x3292 },
             { Opcode.CMSG_SPELL_CLICK, 0x3495 },
             { Opcode.CMSG_SPIRIT_HEALER_ACTIVATE, 0x34AF },
             { Opcode.CMSG_SPLIT_GUILD_BANK_ITEM, 0x34C1 },
             { Opcode.CMSG_SPLIT_GUILD_BANK_ITEM_TO_INVENTORY, 0x34BE },
             { Opcode.CMSG_SPLIT_ITEM, 0x399C },
             { Opcode.CMSG_SPLIT_ITEM_TO_GUILD_BANK, 0x34BC },
-            { Opcode.CMSG_STABLE_PET, 0x3169 }, // NYI
-            { Opcode.CMSG_STABLE_SWAP_PET, 0x316B }, // NYI
-            { Opcode.CMSG_STAND_STATE_CHANGE, 0x318E },
-            { Opcode.CMSG_START_SPECTATOR_WAR_GAME, 0x35DF }, // NYI
-            { Opcode.CMSG_START_WAR_GAME, 0x35DE }, // NYI
+            { Opcode.CMSG_STAND_STATE_CHANGE, 0x318B },
+            { Opcode.CMSG_START_SPECTATOR_WAR_GAME, 0x35DF },
+            { Opcode.CMSG_START_WAR_GAME, 0x35DE },
             { Opcode.CMSG_STORE_GUILD_BANK_ITEM, 0x34B7 },
             { Opcode.CMSG_SUBMIT_USER_FEEDBACK, 0x368F },
             { Opcode.CMSG_SUMMON_RESPONSE, 0x3668 },
-            { Opcode.CMSG_SUPPORT_TICKET_SUBMIT_BUG, 0x3644 }, // NYI
+            { Opcode.CMSG_SUPPORT_TICKET_SUBMIT_BUG, 0x3644 },
             { Opcode.CMSG_SUPPORT_TICKET_SUBMIT_COMPLAINT, 0x3643 },
-            { Opcode.CMSG_SUPPORT_TICKET_SUBMIT_SUGGESTION, 0x3645 }, // NYI
+            { Opcode.CMSG_SUPPORT_TICKET_SUBMIT_SUGGESTION, 0x3645 },
             { Opcode.CMSG_SUSPEND_COMMS_ACK, 0x3778 },
             { Opcode.CMSG_SUSPEND_TOKEN_RESPONSE, 0x377E },
             { Opcode.CMSG_SWAP_GUILD_BANK_ITEM_WITH_GUILD_BANK_ITEM, 0x34B9 },
@@ -657,52 +650,51 @@ namespace WowPacketParser.Enums.Version.V1_15_3_55515
             { Opcode.CMSG_SWAP_ITEM, 0x399A },
             { Opcode.CMSG_SWAP_ITEM_WITH_GUILD_BANK_ITEM, 0x34B8 },
             { Opcode.CMSG_SWAP_SUB_GROUPS, 0x364C },
-            { Opcode.CMSG_SWAP_VOID_ITEM, 0x31A7 },
-            { Opcode.CMSG_TABARD_VENDOR_ACTIVATE, 0x32AB },
+            { Opcode.CMSG_SWAP_VOID_ITEM, 0x31A4 },
+            { Opcode.CMSG_TABARD_VENDOR_ACTIVATE, 0x32AA },
             { Opcode.CMSG_TALK_TO_GOSSIP, 0x3492 },
             { Opcode.CMSG_TAXI_NODE_STATUS_QUERY, 0x34A8 },
             { Opcode.CMSG_TAXI_QUERY_AVAILABLE_NODES, 0x34AA },
             { Opcode.CMSG_TAXI_REQUEST_EARLY_LANDING, 0x34AC },
-            { Opcode.CMSG_TIME_ADJUSTMENT_RESPONSE, 0x3A40 }, // NYI
+            { Opcode.CMSG_TIME_ADJUSTMENT_RESPONSE, 0x3A40 },
             { Opcode.CMSG_TIME_SYNC_RESPONSE, 0x3A3D },
-            { Opcode.CMSG_TIME_SYNC_RESPONSE_DROPPED, 0x3A3F }, // NYI
-            { Opcode.CMSG_TIME_SYNC_RESPONSE_FAILED, 0x3A3E }, // NYI
-            { Opcode.CMSG_TOGGLE_DIFFICULTY, 0x3655 }, // NYI
-            { Opcode.CMSG_TOGGLE_PVP, 0x32AD },
+            { Opcode.CMSG_TIME_SYNC_RESPONSE_DROPPED, 0x3A3F },
+            { Opcode.CMSG_TIME_SYNC_RESPONSE_FAILED, 0x3A3E },
+            { Opcode.CMSG_TOGGLE_DIFFICULTY, 0x3655 },
+            { Opcode.CMSG_TOGGLE_PVP, 0x32AC },
             { Opcode.CMSG_TOTEM_DESTROYED, 0x34F8 },
             { Opcode.CMSG_TOY_CLEAR_FANFARE, 0x3128 },
             { Opcode.CMSG_TRAINER_BUY_SPELL, 0x34AE },
             { Opcode.CMSG_TRAINER_LIST, 0x34AD },
-            { Opcode.CMSG_TRAITS_COMMIT_CONFIG, 0x3304 }, // NYI
-            { Opcode.CMSG_TRANSMOGRIFY_ITEMS, 0x319A },
+            { Opcode.CMSG_TRAITS_COMMIT_CONFIG, 0x3303 },
+            { Opcode.CMSG_TRANSMOGRIFY_ITEMS, 0x3197 },
             { Opcode.CMSG_TURN_IN_PETITION, 0x3537 },
             { Opcode.CMSG_TUTORIAL, 0x36E0 },
             { Opcode.CMSG_UNACCEPT_TRADE, 0x315C },
             { Opcode.CMSG_UNDELETE_CHARACTER, 0x36E2 },
             { Opcode.CMSG_UNLEARN_SKILL, 0x34E5 },
-            { Opcode.CMSG_UNLOCK_VOID_STORAGE, 0x31A4 },
-            { Opcode.CMSG_UNSTABLE_PET, 0x316A }, // NYI
+            { Opcode.CMSG_UNLOCK_VOID_STORAGE, 0x31A1 },
             { Opcode.CMSG_UPDATE_AADC_STATUS, 0x373D },
             { Opcode.CMSG_UPDATE_ACCOUNT_DATA, 0x3691 },
-            { Opcode.CMSG_UPDATE_AREA_TRIGGER_VISUAL, 0x32A0 }, // NYI
-            { Opcode.CMSG_UPDATE_CLIENT_SETTINGS, 0x3662 }, // NYI
+            { Opcode.CMSG_UPDATE_AREA_TRIGGER_VISUAL, 0x329E },
+            { Opcode.CMSG_UPDATE_CLIENT_SETTINGS, 0x3662 },
             { Opcode.CMSG_UPDATE_MISSILE_TRAJECTORY, 0x3A43 },
             { Opcode.CMSG_UPDATE_RAID_TARGET, 0x364F },
-            { Opcode.CMSG_UPDATE_SPELL_VISUAL, 0x329F }, // NYI
+            { Opcode.CMSG_UPDATE_SPELL_VISUAL, 0x329D },
             { Opcode.CMSG_UPDATE_VAS_PURCHASE_STATES, 0x36F7 },
-            { Opcode.CMSG_USED_FOLLOW, 0x318B }, // NYI
-            { Opcode.CMSG_USE_CRITTER_ITEM, 0x3243 },
+            { Opcode.CMSG_USED_FOLLOW, 0x3188 },
+            { Opcode.CMSG_USE_CRITTER_ITEM, 0x3241 },
             { Opcode.CMSG_USE_EQUIPMENT_SET, 0x3995 },
-            { Opcode.CMSG_USE_ITEM, 0x329A },
-            { Opcode.CMSG_USE_TOY, 0x329C },
+            { Opcode.CMSG_USE_ITEM, 0x3298 },
+            { Opcode.CMSG_USE_TOY, 0x329A },
             { Opcode.CMSG_VAS_CHECK_TRANSFER_OK, 0x370F },
             { Opcode.CMSG_VAS_GET_QUEUE_MINUTES, 0x370E },
             { Opcode.CMSG_VAS_GET_SERVICE_STATUS, 0x370D },
-            { Opcode.CMSG_VIOLENCE_LEVEL, 0x3189 },
-            { Opcode.CMSG_VOICE_CHANNEL_STT_TOKEN_REQUEST, 0x3713 }, // NYI
-            { Opcode.CMSG_VOICE_CHAT_JOIN_CHANNEL, 0x3714 }, // NYI
-            { Opcode.CMSG_VOICE_CHAT_LOGIN, 0x3712 }, // NYI
-            { Opcode.CMSG_VOID_STORAGE_TRANSFER, 0x31A6 },
+            { Opcode.CMSG_VIOLENCE_LEVEL, 0x3186 },
+            { Opcode.CMSG_VOICE_CHANNEL_STT_TOKEN_REQUEST, 0x3713 },
+            { Opcode.CMSG_VOICE_CHAT_JOIN_CHANNEL, 0x3714 },
+            { Opcode.CMSG_VOICE_CHAT_LOGIN, 0x3712 },
+            { Opcode.CMSG_VOID_STORAGE_TRANSFER, 0x31A3 },
             { Opcode.CMSG_WARDEN3_DATA, 0x35EC },
             { Opcode.CMSG_WHO, 0x367F },
             { Opcode.CMSG_WHO_IS, 0x367E },

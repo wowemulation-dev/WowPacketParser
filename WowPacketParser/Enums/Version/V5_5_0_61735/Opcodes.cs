@@ -758,7 +758,6 @@ namespace WowPacketParser.Enums.Version.V5_5_0_61735
             { Opcode.CMSG_VOICE_CHAT_JOIN_CHANNEL, 0x3A0143 },
             { Opcode.CMSG_VOICE_CHAT_LOGIN, 0x3A0141 },
             { Opcode.CMSG_VOID_STORAGE_TRANSFER, 0x35004F },
-            { Opcode.CMSG_WARDEN3_DATA, 0x3A0018 },
             { Opcode.CMSG_WHO, 0x3A00AD },
             { Opcode.CMSG_WHO_IS, 0x3A00AC },
             { Opcode.CMSG_WORLD_PORT_RESPONSE, 0x3A0025 },
@@ -1674,12 +1673,12 @@ namespace WowPacketParser.Enums.Version.V5_5_0_61735
             { Opcode.SMSG_PVP_MATCH_STATISTICS, 0x420010 },
             { Opcode.SMSG_PVP_OPTIONS_ENABLED, 0x420016 },
             { Opcode.SMSG_PVP_TIER_RECORD, 0x3C030C }, // NYI
-            { Opcode.SMSG_QUERY_ARENA_TEAM_RESPONSE, 0x400012 }, // NYI
+            { Opcode.SMSG_QUERY_ARENA_TEAM_RESPONSE, 0x400012 },
             { Opcode.SMSG_QUERY_BATTLE_PET_NAME_RESPONSE, 0x40000C },
             { Opcode.SMSG_QUERY_CREATURE_RESPONSE, 0x400006 },
             { Opcode.SMSG_QUERY_GAME_OBJECT_RESPONSE, 0x400007 },
             { Opcode.SMSG_QUERY_GARRISON_PET_NAME_RESPONSE, 0x460041 },
-            { Opcode.SMSG_QUERY_GUILD_FOLLOW_INFO_RESPONSE, 0x48002F }, // NYI
+            { Opcode.SMSG_QUERY_GUILD_FOLLOW_INFO_RESPONSE, 0x48002F },
             { Opcode.SMSG_QUERY_GUILD_INFO_RESPONSE, 0x48002D },
             { Opcode.SMSG_QUERY_ITEM_TEXT_RESPONSE, 0x400010 },
             { Opcode.SMSG_QUERY_NPC_TEXT_RESPONSE, 0x400008 },
@@ -1689,7 +1688,7 @@ namespace WowPacketParser.Enums.Version.V5_5_0_61735
             { Opcode.SMSG_QUERY_PLAYER_NAMES_RESPONSE, 0x4F0026 },
             { Opcode.SMSG_QUERY_PLAYER_NAME_BY_COMMUNITY_ID_RESPONSE, 0x4F000A },
             { Opcode.SMSG_QUERY_QUEST_INFO_RESPONSE, 0x500016 },
-            { Opcode.SMSG_QUERY_REALM_GUILD_MASTER_INFO_RESPONSE, 0x48002E }, // NYI
+            { Opcode.SMSG_QUERY_REALM_GUILD_MASTER_INFO_RESPONSE, 0x48002E },
             { Opcode.SMSG_QUERY_SELECTED_WOW_LABS_AREA_RESPONSE, 0x3C031F }, // NYI
             { Opcode.SMSG_QUERY_TIME_RESPONSE, 0x3C0183 },
             { Opcode.SMSG_QUERY_WOW_LABS_AREA_INFO_RESPONSE, 0x3C0320 }, // NYI
@@ -1836,7 +1835,7 @@ namespace WowPacketParser.Enums.Version.V5_5_0_61735
             { Opcode.SMSG_SET_VEHICLE_REC_ID, 0x3C0196 },
             { Opcode.SMSG_SHIPMENT_FACTION_UPDATE_RESULT, 0x46003B },
             { Opcode.SMSG_SHOW_NEUTRAL_PLAYER_FACTION_SELECT_UI, 0x3C0075 },
-            { Opcode.SMSG_SHOW_QUEST_COMPLETION_TEXT, 0x500015 }, // NYI
+            { Opcode.SMSG_SHOW_QUEST_COMPLETION_TEXT, 0x500015 },
             { Opcode.SMSG_SHOW_TAXI_NODES, 0x3C016C },
             { Opcode.SMSG_SHOW_TRADE_SKILL_RESPONSE, 0x3C0214 }, // NYI
             { Opcode.SMSG_SOCIAL_CONTRACT_REQUEST_RESPONSE, 0x3C031B },

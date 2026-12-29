@@ -718,7 +718,6 @@ namespace WowPacketParser.Enums.Version.V4_4_2_59185
             { Opcode.CMSG_VOICE_CHAT_JOIN_CHANNEL, 0x390144 }, // NYI
             { Opcode.CMSG_VOICE_CHAT_LOGIN, 0x390142 }, // NYI
             { Opcode.CMSG_VOID_STORAGE_TRANSFER, 0x34004D },
-            { Opcode.CMSG_WARDEN3_DATA, 0x390018 },
             { Opcode.CMSG_WHO, 0x3900AD },
             { Opcode.CMSG_WHO_IS, 0x3900AC },
             { Opcode.CMSG_WORLD_PORT_RESPONSE, 0x390025 },
@@ -943,7 +942,7 @@ namespace WowPacketParser.Enums.Version.V4_4_2_59185
             { Opcode.SMSG_CLUB_FINDER_UPDATE_APPLICATIONS, 0x3B02D3 }, // NYI
             { Opcode.SMSG_CLUB_FINDER_WHISPER_APPLICANT_RESPONSE, 0x3B030E }, // NYI
             { Opcode.SMSG_COIN_REMOVED, 0x3B00B0 },
-            { Opcode.SMSG_COMBAT_EVENT_FAILED, 0x41001D }, // NYI
+            { Opcode.SMSG_COMBAT_EVENT_FAILED, 0x41001D },
             { Opcode.SMSG_COMMENTATOR_MAP_INFO, 0x3B01A3 }, // NYI
             { Opcode.SMSG_COMMENTATOR_PLAYER_INFO, 0x3B01A4 }, // NYI
             { Opcode.SMSG_COMMENTATOR_STATE_CHANGED, 0x3B01A2 }, // NYI

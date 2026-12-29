@@ -347,17 +347,17 @@
         ACTIVE_PLAYER_DYNAMIC_FIELD_RESEARCH_SITE_PROGRESS          = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x001, // Flags: PUBLIC
         ACTIVE_PLAYER_DYNAMIC_FIELD_DAILY_QUESTS                    = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x002, // Flags: PUBLIC
         ACTIVE_PLAYER_DYNAMIC_FIELD_AVAILABLE_QUEST_LINE_X_QUEST_ID = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x003, // Flags: PUBLIC
-        ACTIVE_PLAYER_DYNAMIC_FIELD_HEIRLOOMS                       = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x004, // Flags: PUBLIC
-        ACTIVE_PLAYER_DYNAMIC_FIELD_HEIRLOOM_FLAGS                  = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x005, // Flags: PUBLIC
-        ACTIVE_PLAYER_DYNAMIC_FIELD_TOYS                            = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x006, // Flags: PUBLIC
-        ACTIVE_PLAYER_DYNAMIC_FIELD_TRANSMOG                        = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x007, // Flags: PUBLIC
-        ACTIVE_PLAYER_DYNAMIC_FIELD_CONDITIONAL_TRANSMOG            = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x008, // Flags: PUBLIC
-        ACTIVE_PLAYER_DYNAMIC_FIELD_SELF_RES_SPELLS                 = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x009, // Flags: PUBLIC
-        ACTIVE_PLAYER_DYNAMIC_FIELD_CHARACTER_RESTRICTIONS          = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x00A, // Flags: PUBLIC
-        ACTIVE_PLAYER_DYNAMIC_FIELD_SPELL_PCT_MOD_BY_LABEL          = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x00B, // Flags: PUBLIC
-        ACTIVE_PLAYER_DYNAMIC_FIELD_SPELL_FLAT_MOD_BY_LABEL         = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x00C, // Flags: PUBLIC
-        ACTIVE_PLAYER_DYNAMIC_FIELD_RESEARCH                        = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x00D, // Flags: PUBLIC
-        ACTIVE_PLAYER_DYNAMIC_END                                   = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x00E,
+        ACTIVE_PLAYER_DYNAMIC_FIELD_HEIRLOOMS                       = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x005, // Flags: PUBLIC
+        ACTIVE_PLAYER_DYNAMIC_FIELD_HEIRLOOM_FLAGS                  = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x006, // Flags: PUBLIC
+        ACTIVE_PLAYER_DYNAMIC_FIELD_TOYS                            = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x007, // Flags: PUBLIC
+        ACTIVE_PLAYER_DYNAMIC_FIELD_TRANSMOG                        = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x008, // Flags: PUBLIC
+        ACTIVE_PLAYER_DYNAMIC_FIELD_CONDITIONAL_TRANSMOG            = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x009, // Flags: PUBLIC
+        ACTIVE_PLAYER_DYNAMIC_FIELD_SELF_RES_SPELLS                 = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x00A, // Flags: PUBLIC
+        ACTIVE_PLAYER_DYNAMIC_FIELD_CHARACTER_RESTRICTIONS          = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x00B, // Flags: PUBLIC
+        ACTIVE_PLAYER_DYNAMIC_FIELD_SPELL_PCT_MOD_BY_LABEL          = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x00C, // Flags: PUBLIC
+        ACTIVE_PLAYER_DYNAMIC_FIELD_SPELL_FLAT_MOD_BY_LABEL         = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x00D, // Flags: PUBLIC
+        ACTIVE_PLAYER_DYNAMIC_FIELD_RESEARCH                        = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x00E, // Flags: PUBLIC
+        ACTIVE_PLAYER_DYNAMIC_END                                   = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x00F,
     }
 
     public enum GameObjectField

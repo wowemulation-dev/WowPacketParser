@@ -134,7 +134,7 @@
         UNIT_FIELD_RESISTANCEBUFFMODSNEGATIVE                       = ObjectField.OBJECT_END + 0x098, // Size: 7, Flags: PRIVATE, OWNER
         UNIT_FIELD_BASE_MANA                                        = ObjectField.OBJECT_END + 0x09F, // Size: 1, Flags: PUBLIC
         UNIT_FIELD_BASE_HEALTH                                      = ObjectField.OBJECT_END + 0x0A0, // Size: 1, Flags: PRIVATE, OWNER
-        UNIT_FIELD_BYTES_2                                          = ObjectField.OBJECT_END + 0x0A1, // Size: 1, Flags: PUBLIC Nested: (SheatheState, PvpFlags, PetFlags, ShapeshiftForm)
+        UNIT_FIELD_BYTES_2                                          = ObjectField.OBJECT_END + 0x0A1, // Size: 1, Flags: PUBLIC, URGENT Nested: (SheatheState, PvpFlags, PetFlags, ShapeshiftForm)
         UNIT_FIELD_ATTACK_POWER                                     = ObjectField.OBJECT_END + 0x0A2, // Size: 1, Flags: PRIVATE, OWNER
         UNIT_FIELD_ATTACK_POWER_MOD_POS                             = ObjectField.OBJECT_END + 0x0A3, // Size: 1, Flags: PRIVATE, OWNER
         UNIT_FIELD_ATTACK_POWER_MOD_NEG                             = ObjectField.OBJECT_END + 0x0A4, // Size: 1, Flags: PRIVATE, OWNER
@@ -313,11 +313,11 @@
 
     public enum ActivePlayerDynamicField
     {
-        ACTIVE_PLAYER_DYNAMIC_FIELD_RESEARCH                              = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x000, // Flags: PUBLIC
-        ACTIVE_PLAYER_DYNAMIC_FIELD_RESEARCH_SITES                        = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x001, // Flags: PUBLIC
-        ACTIVE_PLAYER_DYNAMIC_FIELD_RESEARCH_SITE_PROGRESS                = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x002, // Flags: PUBLIC
-        ACTIVE_PLAYER_DYNAMIC_FIELD_DAILY_QUESTS_COMPLETED                = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x003, // Flags: PUBLIC
-        ACTIVE_PLAYER_DYNAMIC_FIELD_AVAILABLE_QUEST_LINE_X_QUEST_IDS      = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x004, // Flags: PUBLIC
+        ACTIVE_PLAYER_DYNAMIC_FIELD_RESEARCH_SITES                        = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x000, // Flags: PUBLIC
+        ACTIVE_PLAYER_DYNAMIC_FIELD_RESEARCH_SITE_PROGRESS                = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x001, // Flags: PUBLIC
+        ACTIVE_PLAYER_DYNAMIC_FIELD_DAILY_QUESTS_COMPLETED                = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x002, // Flags: PUBLIC
+        ACTIVE_PLAYER_DYNAMIC_FIELD_AVAILABLE_QUEST_LINE_X_QUEST_IDS      = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x003, // Flags: PUBLIC
+        // 0x004 is unused in the 1.14.x client descriptor table.
         ACTIVE_PLAYER_DYNAMIC_FIELD_HEIRLOOMS                             = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x005, // Flags: PUBLIC
         ACTIVE_PLAYER_DYNAMIC_FIELD_HEIRLOOM_FLAGS                        = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x006, // Flags: PUBLIC
         ACTIVE_PLAYER_DYNAMIC_FIELD_TOYS                                  = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x007, // Flags: PUBLIC
@@ -325,9 +325,10 @@
         ACTIVE_PLAYER_DYNAMIC_FIELD_CONDITIONAL_TRANSMOG                  = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x009, // Flags: PUBLIC
         ACTIVE_PLAYER_DYNAMIC_FIELD_SELF_RES_SPELLS                       = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x00A, // Flags: PUBLIC
         ACTIVE_PLAYER_DYNAMIC_FIELD_CHARACTER_RESTRICTIONS                = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x00B, // Flags: PUBLIC
-        ACTIVE_PLAYER_DYNAMIC_FIELD_SPELL_FLAT_MOD_BY_LABEL               = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x00C, // Flags: PUBLIC
-        ACTIVE_PLAYER_DYNAMIC_FIELD_SPELL_PCT_MOD_BY_LABEL                = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x00D, // Flags: PUBLIC
-        ACTIVE_PLAYER_DYNAMIC_END                                         = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x00E,
+        ACTIVE_PLAYER_DYNAMIC_FIELD_SPELL_PCT_MOD_BY_LABEL                = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x00C, // Flags: PUBLIC
+        ACTIVE_PLAYER_DYNAMIC_FIELD_SPELL_FLAT_MOD_BY_LABEL               = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x00D, // Flags: PUBLIC
+        ACTIVE_PLAYER_DYNAMIC_FIELD_RESEARCH                              = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x00E, // Flags: PUBLIC
+        ACTIVE_PLAYER_DYNAMIC_END                                         = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x00F,
     }
 
     public enum GameObjectField

@@ -915,7 +915,7 @@ namespace WowPacketParser.Enums.Version.V4_4_0_54481
             { Opcode.SMSG_CLEAR_SPELL_CHARGES, 0x2C27 },
             { Opcode.SMSG_CLEAR_TARGET, 0x2948 },
             { Opcode.SMSG_COIN_REMOVED, 0x2619 },
-            { Opcode.SMSG_COMBAT_EVENT_FAILED, 0x293F }, // NYI
+            { Opcode.SMSG_COMBAT_EVENT_FAILED, 0x293F },
             { Opcode.SMSG_COMMENTATOR_MAP_INFO, 0x270B }, // NYI
             { Opcode.SMSG_COMMENTATOR_PLAYER_INFO, 0x270C }, // NYI
             { Opcode.SMSG_COMMENTATOR_STATE_CHANGED, 0x270A }, // NYI

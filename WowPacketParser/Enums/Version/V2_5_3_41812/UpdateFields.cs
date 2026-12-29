@@ -134,7 +134,7 @@
         UNIT_FIELD_RESISTANCEBUFFMODSNEGATIVE                       = ObjectField.OBJECT_END + 0x098, // Size: 7, Flags: PRIVATE, OWNER
         UNIT_FIELD_BASE_MANA                                        = ObjectField.OBJECT_END + 0x09F, // Size: 1, Flags: PUBLIC
         UNIT_FIELD_BASE_HEALTH                                      = ObjectField.OBJECT_END + 0x0A0, // Size: 1, Flags: PRIVATE, OWNER
-        UNIT_FIELD_BYTES_2                                          = ObjectField.OBJECT_END + 0x0A1, // Size: 1, Flags: PUBLIC
+        UNIT_FIELD_BYTES_2                                          = ObjectField.OBJECT_END + 0x0A1, // Size: 1, Flags: PUBLIC, URGENT
         UNIT_FIELD_ATTACK_POWER                                     = ObjectField.OBJECT_END + 0x0A2, // Size: 1, Flags: PRIVATE, OWNER
         UNIT_FIELD_ATTACK_POWER_MOD_POS                             = ObjectField.OBJECT_END + 0x0A3, // Size: 1, Flags: PRIVATE, OWNER
         UNIT_FIELD_ATTACK_POWER_MOD_NEG                             = ObjectField.OBJECT_END + 0x0A4, // Size: 1, Flags: PRIVATE, OWNER

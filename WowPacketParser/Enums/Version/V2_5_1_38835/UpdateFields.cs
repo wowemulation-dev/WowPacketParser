@@ -82,7 +82,7 @@
         UNIT_FIELD_POWER                                                  = ObjectField.OBJECT_END + 0x0032,      // Size: 6, Flags: (PUBLIC, URGENT_SELF_ONLY)
         UNIT_FIELD_MAXHEALTH                                              = ObjectField.OBJECT_END + 0x0038,      // Size: 2, Flags: (DYNAMIC)
         UNIT_FIELD_MAXPOWER                                               = ObjectField.OBJECT_END + 0x003A,      // Size: 6, Flags: (PUBLIC)
-        UNIT_FIELD_MOD_POWER_REGEN                                        = ObjectField.OBJECT_END + 0x0040,      // Size: 6, Flags: (PRIVATE, OWNER, UnitAll)
+        UNIT_FIELD_MOD_POWER_REGEN                                        = ObjectField.OBJECT_END + 0x0040,      // Size: 6, Flags: (PRIVATE, OWNER, UNIT_ALL)
         UNIT_FIELD_LEVEL                                                  = ObjectField.OBJECT_END + 0x0046,      // Size: 1, Flags: (PUBLIC)
         UNIT_FIELD_EFFECTIVE_LEVEL                                        = ObjectField.OBJECT_END + 0x0047,      // Size: 1, Flags: (PUBLIC)
         UNIT_FIELD_CONTENT_TUNING_ID                                      = ObjectField.OBJECT_END + 0x0048,      // Size: 1, Flags: (PUBLIC)
@@ -191,7 +191,7 @@
         PLAYER_BYTES_2                                                    = UnitField.UNIT_END + 0x0012,      // Size: 1, Flags: (PUBLIC) Nested: (PvpTitle, ArenaFaction, PvpRank)
         PLAYER_DUEL_TEAM                                                  = UnitField.UNIT_END + 0x0013,      // Size: 1, Flags: (PUBLIC)
         PLAYER_GUILD_TIMESTAMP                                            = UnitField.UNIT_END + 0x0014,      // Size: 1, Flags: (PUBLIC)
-        PLAYER_QUEST_LOG                                                  = UnitField.UNIT_END + 0x0015,      // Size: 320, Flags: (GROUP_ONLY)
+        PLAYER_QUEST_LOG                                                  = UnitField.UNIT_END + 0x0015,      // Size: 400, Flags: (GROUP_ONLY)
         PLAYER_VISIBLE_ITEM                                               = UnitField.UNIT_END + 0x01A5,      // Size: 38, Flags: (PUBLIC)
         PLAYER_CHOSEN_TITLE                                               = UnitField.UNIT_END + 0x01CB,      // Size: 1, Flags: (PUBLIC)
         PLAYER_FAKE_INEBRIATION                                           = UnitField.UNIT_END + 0x01CC,      // Size: 1, Flags: (PUBLIC)
@@ -310,11 +310,10 @@
 
     public enum ActivePlayerDynamicField
     {
-        ACTIVE_PLAYER_DYNAMIC_FIELD_RESEARCH                              = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x0000,      // Flags: (PUBLIC)
-        ACTIVE_PLAYER_DYNAMIC_FIELD_RESEARCH_SITES                        = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x0001,      // Flags: (PUBLIC)
-        ACTIVE_PLAYER_DYNAMIC_FIELD_RESEARCH_SITE_PROGRESS                = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x0002,      // Flags: (PUBLIC)
-        ACTIVE_PLAYER_DYNAMIC_FIELD_DAILY_QUESTS_COMPLETED                = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x0003,      // Flags: (PUBLIC)
-        ACTIVE_PLAYER_DYNAMIC_FIELD_AVAILABLE_QUEST_LINE_X_QUEST_IDS      = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x0004,      // Flags: (PUBLIC)
+        ACTIVE_PLAYER_DYNAMIC_FIELD_RESEARCH_SITES                        = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x0000,      // Flags: (PUBLIC)
+        ACTIVE_PLAYER_DYNAMIC_FIELD_RESEARCH_SITE_PROGRESS                = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x0001,      // Flags: (PUBLIC)
+        ACTIVE_PLAYER_DYNAMIC_FIELD_DAILY_QUESTS_COMPLETED                = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x0002,      // Flags: (PUBLIC)
+        ACTIVE_PLAYER_DYNAMIC_FIELD_AVAILABLE_QUEST_LINE_X_QUEST_IDS      = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x0003,      // Flags: (PUBLIC)
         ACTIVE_PLAYER_DYNAMIC_FIELD_HEIRLOOMS                             = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x0005,      // Flags: (PUBLIC)
         ACTIVE_PLAYER_DYNAMIC_FIELD_HEIRLOOM_FLAGS                        = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x0006,      // Flags: (PUBLIC)
         ACTIVE_PLAYER_DYNAMIC_FIELD_TOYS                                  = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x0007,      // Flags: (PUBLIC)
@@ -322,9 +321,10 @@
         ACTIVE_PLAYER_DYNAMIC_FIELD_CONDITIONAL_TRANSMOG                  = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x0009,      // Flags: (PUBLIC)
         ACTIVE_PLAYER_DYNAMIC_FIELD_SELF_RES_SPELLS                       = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x000A,      // Flags: (PUBLIC)
         ACTIVE_PLAYER_DYNAMIC_FIELD_CHARACTER_RESTRICTIONS                = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x000B,      // Flags: (PUBLIC)
-        ACTIVE_PLAYER_DYNAMIC_FIELD_SPELL_FLAT_MOD_BY_LABEL               = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x000C,      // Flags: (PUBLIC)
-        ACTIVE_PLAYER_DYNAMIC_FIELD_SPELL_PCT_MOD_BY_LABEL                = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x000D,      // Flags: (PUBLIC)
-        ACTIVE_PLAYER_DYNAMIC_END                                         = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x000E,
+        ACTIVE_PLAYER_DYNAMIC_FIELD_SPELL_PCT_MOD_BY_LABEL                = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x000C,      // Flags: (PUBLIC)
+        ACTIVE_PLAYER_DYNAMIC_FIELD_SPELL_FLAT_MOD_BY_LABEL               = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x000D,      // Flags: (PUBLIC)
+        ACTIVE_PLAYER_DYNAMIC_FIELD_RESEARCH                              = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x000E,      // Flags: (PUBLIC)
+        ACTIVE_PLAYER_DYNAMIC_END                                         = PlayerDynamicField.PLAYER_DYNAMIC_END + 0x000F,
     }
 
     public enum GameObjectField
